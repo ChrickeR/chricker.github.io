@@ -12,24 +12,24 @@ Gemensamma ramar och stöd · Organizational Flow Mapping
 
 ## Det här ger guiden dig
 
-Guiden är för dig som leder, inom IT eller utanför, och vill att beslut ska fattas snabbare utan att det blir mer fel. När du har läst den vet du varför arbete fastnar mellan avdelningar, vem som bör besluta om vad och hur ni kan börja ändra på det.
+Arkitektur som förmåga betyder att hela organisationen kan fatta bra arkitekturbeslut, inte bara arkitekterna. Guiden visar hur du bygger en arkitekturfunktion, ofta kallad EA efter Enterprise Architecture, som stödjer det. Den är för dig som leder, inom IT eller utanför. När du har läst den vet du vad funktionen ska göra, vad den ska låta bli och hur ni kommer igång.
 
 ### Det du kan använda direkt
 
 :: cards
-Se var det fastnar | Räkna väntan i era tio senaste ärenden. Det tar en eftermiddag. Sidan 12.
-Granska lagom mycket | Vad teamet kan avgöra själv och när fler behöver vara med. Sidorna 10 och 19.
-Bestäm vem som beslutar | Ett ifyllt mandat att göra om till ert eget. Sidan 20.
-Skriv beslut som håller | En färdig beslutsanteckning och ett formulär för din egen. Sidan 29.
-Kom från problem till beslut | Fyra samtal, med tid, deltagare och resultat för varje. Sidan 30.
-Se om det hjälpte | Vad ni kan mäta före och efter, och när ni bör avbryta. Sidorna 31 och 32.
+Reda ut begreppen | Förmåga, kompetens och funktion, och varför ni behöver alla tre. Sidan 6.
+Ge funktionen ett uppdrag | Ett exempel på en sida: vad den gör, inte gör och får besluta. Sidan 15.
+Kom igång på 90 dagar | Vad funktionen gör den första, andra och tredje månaden. Sidan 15.
+Fördela besluten | Vem som äger vad, och ett ifyllt mandat att göra om till ert eget. Sidorna 17 och 20.
+Ersätt grindar med stöd | Mallar, mönster och tester som teamen använder själva. Sidorna 18 och 21.
+Öva på ett riktigt problem | Fyra samtal som funktionen leder först och teamen sedan tar över. Sidan 30.
 
 ### Så är guiden upplagd
 
 :: toc
-3–15 | I · Värde och ansvar | Vad arkitektur är bra för, vem som beslutar och varför mer kontroll ofta ger mer väntan.
+3–15 | I · Värde och ansvar | Vad arkitektur är bra för, varför mer kontroll ofta ger mer väntan och hur en arkitekturfunktion kan se ut.
 16–21 | II · Gemensamma ramar och stöd | Vem som äger vad, hur ett mandat kan se ut och vad som går att bygga in i arbetet.
-22–33 | III · Förstå tillsammans och förändra | En arbetsguide: fyra samtal, ett exempel från början till slut och ett test innan ni sätter igång.
+22–33 | III · Förstå tillsammans och förändra | En arbetsguide för funktionen och teamen: fyra samtal, ett exempel från början till slut och ett test innan ni sätter igång.
 34 | Referenser | Kopplingen till Organizational Flow och vidare läsning.
 
 *Ett exempel följer med genom guiden: en ny företagskund som har registrerat sig men inte får lägga sin första order. Företaget, händelserna och siffrorna är påhittade.*
@@ -60,9 +60,9 @@ Lagar och regler påverkar vilka kontroller som behövs, inte varför arkitektur
 Arkitekturförmågan växer när kompetensen finns nära arbetet och arkitekturfunktionen håller ihop riktning, stöd och lärande.
 
 :: cards
-Del I–II · För dig som leder | Varför arkitekturfunktionen behöver arbeta annorlunda, vem som beslutar och vilket stöd som behövs.
+Del I–II · För dig som leder | Vad arkitekturfunktionen ska göra, vem som beslutar och vilket stöd som behövs.
 Del III · För er som ska göra det | Frågor, samtal och exempel som leder fram till ett beslut att pröva.
-Har du tio minuter? | Läs sidorna 8, 20 och 27. Gör sedan testet på sidan 33.
+Har du tio minuter? | Läs sidorna 8, 15 och 20. Gör sedan testet på sidan 33.
 
 @@ 04 | I / VÄRDE OCH ANSVAR
 
@@ -363,29 +363,40 @@ Juridik, risk, säkerhet, kvalitet och inköp har egna uppdrag. Ett gemensamt fo
 
 ARKITEKTUR SOM ORGANISATORISK FÖRMÅGA
 
-## Organisera stödet | efter behovet.
+## Så kan arkitekturfunktionen | se ut.
 
-*Börja litet. Låt frågorna som kommer in avgöra vad arkitekturfunktionen ska bli.*
+*Funktionen finns för att andra ska klara mer själva. Börja litet och låt behoven avgöra hur den växer.*
 
-### Börja där ni är
+### Uppdraget på en sida
 
-Fråga vad verksamheten behöver klara bättre och vilket stöd som saknas. Ett bolag med tre team och ett med trehundra behöver inte samma upplägg.
+:: table
+Fråga | Exempel på svar
+Varför finns vi? | För att teamen ska kunna fatta bra arkitekturbeslut själva, och för att delarna ska hänga ihop.
+Vad gör vi? | Håller ihop riktning och principer. Sprider mönster som fungerar. Stödjer team i svåra val. Lyfter hinder som inget team rår på ensamt.
+Vad gör vi inte? | Godkänner inte varje lösning. Tar inte över teamens beslut. Ritar inte målbilder på egen hand.
+Vad får vi besluta? | Gemensamma principer och mönster, efter råd från teamen. Allt annat kräver ett mandat från ledningen.
+Vilka är vi? | En ansvarig och ett par arkitekter, som är mer hos teamen än på sitt eget kontor. Arkitekter ute i områdena ingår i nätverket.
+Vem ger oss uppdraget? | Verksamhets- och IT-ledningen tillsammans. Bara IT räcker inte.
+Hur vet vi att det fungerar? | Teamen väntar mindre, gör färre fel och löser mer själva.
 
-### Öppna ett frivilligt forum
+### De första 90 dagarna
 
-En timme i veckan, öppet för alla som står inför ett val. Den som kommer berättar vad hen försöker uppnå och vad hen är osäker på. Forumet hjälper till att hitta dem som berörs, visar alternativ och föreslår nästa steg. Det brukar kallas advisory board.
+:: steps
+Månad 1: lyssna | Besök fem team. Fråga vad de väntar på, vilka beslut som fastnar och vilket stöd de saknar. Skriv uppdraget och få ledningens ja.
+Månad 2: hjälp till på riktigt | Välj ett flöde som fastnar och led de fyra samtalen i del III. Öppna samtidigt ett frivilligt forum, en timme i veckan.
+Månad 3: gör svaren till stöd | Gör det ni lärde er till en mall, en regel eller en tjänst med en ägare. Visa ledningen vad som blev bättre och bestäm nästa steg.
 
-### Forumet ger råd
+### Ett forum som ger råd
 
-Den som kom med frågan går därifrån med beslutet kvar i sina egna händer. Forumet ansvarar för att råden är bra. Krav på formell granskning gäller precis som förut, och skillnaden ska vara lätt att förstå.
+Forumet är öppet för alla som står inför ett val. Den som kommer berättar vad hen försöker uppnå och får hjälp att hitta dem som berörs, se alternativen och ta nästa steg. Beslutet behåller hen själv. Krav på formell granskning gäller precis som förut. Forumet brukar kallas advisory board.
 
-### Gör återkommande svar till stöd
+### Från fråga till stöd
 
 När tredje teamet frågar hur man kopplar sig till kundregistret är det dags att skriva en mall. När tionde teamet använder mallen kan den bli en färdig tjänst. Forumet ska få färre enkla frågor med tiden, och får aldrig bli en grind som alla måste igenom.
 
-### Följ vad teamen klarar
+### Väx efter behovet
 
-Väntar de mindre? Blir det färre fel? Löser de själva sådant de förut behövde hjälp med? Ändra bemanning och arbetssätt efter svaren. En bra arkitekturfunktion gör organisationen mindre beroende av några få experter.
+Ett bolag med tre team klarar sig kanske med en person på deltid. Ett med trehundra behöver arkitekter i varje område. Ändra bemanning och arbetssätt efter vad teamen klarar själva. En bra arkitekturfunktion gör organisationen mindre beroende av några få experter.
 
 @@ 16 | II / GEMENSAMMA RAMAR OCH STÖD
 
@@ -586,6 +597,10 @@ ORGANIZATIONAL FLOW MAPPING / ARBETSGUIDE
 ### Tre frågor
 
 Vad behöver kunden och verksamheten kunna göra? Hur går det till i dag, på riktigt? Vad hindrar oss från att göra något åt det? Ni kan ta dem i ett samtal eller i flera.
+
+### Så växer förmågan
+
+Första gången leder arkitekturfunktionen samtalen. Andra gången leder teamet, med en arkitekt intill. Tredje gången klarar teamet det själv. Då har organisationen fått en förmåga, och funktionen kan hjälpa någon annan.
 
 ### Samtalet är halva värdet
 
@@ -851,6 +866,10 @@ En halvdag. Alla som rörde ärendena är med. Sätt upp händelserna i tidsordn
 
 Nittio minuter. Den som får besluta måste vara där. Välj en ändring, skriv anteckningen och bestäm när ni avbryter. **Ni har med er:** ett beslut med ett namn på, och en bokad uppföljning.
 
+### Vad arkitekturfunktionen gör
+
+Före samtalen hjälper den ägaren att välja fråga och bjuda in rätt personer. Under samtalen leder den arbetet och ställer frågorna som ingen avdelning ställer själv. Efteråt tar den hand om det som rör fler än teamet. Den tar inte över beslutet.
+
 ### Och sedan
 
 Ses efter 30 och 60 dagar. Väntar kunderna mindre? Blev något sämre? Fortsätt, ändra eller sluta. Får ni bara till ett enda samtal, välj det tredje. Det är där folk brukar få upp ögonen.
@@ -884,6 +903,10 @@ Längsta väntan | 2 arbetsdagar → 1 arbetsdag
 Fakturor till fel företag | 1 → 1
 Mejl mellan sälj och ekonomi per ny kund | 3 → 1
 
+### Vad arkitekturfunktionen tar med sig
+
+Kundservice har samma problem med dubbletter. Funktionen gör därför reglerna till en mall som alla kan använda, med informationsägaren som ägare. Den ser också att flera system saknar en bestämd ägare för sina uppgifter och tar upp det med ledningen. Nästa team leder samtalen själv, med en arkitekt intill.
+
 ### Vad de gör nu
 
 Den felaktiga fakturan gällde en koncern där flera bolag delar adress. Det fallet får en egen rad i mandatet. Sedan är det dags för nästa kundgrupp.
@@ -914,7 +937,7 @@ Går det bra får kunddataansvarig avgöra fler fall, eller så tar systemet öv
 
 ### Dela med er
 
-Berätta för andra team vad ni lärde er, även det som inte fungerade. Är reglerna användbara för fler kan de bli en gemensam mall. Så växer det gemensamma stödet: ur något som har fungerat hos någon.
+Berätta för andra team vad ni lärde er, även det som inte fungerade. Är reglerna användbara för fler hjälper arkitekturfunktionen till att göra dem till en gemensam mall. Så växer det gemensamma stödet: ur något som har fungerat hos någon.
 
 @@ 33 | III / FRÅN FÖRSTÅELSE TILL FÖRÄNDRING
 

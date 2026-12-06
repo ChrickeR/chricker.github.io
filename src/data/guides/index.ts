@@ -9,13 +9,13 @@ export const guides = [
       title: 'Architecture as an organizational capability',
       path: '/guides/architecture-as-an-organizational-capability/',
       date: 'September 2026',
-      description: 'An illustrated, interactive guide to architecture as an organizational capability: value, shared guardrails and decisions close to the work.',
+      description: 'An illustrated, interactive guide to architecture as an organizational capability, and to building an architecture function (EA) that supports it.',
     },
     sv: {
       title: 'Arkitektur som organisatorisk förmåga',
       path: '/guides/arkitektur-som-organisatorisk-formaga/',
       date: 'september 2026',
-      description: 'En illustrerad, interaktiv guide till arkitektur som organisatorisk förmåga: värde, gemensamma ramar och beslut nära arbetet.',
+      description: 'En illustrerad, interaktiv guide till arkitektur som organisatorisk förmåga, och till att bygga en arkitekturfunktion (EA) som stödjer den.',
     },
   },
 ] as const;

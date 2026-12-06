@@ -12,24 +12,24 @@ Shared guardrails and support · Organizational Flow Mapping
 
 ## What this guide gives you
 
-This guide is for you who lead, inside IT or outside it, and want decisions to be made faster without more going wrong. When you have read it, you will know why work gets stuck between departments, who should decide what, and how you can start to change it.
+Architecture as a capability means that the whole organization can make good architecture decisions, not only the architects. This guide shows how to build an architecture function, often called EA for Enterprise Architecture, that supports it. It is for you who lead, inside IT or outside it. When you have read it, you will know what the function should do, what it should leave alone and how to get started.
 
 ### What you can use right away
 
 :: cards
-See where it gets stuck | Count the waiting in your last ten cases. It takes an afternoon. Page 12.
-Review the right amount | What the team can settle by itself, and when others need to be involved. Pages 10 and 19.
-Settle who decides | A filled-in mandate to turn into your own. Page 20.
-Write decisions that last | A finished decision record, and a form for your own. Page 29.
-Get from problem to decision | Four conversations, with the time, people and result for each. Page 30.
-See whether it helped | What you can measure before and after, and when to stop. Pages 31 and 32.
+Sort out the terms | Capability, competence and function, and why you need all three. Page 6.
+Give the function an assignment | An example on one page: what it does, does not do and may decide. Page 15.
+Get going in 90 days | What the function does in the first, second and third month. Page 15.
+Place the decisions | Who owns what, and a filled-in mandate to turn into your own. Pages 17 and 20.
+Replace gates with support | Templates, patterns and tests that teams use by themselves. Pages 18 and 21.
+Practise on a real problem | Four conversations that the function leads first and the teams then take over. Page 30.
 
 ### How the guide is organized
 
 :: toc
-3–15 | I · Value and accountability | What architecture is good for, who decides, and why more control often means more waiting.
+3–15 | I · Value and accountability | What architecture is good for, why more control often means more waiting, and what an architecture function can look like.
 16–21 | II · Shared guardrails and support | Who owns what, what a mandate can look like, and what can be built into the work.
-22–33 | III · Understand together, then change | A working guide: four conversations, one example from start to finish, and a test before you begin.
+22–33 | III · Understand together, then change | A working guide for the function and the teams: four conversations, one example from start to finish, and a test before you begin.
 34 | References | The link to Organizational Flow, and further reading.
 
 *One example runs through the guide: a new business customer who has registered but cannot place a first order. The company, the events and the figures are made up.*
@@ -60,9 +60,9 @@ Laws and regulations affect which controls are needed, not why architecture is n
 Architectural capability grows when the competence is close to the work, and the architecture function holds together direction, support and learning.
 
 :: cards
-Parts I–II · For you who lead | Why the architecture function needs to work differently, who decides and what support is needed.
+Parts I–II · For you who lead | What the architecture function should do, who decides and what support is needed.
 Part III · For you who will do it | Questions, conversations and examples that lead to a decision you can try.
-Have ten minutes? | Read pages 8, 20 and 27. Then take the test on page 33.
+Have ten minutes? | Read pages 8, 15 and 20. Then take the test on page 33.
 
 @@ 04 | I / VALUE AND ACCOUNTABILITY
 
@@ -363,29 +363,40 @@ Legal, risk, security, quality and procurement have their own assignments. A sha
 
 ARCHITECTURE AS AN ORGANIZATIONAL CAPABILITY
 
-## Organize the support | around the need.
+## What the architecture function | can look like.
 
-*Start small. Let the questions that come in decide what the architecture function should become.*
+*The function exists so that others can manage more by themselves. Start small and let the needs decide how it grows.*
 
-### Start where you are
+### The assignment on one page
 
-Ask what the business needs to do better and what support is missing. A company with three teams and one with three hundred do not need the same setup.
+:: table
+Question | Example of an answer
+Why do we exist? | So that teams can make good architecture decisions themselves, and so that the parts fit together.
+What do we do? | Hold direction and principles together. Spread patterns that work. Support teams in difficult choices. Raise obstacles no team can move alone.
+What do we not do? | Approve every solution. Take over the teams' decisions. Draw target pictures on our own.
+What may we decide? | Shared principles and patterns, after advice from the teams. Anything else needs a mandate from management.
+Who are we? | One person in charge and a couple of architects, who are with the teams more than in their own office. Architects out in the areas are part of the network.
+Who gives us the assignment? | Business and IT leadership together. IT alone is not enough.
+How do we know it works? | Teams wait less, make fewer errors and solve more by themselves.
 
-### Open a voluntary forum
+### The first 90 days
 
-One hour a week, open to anyone facing a choice. Whoever comes says what they are trying to achieve and what they are unsure about. The forum helps them find those affected, shows alternatives and suggests a next step. It is often called an advisory board.
+:: steps
+Month 1: listen | Visit five teams. Ask what they are waiting for, which decisions get stuck and what support they lack. Write the assignment and get a yes from management.
+Month 2: help for real | Choose a flow that gets stuck and lead the four conversations in part III. At the same time, open a voluntary forum, one hour a week.
+Month 3: turn answers into support | Turn what you learned into a template, a rule or a service with an owner. Show management what got better and decide the next step.
 
-### The forum gives advice
+### A forum that gives advice
 
-Whoever brought the question leaves with the decision still in their own hands. The forum is accountable for the advice being good. Requirements for formal review apply just as before, and the difference should be easy to understand.
+The forum is open to anyone facing a choice. Whoever comes says what they are trying to achieve, and gets help to find those affected, see the alternatives and take the next step. The decision stays with them. Requirements for formal review apply just as before. The forum is often called an advisory board.
 
-### Turn recurring answers into support
+### From question to support
 
 When the third team asks how to connect to the customer register, it is time to write a template. When the tenth team uses the template, it can become a ready-made service. The forum should get fewer simple questions over time, and must never become a gate that everyone has to pass.
 
-### Follow what the teams can do
+### Grow with the need
 
-Do they wait less? Are there fewer errors? Do they solve things themselves that they used to need help with? Change staffing and ways of working according to the answers. A good architecture function makes the organization less dependent on a few experts.
+A company with three teams may manage with one person part-time. One with three hundred needs architects in every area. Change staffing and ways of working according to what the teams can do themselves. A good architecture function makes the organization less dependent on a few experts.
 
 @@ 16 | II / SHARED GUARDRAILS AND SUPPORT
 
@@ -586,6 +597,10 @@ ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 ### Three questions
 
 What do the customer and the business need to be able to do? How does it work today, for real? What keeps us from doing something about it? You can take them in one conversation or in several.
+
+### How the capability grows
+
+The first time, the architecture function leads the conversations. The second time, the team leads, with an architect beside it. The third time, the team manages by itself. Then the organization has gained a capability, and the function can help somebody else.
 
 ### The conversation is half the value
 
@@ -851,6 +866,10 @@ Half a day. Everyone who touched the cases is there. Put up the events in order 
 
 Ninety minutes. The person who may decide has to be there. Choose a change, write the record and decide when you would stop. **You leave with:** a decision with a name on it, and a booked follow-up.
 
+### What the architecture function does
+
+Before the conversations, it helps the owner choose the question and invite the right people. During them, it leads the work and asks the questions no department asks by itself. Afterwards, it takes care of what concerns more than the team. It does not take over the decision.
+
 ### And then
 
 Meet after 30 and 60 days. Do customers wait less? Did anything get worse? Continue, change or stop. If you only manage one conversation, make it the third. That is usually where people's eyes are opened.
@@ -884,6 +903,10 @@ Longest wait | 2 working days → 1 working day
 Invoices to the wrong company | 1 → 1
 Emails between sales and finance per new customer | 3 → 1
 
+### What the architecture function takes with it
+
+Customer service has the same problem with duplicates. So the function turns the rules into a template that everyone can use, with the information owner as its owner. It also sees that several systems have no settled owner for their data, and raises that with management. The next team leads the conversations itself, with an architect beside it.
+
 ### What they do now
 
 The incorrect invoice concerned a group where several companies share an address. That case gets its own row in the mandate. Then it is time for the next group of customers.
@@ -914,7 +937,7 @@ If it goes well, the customer data steward may settle more cases, or the system 
 
 ### Share it
 
-Tell other teams what you learned, including what did not work. If the rules are useful to more people, they can become a shared template. That is how shared support grows: out of something that has worked for somebody.
+Tell other teams what you learned, including what did not work. If the rules are useful to more people, the architecture function helps turn them into a shared template. That is how shared support grows: out of something that has worked for somebody.
 
 @@ 33 | III / FROM UNDERSTANDING TO CHANGE
 
