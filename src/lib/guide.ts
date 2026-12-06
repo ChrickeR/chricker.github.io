@@ -8,6 +8,7 @@
 //   ### Heading
 //   > text                    set off with a rule
 //   ==text==                  highlighted
+//   **text**                  bold
 //   :: name                   cards, steps, table, toc, tree, image, idea,
 //                             callout or refs; one "left | right" per line
 export type Block =
@@ -16,7 +17,7 @@ export type Block =
 export interface Page { n: string; head: string; label?: string; title: string[]; blocks: Block[] }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-export const inline = (s: string) => esc(s).replace(/==(.+?)==/g, '<mark>$1</mark>');
+export const inline = (s: string) => esc(s).replace(/==(.+?)==/g, '<mark>$1</mark>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
 export function parseGuide(raw: string): Page[] {
   return raw.split(/^@@ /m).slice(1).map((chunk) => {
@@ -32,7 +33,7 @@ export function parseGuide(raw: string): Page[] {
         const [name, ...rows] = part.slice(3).split('\n');
         const [type, opt] = name.split(' ');
         page.blocks.push({ type: type as 'cards', boxed: opt === 'boxed', rows: rows.map((r) => r.split(' | ').map((s) => s.trim())) });
-      } else if (part.startsWith('*')) page.blocks.push({ type: 'i', html: inline(part.slice(1, -1)) });
+      } else if (/^\*(?!\*)/.test(part)) page.blocks.push({ type: 'i', html: inline(part.slice(1, -1)) });
       else page.blocks.push({ type: 'p', html: inline(part) });
     }
     return page;

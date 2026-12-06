@@ -38,7 +38,7 @@ Christoffer Råsten has more than twenty years of experience where business, tec
 ## Guides
 
 - [Architecture as an organizational capability](https://troi.se/guides/architecture-as-an-organizational-capability/): an illustrated, interactive guide from September 2026 — value and accountability, shared guardrails and support, and Organizational Flow Mapping as a working guide
-- [Arkitektur som organisatorisk förmåga](https://troi.se/guides/arkitektur-som-organisatorisk-formaga/): the same guide in Swedish, page for page
+- [Arkitektur som organisatorisk förmåga](https://troi.se/guides/arkitektur-som-organisatorisk-formaga/): the same guide, read in Swedish
 
 ## Optional
 

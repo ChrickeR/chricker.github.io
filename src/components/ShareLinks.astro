@@ -122,8 +122,9 @@ const links = [
     const button = box.querySelector<HTMLButtonElement>('[data-share-copy]');
     const status = box.querySelector<HTMLElement>('.share-status');
     if (!button) return;
-    const url = box.dataset.shareUrl ?? location.href;
     button.addEventListener('click', async () => {
+      // Read on click: a guide changes its address when the reader changes language.
+      const url = box.dataset.shareUrl ?? location.href;
       try {
         await navigator.clipboard.writeText(url);
         button.classList.add('copied');

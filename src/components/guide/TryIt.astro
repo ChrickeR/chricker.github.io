@@ -7,31 +7,31 @@ const copy = {
   sv: {
     tag: 'Prova själv',
     risk: {
-      title: 'Tänk på ett konkret beslut', groups: [['Risken är', ['Lägre', 'Högre']], ['Förmågan i just den här frågan är', ['Inte visad än', 'Visad']]],
-      answers: { '00': 'Börja med ett litet, reversibelt steg, coachning och tät återkoppling.', '01': 'Ge bredare lokalt handlingsutrymme inom gemensamma ramar.', '10': 'Ge kompetensstöd och ett avgränsat mandat. Nödvändig prövning gäller.', '11': 'Teamet kan äga beslut inom riskramen. Nödvändig specialistbedömning eller oberoende granskning gäller fortfarande.' },
+      title: 'Tänk på ett beslut ni står inför', groups: [['Risken är', ['Lägre', 'Högre']], ['Har teamet visat att det klarar just det här?', ['Inte än', 'Ja']]],
+      answers: { '00': 'Ta ett litet steg som går att backa, med någon erfaren bredvid.', '01': 'Låt teamet bestämma.', '10': 'Ge stöd och ett snävare mandat. Den granskning som krävs gäller.', '11': 'Teamet kan fatta fler beslut själv. Den granskning som krävs gäller fortfarande.' },
     },
     record: {
       title: 'Skriv en egen beslutsanteckning', button: 'Kopiera texten', done: 'Kopierad', fail: 'Det gick inte att kopiera', privacy: 'Det du skriver stannar i din webbläsare.',
-      fields: [['Beslut', 'pröva gemensamma dubblettkriterier i ett kundsegment'], ['Ägare', 'behörig informationsägare'], ['Genomförande', 'kunddataansvarig och berörda team'], ['Motiv', 'kunden ska kunna lägga en korrekt första order'], ['Ompröva', 'vid fler felaktiga kopplingar']],
+      fields: [['Beslut', 'Vad har ni valt?'], ['Ägare', 'Ett namn eller en roll'], ['Varför', 'Vad ska bli bättre, och för vem?'], ['Valde bort', 'Vilket alternativ föll bort?'], ['Vem gör det', 'Och när ska det vara klart?'], ['Titta igen', 'Vilket datum, eller om vad händer?']],
     },
     test: {
-      title: 'Är ni redo att börja?', items: ['Vi kan säga vem som ska få det bättre.', 'Vi vet vilket beslut arbetet ska hjälpa.', 'Vi vet vem som får fatta det.', 'Människor med verklig erfarenhet deltar.', 'Det finns en väg att pröva en förändring och följa effekten.'],
-      left: 'Klargör först det som inte är ikryssat.', ready: 'Börja där. Valet av verktyg kommer därefter.',
+      title: 'Är ni redo att börja?', items: ['Vi kan säga vem som ska få det bättre.', 'Vi vet vilket beslut arbetet ska leda till.', 'Vi vet vem som får fatta det.', 'De som gör jobbet är med.', 'Vi kan prova en ändring och se hur det gick.'],
+      left: 'Red ut det som inte är ikryssat först.', ready: 'Boka det första samtalet.',
     },
   },
   en: {
     tag: 'Try it',
     risk: {
-      title: 'Think of a concrete decision', groups: [['The risk is', ['Lower', 'Higher']], ['Ability in this particular question is', ['Not shown yet', 'Shown']]],
-      answers: { '00': 'Start with a small, reversible step, coaching and frequent feedback.', '01': 'Give wider local room to act within shared guardrails.', '10': 'Give competence support and a limited mandate. Necessary review applies.', '11': 'The team can own decisions within the risk limits. Necessary specialist assessment or independent review still applies.' },
+      title: 'Think of a decision you are facing', groups: [['The risk is', ['Lower', 'Higher']], ['Has the team shown that it can manage this?', ['Not yet', 'Yes']]],
+      answers: { '00': 'Take a small step that can be undone, with somebody experienced beside you.', '01': 'Let the team decide.', '10': 'Give support and a narrower mandate. The required review applies.', '11': 'The team can make more decisions by itself. The required review still applies.' },
     },
     record: {
       title: 'Write a decision record of your own', button: 'Copy the text', done: 'Copied', fail: 'Could not copy', privacy: 'What you write stays in your browser.',
-      fields: [['Decision', 'try shared duplicate criteria in one customer segment'], ['Owner', 'authorized information owner'], ['Implementation', 'customer data steward and affected teams'], ['Reason', 'the customer should be able to place a correct first order'], ['Reconsider', 'if incorrect matches increase']],
+      fields: [['Decision', 'What have you chosen?'], ['Owner', 'A name or a role'], ['Why', 'What should get better, and for whom?'], ['Not chosen', 'Which alternative did you drop?'], ['Who does it', 'And when should it be done?'], ['Look again', 'On what date, or if what happens?']],
     },
     test: {
-      title: 'Are you ready to start?', items: ['We can say who should be better off.', 'We know which decision the work should help.', 'We know who may make it.', 'People with real experience are taking part.', 'There is a way to try a change and follow the effect.'],
-      left: 'First clarify what is not ticked.', ready: 'Start there. The choice of tools comes after that.',
+      title: 'Are you ready to start?', items: ['We can say who should be better off.', 'We know which decision the work should lead to.', 'We know who may make it.', 'The people who do the work are taking part.', 'We can try a change and see how it went.'],
+      left: 'First sort out what is not ticked.', ready: 'Book the first conversation.',
     },
   },
 }[lang];
@@ -63,27 +63,30 @@ const copy = {
 </div>
 
 <script>
-  document.querySelectorAll<HTMLElement>('.tryit').forEach((box) => {
+  // Listens on the document, because a language switch replaces the exercise.
+  const update = (box: HTMLElement) => {
     const inputs = [...box.querySelectorAll<HTMLInputElement>('input')];
-    const update = () => {
-      if (box.dataset.kind === 'risk') {
-        const key = inputs.filter((i) => i.checked).map((i) => i.value).join('');
-        box.querySelectorAll<HTMLElement>('[data-answer]').forEach((p) => { p.hidden = p.dataset.answer !== key; });
-      }
-      if (box.dataset.kind === 'test') {
-        const out = box.querySelector<HTMLElement>('.tryit-answer')!;
-        out.textContent = (inputs.every((i) => i.checked) ? out.dataset.ready : out.dataset.left) ?? '';
-      }
-    };
-    box.addEventListener('change', update);
-    update();
-    const button = box.querySelector('button');
-    button?.addEventListener('click', async () => {
-      const label = button.textContent;
-      const text = inputs.map((i) => `${i.dataset.label}: ${i.value}`).join('\n');
-      try { await navigator.clipboard.writeText(text); button.textContent = button.dataset.done ?? ''; } catch { button.textContent = button.dataset.fail ?? ''; }
-      setTimeout(() => { button.textContent = label; }, 1800);
-    });
+    if (box.dataset.kind === 'risk') {
+      const key = inputs.filter((i) => i.checked).map((i) => i.value).join('');
+      box.querySelectorAll<HTMLElement>('[data-answer]').forEach((p) => { p.hidden = p.dataset.answer !== key; });
+    }
+    if (box.dataset.kind === 'test') {
+      const out = box.querySelector<HTMLElement>('.tryit-answer')!;
+      out.textContent = (inputs.every((i) => i.checked) ? out.dataset.ready : out.dataset.left) ?? '';
+    }
+  };
+  document.querySelectorAll<HTMLElement>('.tryit').forEach(update);
+  document.addEventListener('change', (e) => {
+    const box = (e.target as HTMLElement).closest<HTMLElement>('.tryit');
+    if (box) update(box);
+  });
+  document.addEventListener('click', async (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>('.tryit button');
+    if (!button) return;
+    button.dataset.label ??= button.textContent ?? '';
+    const text = [...button.closest('.tryit')!.querySelectorAll('input')].map((i) => `${i.dataset.label}: ${i.value}`).join('\n');
+    try { await navigator.clipboard.writeText(text); button.textContent = button.dataset.done ?? ''; } catch { button.textContent = button.dataset.fail ?? ''; }
+    setTimeout(() => { button.textContent = button.dataset.label ?? ''; }, 1800);
   });
 </script>
 

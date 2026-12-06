@@ -2,7 +2,7 @@
 
 ## Architecture as an | organizational | capability
 
-*Growing value creation, the ability to decide and the conditions we share.*
+*Growing value, the ability to decide and what we need to have in common.*
 
 An application of Organizational Flow
 
@@ -12,53 +12,53 @@ Shared guardrails and support · Organizational Flow Mapping
 
 ## From value to acting together
 
-For leaders inside and outside IT. Read about what architecture contributes to value, how shared support makes decisions possible, and how you can understand and change a real flow together.
+For you who lead, inside IT or outside it. The guide shows what architecture contributes, how shared support makes it easier to decide, and how you can understand and change a flow of work that is not working.
 
 :: toc
-3–15 | I · Value and accountability | Architecture, business areas, trust, decision owners and leadership.
-16–21 | II · Shared guardrails and support | Shared support, accountability, automation, risk and decision rights.
-22–33 | III · Understand together, then change | What needs to work? How is the work really done? What keeps us from acting? Conversations, concrete examples and follow-up.
+3–15 | I · Value and accountability | What architecture is good for, who decides, and why more control often means more waiting.
+16–21 | II · Shared guardrails and support | Who owns what, what a mandate can look like, and what can be built into the work.
+22–33 | III · Understand together, then change | A working guide: four conversations, one example from start to finish, and a test before you begin.
 34 | References | The link to Organizational Flow, and further reading.
 
-*Choose tools to fit the question. The value lies both in the understanding that grows in the conversation and in better decisions, changes and real outcomes.*
+*One example runs through the guide: a new business customer who has registered but cannot place a first order. The company, the events and the figures are made up.*
 
-@@ 03 | I / ARCHITECTURAL CAPABILITY
+@@ 03 | I / VALUE AND ACCOUNTABILITY
 
 CORE MESSAGE
 
 ## Competence in people. | Capability in the organization.
 
-> Architectural competence is people's knowledge, skills and judgement. The architecture function has the task of ==coordinating shared direction and support.==
+> Architectural competence is knowledge and judgement in people. The job of the architecture function is to ==hold the direction together and give support.==
 
-A modern architecture function should enable well-founded decisions, coherent development within and between domains, and continuous learning – across internal teams, suppliers and regulated operations – without becoming an unnecessary bottleneck itself.
+A building firm registers as a customer on a Monday morning. On Wednesday it still cannot order. Sales is waiting for finance, finance is waiting for sales, and the business system has stopped the order. Nobody has done anything wrong. The customer is waiting all the same.
 
-Every enterprise has an architecture, whether it manages it deliberately or not. Architecture creates value by turning the ambitions of the business and the needs of people into capabilities, products, services and new opportunities. It helps the business choose what to develop, connect or change, and realize the value with sustainable economics, manageable risk and the ability to keep evolving.
+That is an architecture problem, even if no drawing shows it. Two systems mean different things by the word customer, and nobody has been asked to settle which one applies.
 
-Modern enterprises combine internal development, external partners, managed services and commercial platforms. Many are modernizing older systems at the same time, under extensive regulation. Domains differ in purpose, risk and pace of change, yet they still need to work together, share capabilities and realize synergies.
+Every organization has an architecture, whether it thinks about it or not. It decides what is easy to do, what takes time and what cannot be done at all. Work on it deliberately, and it gets easier to choose what to build, what to connect and what to leave alone.
 
-The challenge is not to force one target picture on everyone. It is to create the conditions for domains to evolve independently where that fits, coordinate where it is needed, and make decisions with the right context, mandate and evidence.
+Not everyone needs the same target. Each area should be able to develop at its own pace, and coordinate with others when it is really needed. The architecture function should make that possible without becoming a bottleneck itself.
 
-Organizational Flow is an organization's ability to continuously create value. Information, decisions, execution and learning move through enduring capabilities with clear ownership. Architecture develops the conditions for that circulation, and for what is created to make a real difference to customers and users. Less friction and more value creation need to be cultivated together.
+Organizational Flow is about an organization's ability to keep creating value. Information, decisions, execution and learning need to be able to move to where they are useful. Architecture is one way to clear the path.
 
-==Regulation affects which evidence and controls are needed, not why architecture is needed.== Choose shared solutions when they create value. Preserve differences that are justified by the needs and risks of the business.
+==Laws and regulations affect which controls are needed, not why architecture is needed.== Share solutions when it helps. Keep the differences that have good reasons.
 
 ### The idea in one sentence
 
 :: idea
-==Architectural capability grows when people can use their architectural competence close to the work and the architecture function coordinates direction, support== and learning between domains.
+==Architectural capability grows when the competence is close to the work, and the architecture function holds together direction, support== and learning.
 
 :: cards
-Part I · Value and accountability | Why the function has to change, the principles, the governance and how to establish it.
-Part III · Working guide | Questions, conversations and examples for shared understanding, owned choices and effects that can be tested.
-How to read | Leaders: parts I–II. Working guide: part III.
+Parts I–II · For you who lead | Why the architecture function needs to work differently, who decides and what support is needed.
+Part III · For you who will do it | Questions, conversations and examples that lead to a decision you can try.
+Have ten minutes? | Read pages 8, 20 and 27. Then take the test on page 33.
 
-@@ 04 | I / ARCHITECTURAL CAPABILITY
+@@ 04 | I / VALUE AND ACCOUNTABILITY
 
 ORGANIZATIONAL FLOW
 
-## The same perspective. | One concrete application.
+## The same perspective. | One concrete area.
 
-*Organizational Flow describes an organization's ability to continuously create value. The architecture function contributes by developing the conditions for it.*
+*Organizational Flow describes an organization's ability to keep creating value. Here we use that way of seeing on architecture.*
 
 :: tree
 LIGHT | purpose
@@ -70,45 +70,49 @@ ROOTS | capabilities
 loop | LEARNING
 base | INFORMATION · DECISIONS · EXECUTION
 
-### The tree model stands
+### The tree is the one in the book
 
-The light is purpose, the roots capabilities, the soil culture, the trunk structure, the branches collaboration and the crown value. Information, decisions and execution circulate through the organization; experience from the outcome returns as learning. The parts depend on each other and need to be cultivated together.
+The light is purpose and the roots are capabilities. The soil is culture, the trunk structure, the branches collaboration and the crown value. Information, decisions and execution circulate through the tree, and experience comes back as learning. No part manages without the others.
 
-### Creating value and reducing friction
+### The building firm in the tree
 
-Architecture helps both to shape opportunities that make a difference to customers and users, and to make them feasible. ==Shorter lead times can free up capability.== Contact with those who experience the outcome is needed to decide what that capability should be used for.
+The waiting customer shows in the crown: the value never arrives. The cause is further down. Sales and finance work together without meaning the same thing by customer (the branches), and nobody has the mandate to settle it (the trunk). A new system would not have helped.
+
+### Less waiting is not enough
+
+==Shorter lead times free up time and energy.== Only the people who meet the result know what that energy should be used for. That is why you need contact with customers and users all the way.
 
 ### From perspective to practice
 
-Organizational Flow is a way of seeing, not a method or a state that is ever finished. Shared guardrails and support, and the working guide Organizational Flow Mapping, are practical applications of the perspective here. The six questions in the working guide are diagnostic aids; they do not replace the tree model in the book.
+Organizational Flow is a way of seeing, not a method you finish. This guide makes it practical in two ways: shared guardrails and support in part II, and the working guide Organizational Flow Mapping in part III.
 
-@@ 05 | I / ARCHITECTURAL CAPABILITY
+@@ 05 | I / VALUE AND ACCOUNTABILITY
 
 THE VALUE OF ARCHITECTURE
 
 ## Digital development | that makes a difference
 
-*Architecture shapes how people, information, ways of working and systems function together. It makes new services and business opportunities possible and helps the business realize them.*
+*Architecture is about how people, information, ways of working and systems fit together. When they do, the customer notices.*
 
-### More value for customers and users
+### The customer is spared the trouble
 
-Start from what should get better for someone. A shared view of customer details can make it possible to order directly, avoid giving the same details several times and get the right invoice. Architecture connects the need to the capabilities, products and services that have to be developed.
+Start with what should get better, and for whom. If sales, finance and the website share the same customer details, the building firm can order at once, does not have to give its details twice and gets the right invoice.
 
-### Easier to change, with risk and cost under control
+### Change gets easier
 
-Clear relationships and responsibilities reduce duplicated work, weak system connections and unnecessary dependencies. Shared solutions are valuable when the benefit exceeds the cost of coordination. Preserve variation where different needs and risks require it.
+When it is clear how things connect, and who is accountable, there is less duplicated work. Replacing the invoicing system is then a project, not an investigation into who uses it. Share solutions when the benefit is greater than the trouble of coordinating.
 
 ### Better choices over time
 
-Architecture helps leadership see alternatives, prioritize investments and keep room to act when technology or suppliers change. Knowledge and accountability need to remain after a project ends. New opportunities and a shorter path to value should go together with sustainable economics and the ability to keep evolving.
+Architecture helps leaders see the alternatives before the money is tied up. What happens if the supplier raises the price? Who knows the system when the project is over? Those questions are cheap to ask early and expensive to ask late.
 
-### Why a dedicated architecture function?
+### Why a dedicated function?
 
-The knowledge is needed close to decisions throughout the organization. The architecture function contributes continuity, support and an understanding of how areas connect. It helps resolve shared obstacles and makes long-term consequences visible. The decisions stay with accountable owners.
+The knowledge is needed close to the decisions, throughout the organization. Somebody still needs to see the whole, carry experience between areas and deal with obstacles no team can move alone. That is the job of the architecture function. The decisions stay with those who own the question.
 
-### Show what actually got better
+### Show what got better
 
-Architecture contributes to results together with others; the number of architecture meetings does not show the value. Follow the customer's outcome, time to benefit, cost, risk and the ability to change. Also follow waiting on dependencies, rework, information quality, integration failures and whether investments have the intended effect. Start with a baseline and follow up with the accountable business and technology owners.
+The number of architecture meetings says nothing about the value. Follow how long the customer waits, how often something has to be redone and what a change costs. Measure before you start, so that you have something to compare with.
 
 @@ 06 | I / VALUE AND ACCOUNTABILITY
 
@@ -116,51 +120,51 @@ ARCHITECTURE AS AN ORGANIZATIONAL CAPABILITY
 
 ## Capability, competence and function.
 
-*Architectural competence is found in people. The architecture function organizes shared support. Architectural capability shows in what the organization can do together.*
+*Three words that often get mixed up. People have competence. The function organizes the support. Capability is what the organization can do together.*
 
 ### Capability belongs to the organization
 
-A capability describes what the organization needs to be able to do to create value, such as registering a customer correctly, delivering a service or changing its systems safely. It has to work over time and can cross team and supplier boundaries.
+A capability is something the organization needs to be able to do, such as take on a new customer, deliver a service or change a system without breaking anything. It should work even when somebody is ill, leaves or changes team.
 
-### Architectural competence is found in people
+### Competence is in people
 
-Architectural competence is the knowledge, skill and judgement to see how business, information, ways of working and technology connect, to assess alternatives and to understand the consequences of a choice. It can be found in developers, product leaders, business specialists and architects, for example.
+Architectural competence is seeing how business, information and technology connect, and understanding what a choice leads to. A developer can have it. So can a product owner, an accountant or an architect.
 
-### The architecture function has an organizational task
+### The function has an assignment
 
-The architecture function holds shared direction, principles and learning together across domain boundaries. It makes architectural competence available when teams need support. Decision rights follow the division of responsibility the organization has established.
+The architecture function holds direction and principles together across areas, and helps teams that need support. Who may decide what is a separate question, and the organization settles it.
 
 ### Example: the customer should be able to start buying
 
-The capability is to take on a new customer and make a correct first order possible. People with architectural competence help the team see how customer registration, invoicing and systems connect. The architecture function coordinates shared principles where more domains are affected. Accountable teams and business owners develop and run the capability.
+The capability is to take on a new customer so that the first order is right. A developer with architectural competence sees that the registration on the website is connected to the invoice. The architecture function sees that customer service has the same problem and brings them together. The teams and their business owners build and run the solution.
 
-### Competence needs workable conditions
+### Skilled people are not enough
 
-Skilled individuals are not enough if information is missing, systems do not work together or mandates are unclear. Organizational Flow directs attention to how information, decisions, execution and learning can move through the organization's capabilities. Follow what the organization does better, not just training or staffing.
+The most skilled person gets nowhere if the information is missing, the systems do not talk to each other or nobody knows who may decide. So ask what the organization does better today than it did in the spring, not how many have taken the course.
 
-@@ 07 | I / ARCHITECTURAL CAPABILITY
+@@ 07 | I / VALUE AND ACCOUNTABILITY
 
-## Core principles
+## Nine principles
 
 :: cards
-Knowledge close to decisions | Architectural competence is needed where important decisions are made. It is developed and used close to the work.
-Coherence without uniformity | The shared architecture sets direction and boundaries. Not everyone needs the same solution.
-Each area shapes its own path | Each business area develops its target architecture: a picture of how capabilities and systems need to evolve.
-Decisions at the right level | Local decisions stay local; decisions with wider consequences involve the affected owners and the right mandate.
-One architecture across delivery models | Internal teams, suppliers and cloud services need to work together. The business keeps the knowledge behind important choices.
-Control according to actual risk | Build regulatory requirements into the work. Adapt controls and evidence of compliance to the risk.
-Deliberate synergies | Shared capabilities are assessed on benefit, economics, ownership and coupling.
-Learning and adaptation | Direction, guardrails and shared solutions develop from results and changing needs.
-Strategic business partner | Architecture contributes to opportunities, capability development and investment choices before solutions are decided.
+Knowledge close to decisions | Whoever decides should have architectural competence beside them, not in a queue.
+Same direction, different solutions | We agree on where we are going and where the limits are. Not everyone has to do the same thing.
+Each area shapes its own path | The area itself describes how its capabilities and systems need to develop. That is its target architecture.
+Decisions at the right level | What only concerns the team, the team settles. What concerns others is settled with them.
+Same accountability, any supplier | Our own teams, consultants and cloud services have to work together. Knowledge of important choices stays with us.
+Control according to risk | A changed text and a changed payment should not be reviewed equally hard.
+Share with care | A shared solution needs a benefit, an owner and a budget.
+Learn and change | A rule that no longer helps is removed.
+In from the start | Architecture is most useful before the solution is chosen.
 
-### Autonomy and shared direction – a balance to manage
+### Freedom and shared direction
 
-Autonomy and coordination are not something you optimize once. Too much independence without shared direction can fragment information and decisions. Too much central control moves decisions away from the knowledge and weakens ownership. The architecture function needs to manage the balance continuously through purpose, principles, clear boundaries, accessible knowledge and transparent decisions.
+That balance is never finished. Let everyone do as they like, and you end up with five customer registers. Decide everything centrally, and decisions land far from those who know the question, until people stop caring. The architecture function keeps the balance alive with a clear purpose, few rules and open decisions.
 
 :: image
-Autonomy · the teams own the decisions | Shared direction · we hold together
+Freedom · the teams own the decisions | Shared direction · we hold together
 
-*The balance needs tending. Adapt support and review to risk and to demonstrated ability to decide.*
+*The balance needs tending. Give more room where the team has shown it can manage, and more support where the risk is high.*
 
 @@ 08 | I / VALUE AND ACCOUNTABILITY
 
@@ -168,27 +172,27 @@ ARCHITECTURE AS AN ORGANIZATIONAL CAPABILITY
 
 ## When control creates | more waiting.
 
-*When something goes wrong, it is easy to add review. If the cause is left in place, the result can be more waiting, worse decisions and lower trust.*
+*When something goes wrong, it is easy to add a review. If the cause is still there, you get both the errors and the waiting.*
 
 ### The trust spiral
 
-More complexity can lead to more errors. Trust falls, central control increases and people close to the work get less insight and responsibility. Friction and rework grow, which makes the work harder still.
+An invoice goes to the wrong customer. Management wants every new customer approved centrally. Now each customer waits two days, even the simple ones. Salespeople find shortcuts. There are new errors, and somebody suggests one more control.
 
-### Examine the cause before you add control
+### Look for the cause first
 
-Decisions moved away from those who know the business can get worse. At the same time, teams get less opportunity to develop judgement. More errors then easily become an argument for more central control.
+The invoice went wrong because two customers had almost the same name, and nobody had decided how to tell them apart. An extra approval does not change that. The person approving also knows less about the customer than the salesperson did.
 
-### Build the ability to take responsibility
+### Help the team take responsibility
 
-Create shared direction, clear boundaries and visible dependencies. Develop knowledge and judgement in real decisions. Architectural competence is needed where decisions are made and can be found in several roles. Use advice, support and feedback to make teams more independent.
+Be clear about direction and limits, and show who is affected. Let the team practise on real decisions with support beside them. Judgement grows by being used.
 
 ### When a decision is handed back
 
-Ask what was missing: information, knowledge, mandate, understanding of risk or a sense of safety. If another person or team takes over the decision, mandate and accountability should be explicit. The architecture function can help improve the support; it is not the automatic recipient of every difficult decision.
+Ask what was missing. Was it information, knowledge, mandate, or perhaps courage? If somebody else takes over the decision, say so out loud, so that everyone knows who is accountable now. The architecture function is not where difficult decisions go when nobody wants them.
 
-### Necessary review still applies
+### Some review should remain
 
-Regulated operations may require independent or central review for security, compliance or risk between areas. Adapt the review to actual consequences and applicable requirements. The goal is better capability with the right control, not control at any price.
+In healthcare, finance and other regulated areas, independent review can be a requirement. Then it applies. The question is whether the review matches the risk, not whether it feels safe.
 
 @@ 09 | I / VALUE AND ACCOUNTABILITY
 
@@ -196,27 +200,27 @@ ARCHITECTURE AS AN ORGANIZATIONAL CAPABILITY
 
 ## Share what helps. | Keep what differs.
 
-*Shared solutions create value when they make it easier to meet real needs. Start with what the areas need to understand and achieve together.*
+*A shared solution is good when it makes something easier for somebody. Start with what the areas need to manage together.*
 
-### Test the benefit together
+### Work out the benefit together
 
-Compare what is actually shared: needs, information, rules and lifespan. What benefit do customers and employees get? What do new dependencies, coordination and changes cost? Fewer systems is not a value in itself.
+What is actually shared: the need, the information or the rules? Who is better off? What does it cost to have to agree every time something changes? Fewer systems is not a goal in itself.
 
-### Example: store and e-commerce
+### Example: stores and e-commerce
 
-Both need reliable stock information, so that the customer can trust that the item is there. They can share stock levels and reservation rules. The customer experience and delivery options may still need to differ. The conversation makes it visible which differences matter and which have simply grown up over time.
+Both need to know whether the item is there. They can share the stock balance and the rules for reservations. In the store, customers can pick the item up. Online, they need a promise about delivery. That difference should be allowed to stay. That one counts stock per day and the other per hour, on the other hand, is just how it turned out.
 
-### Make accountability and dependencies visible
+### A shared service needs an owner
 
-A shared service needs a named owner, funding, an agreed level of service and a way to change it. Also consider sensitive data, availability and how a disruption affects others. Preserve the option to change solution or supplier.
+Write down who owns it, who pays, what it promises and how to get it changed. Think too about what happens to others when it is down, and whether you can change supplier.
 
-### The outcome should be a considered choice
+### Make a choice and write why
 
-Write down what you share, what stays local and why. Describe how capabilities, information and systems need to evolve in each area: that is its target architecture. The architecture function holds together dependencies and the minimum shared commitments. The domains work directly with each other on shared solutions and decisions; the architecture function does not need to be a go-between.
+For example: we share the stock balance, stores and e-commerce keep their own customer meetings, and the warehouse manager owns the balance. Three lines go a long way. The areas can settle it directly with each other. The architecture function does not have to sit in between.
 
-### Show the effect
+### See whether it helped
 
-Try it in a small flow. Follow whether the customer gets more reliable stock information, more purchases can be completed and manual work decreases. Let the experience change the solution. Shared understanding and better trade-offs are valuable even before anything is built.
+Try it with one product group. Did the stock information get more reliable? Were fewer purchases abandoned? Did the stores call the warehouse less? Let the answers change the solution before you roll it out everywhere.
 
 @@ 10 | I / VALUE AND ACCOUNTABILITY
 
@@ -224,96 +228,96 @@ ARCHITECTURE AS AN ORGANIZATIONAL CAPABILITY
 
 ## Review by consequence. | Make accountability clear.
 
-*Not every change needs the same review. Decide what is at stake, who may decide, and which evidence or approvals are needed.*
+*Not every change needs the same review. Ask what is at stake and who may decide.*
 
-### A simple change close to the work
+### Small change: the team makes it
 
-A team can, for example, change a text in a digital service within its mandate. Use agreed ways of working and relevant automated checks. Another area does not need to approve every normal change.
+The team wants to rewrite the help text in the registration form. It makes the change, runs its automated tests and publishes. Nobody else needs to approve.
 
-### When more areas are affected
+### Others are affected: talk to each other
 
-If customer registration changes which details finance receives, the affected owners need to agree on information, commitments and responsibilities. Whoever owns each decision should be named. Architecture helps them understand how things connect.
+The team wants to make the company registration number optional. Finance would then get invoices with no recipient. The owners of registration and invoicing need to agree, and it should be in writing which of them decides what.
 
-### When the consequences are large
+### Large consequences: bring in specialists
 
-Changes that affect security, sensitive data, finances or patients may require specialist assessment and formal review. Strategic platform and supplier choices may need a leadership decision. Follow the mandates of the business and the applicable requirements; a general picture does not replace them.
+Changes that concern security, sensitive data or large sums may need a specialist and a formal approval. Changing platform or main supplier may be a decision for management. Here your own mandates apply, and the requirements you are under.
 
 ### Build the requirements into the work
 
-Connect obligations to decisions, controls and traceable results. Automate controls and the collection of evidence where possible. Legal, risk, security, quality and the business keep their formal responsibilities. Preserve independent review where it is required.
+A requirement that only exists in a document is forgotten. Let an automated check speak up when a customer is saved with no registration number, and keep the result so that you can show it. Legal, risk and security keep their assignments.
 
-### The same accountability when suppliers take part
+### The supplier does not take over the accountability
 
-Agree on decision boundaries, transparency, incident handling, knowledge transfer and the option to change supplier. The organization needs to retain knowledge of its information, its important system choices and its dependencies. A supplier's assignment does not move the accountability of the business.
+Write into the contract what the supplier may decide, what you can see, what applies in an incident and how knowledge is handed over if you change. You need to be able to explain your own information and your most important system choices.
 
 @@ 11 | I / VALUE AND ACCOUNTABILITY
 
 ARCHITECTURE AS AN ORGANIZATIONAL CAPABILITY
 
-## From the needs of those affected | to an owned decision.
+## Ask those affected. | Let one person decide.
 
-*The Advice Process is a journey with affected stakeholders to create the value that is asked for, in a considered and responsible way.*
+*This way of working is called the Advice Process. Whoever is going to decide first seeks advice from those affected and those who know the subject. Then they decide.*
 
-### A journey with those affected
+### Start with who should be better off
 
-Start with who should be better off and what value is being asked for. Explore needs, alternatives and consequences with customers or their representatives, those who do the work and the affected owners. Bring in specialists when the question calls for it. Return to those affected when the understanding or the choice changes. Advice concerns both the value and how it can be created responsibly, not just technology.
+What is the customer trying to do, and what is in the way? Talk to customers, to the people who do the work and to the owners next door. Go back to them if the plan changes. The advice is about both whether the idea is good and how it can be done.
 
-### Who can be a decision owner?
+### Who can own the decision?
 
-The team can jointly own the service and its operational results. For each decision it should be clear who may settle the question: for example a product owner, process owner, information owner or technical lead within their mandate. Decisions and responsibility for a change or version can be divided within the team. Larger investments and risk acceptance follow separate mandates. A title alone gives no mandate. Outside the mandate, the question goes to an authorized owner; formal reviews still apply.
+It depends on the question. The product owner decides how registration should work. The information owner decides what counts as the same customer. The finance manager decides the credit limit. The team can own the service together, but each decision needs a name. A title is not a mandate.
 
-### The decision owner keeps the accountability
+### Advice is not approval
 
-The decision owner seeks and weighs advice, decides within their mandate and is accountable for the reasoning and the follow-up. The team's joint operational responsibility remains. Advice is not approval; consensus is not required. Document important objections and the reasons for departing from advice.
+The decision owner has to listen but does not have to get everyone on board. If they go against a piece of advice, they write down why. The consequences are theirs too.
 
-### Example: simpler customer registration
+### Example: a simpler registration
 
-The product owner explores the customer's obstacles with customer service and sales. Finance clarifies invoicing requirements; the information owner clarifies customer terms and quality. People with technical and architectural competence shed light on the connections. Risk or legal specialists take part when needed. Together they develop a feasible choice. Authorized owners make their decisions and follow whether more customers can buy correctly without new errors.
+The product owner wants to cut the form from twelve fields to five. Customer service says that customers get stuck on the customer number. Finance needs the registration number and an invoice address. A developer sees that the rest can be fetched from a company register. The decision is six fields, and finance knows why.
 
-### Make the decision possible to follow
+### Write it down
 
-Write a short architecture decision record (ADR): owner, advice, alternatives, choice and reasoning, responsibility for implementation, and follow-up. The domain owns the decision and the record. Shared publishing and searchability give transparency, not central approval.
+A short decision record is enough: what we chose, why, what advice we got and when we will look at it again. Such notes are often called ADRs, Architecture Decision Records. Put them where others can find them. That others can read them does not mean they have to approve.
 
-@@ 12 | I / ARCHITECTURAL CAPABILITY
+@@ 12 | I / VALUE AND ACCOUNTABILITY
 
 FOLLOW VALUE AND FRICTION
 
 ## Four signals inward. | One question outward.
 
-*The four indicators in the book show how the organization moves. They can improve without what is created becoming valuable. That is why the effect for customers and users also needs to be tested.*
+*The four indicators in the book show how things are going inside the organization. They can improve without the customer noticing. That is why you also need a question outward.*
 
 :: steps boxed
-Ownership clarity | Is it unambiguous who owns the capability and the outcome?
-Handoff loss | How much context has to be rebuilt when work crosses a boundary?
-Decision latency | How long does it take from when a decision is needed until it is actually made?
-Learning cycle time | How long does it take before the outcome reaches those who chose, and affects the next decision?
+Clear ownership | Ask five people who owns customer registration. Do you get the same answer?
+Handoff loss | How often does the next person have to ask about something somebody already knew?
+Waiting for decisions | How long is it from when a decision is needed until it is made?
+Time to learning | How long before the person who decided finds out how it went?
 
 :: callout
-Who is better off – and what shows it? | Describe the expected effect before the work. Then look for evidence among those who experience the outcome. Delivered is output; use is a signal; actual change needs to be examined and allowed to alter the next choice.
+Who is better off, and how do we know? | Write what you think will happen before you start. Then ask the people it was for. That something is delivered says that we finished. That it is used is a good sign. Only when somebody is actually better off have we succeeded.
 
-### Add to these for the architecture function's questions
+### How to measure without a new system
 
-When needed, follow lead time to value, waiting on dependencies, escalations, reopened decisions and rework. Also follow information conflicts, integration failures, duplicated capabilities, realized synergies, use and the cost of coupling; control exceptions, evidence and risk-adjusted time to remedy; cost of change, supplier dependencies and replaceability; recurring problems eliminated, ADRs reconsidered and negative trust loops.
+Take the last ten cases. For each one, write when it came in, when it was done and how much of that time somebody worked on it. The difference is waiting. Count how many were sent back, too. It takes an afternoon and is enough to start. Later you can add other things that matter to you, such as integration errors, cost per change or how hard it would be to change supplier.
 
-*The indicators are diagnostic, not validated general benchmarks or a maturity ranking. Compare with your own baseline and let the results change what you do.*
+*The figures are there to help you understand your own organization. Compare with how it looked last time, not with others.*
 
-@@ 13 | I / ARCHITECTURAL CAPABILITY
+@@ 13 | I / VALUE AND ACCOUNTABILITY
 
-DEVELOP WHAT NEEDS TO ENDURE
+DEVELOP WHAT SHOULD LAST
 
-## Modernizing and getting established
+## Modernize and get going
 
-Modernization starts in capabilities, constraints and possible value. The architecture function helps domains understand where older dependencies, fragmented information, weak ownership or delivery boundaries stand in the way of development. Prioritize by business benefit, risk, feasibility and cross-domain effects. Do not recreate old organizational problems in new technology: siloed services, duplicate information contracts and uncontrolled platform sprawl cause friction in the cloud too.
+Do not start with the system that is old. Start with what the business cannot do today. Sometimes the answer is a new system. Sometimes it is that two departments have never decided who owns the customer, and that problem is happy to move to the cloud with you. Prioritize by benefit, risk and what can actually be done.
 
 :: steps
-Understand the system | Map domains, capabilities, suppliers, competence, regulatory requirements, decision bottlenecks and dependencies. Listen before you reorganize.
-Create the minimum shared direction | Agree on mandates, principles, risk-based guardrails, decision rights and an architecture community. Separate advice from formal approval.
-Strengthen domains and test synergies | Develop domain target architectures with accountable owners. Assess a small number of shared opportunities by value, variation and the cost of new dependencies.
-Build in the support and learn | Include teams and suppliers in shared ways of working. Integrate useful controls and evidence into delivery, follow the outcome and develop the conditions.
+Understand where you are | Listen to five teams. What are they waiting for? Which systems does nobody dare to touch? Where do decisions get stuck? Do it before you redraw the organization.
+Agree on the essentials | Who may decide what? Which few rules apply to everyone? What is advice, and what requires approval?
+Let the areas take ownership | Each area describes where it is heading. Choose one or two things to share, not ten.
+Build in the support and learn | Turn what you agree on into templates, tests and services. Include the suppliers. Change what is not used.
 
-### A pragmatic toolbox
+### Tools when you need them
 
-Wardley Mapping, user needs mapping, capability mapping, Team Topologies, Domain-Driven Design, value stream analysis, causal loop diagrams, the Advice Process and ADRs can address different constraints. Choose them because they improve understanding, decisions, execution and value creation. The tools are not Organizational Flow in themselves.
+Wardley Mapping helps you see what is worth building yourselves. EventStorming shows what actually happens in a flow. Team Topologies is about how teams work together, and Domain-Driven Design about where the boundaries should be. You do not need them all. Choose the one that fits the question in front of you.
 
 @@ 14 | I / VALUE AND ACCOUNTABILITY
 
@@ -321,27 +325,27 @@ ARCHITECTURE AS AN ORGANIZATIONAL CAPABILITY
 
 ## Develop judgement | where decisions are made.
 
-*People with architectural competence help teams see connections and assess choices. The architecture function organizes the shared support across domain boundaries.*
+*A good architect makes others better at seeing connections. The measure is what the team can do when the architect is not in the room.*
 
-### Be there when opportunities take shape
+### Be there when the idea is new
 
-People with relevant business, product, technical and architectural competence explore opportunities together before solutions are decided. They make alternatives and consequences understandable and connect investments to how the business and its systems need to evolve. Business leaders own strategy, priorities, funding and results.
+Once the solution has been bought, there is little left to offer but objections. Invite somebody with architectural competence while the question is still what you want to achieve. The business owns strategy, priorities and money. The architect shows what the choices lead to.
 
-### The architecture function coordinates the support
+### The architecture function works across
 
-The architecture function works mainly horizontally, with shared direction, reference architectures, ground rules, coordination and competence development. It helps authorized owners handle conflicts between domains, risks that affect the whole system and the need for specialist support. Decisions are made by whoever has the mandate in the matter.
+It holds the direction together, shares solutions that have worked and helps when two areas want different things. It also sees risks that no single team sees, such as seven services depending on the same old server. The decision is made by whoever has the mandate.
 
-### The team needs workable conditions
+### The team works in depth
 
-Joint ownership requires time, knowledge, information, tools, clear boundaries and feedback. Divide concrete decisions by competence and mandate. Responsibility for a change or version can be assigned to someone while the team is jointly responsible for the operational results of the service. Domains and teams work mainly vertically and own their domain target architecture, their decisions and the execution within given mandates.
+The team owns its service, its target architecture and its decisions. Then it also needs time, knowledge, tools and a clear answer on where the limits are. Accountability without those is just another line in a job description.
 
-### Make advice and learning part of the work
+### Ask questions where the work happens
 
-People with architectural competence can be developers, product leaders, business specialists or architects. They help ask the right questions where the work happens. When a decision gets stuck: improve the conditions or clarify who has the mandate. The goal is more well-founded decisions close to the work. Knowledge and needs flow both ways: shared guidance supports the domains, whose experience and needs develop the guidance. Domains also work directly with each other; not everything should pass through the function.
+Sit in for an hour when the team is planning. Ask who else uses the data, what happens if it goes wrong and how to roll back. After a few times, the team asks the questions itself. What the teams learn should also go back into the shared rules. Areas can talk directly to each other too, without going through the function.
 
-### Accountability stays where the mandate is
+### The specialists keep their accountability
 
-Legal, risk, security, quality, procurement and business owners keep their respective assignments. Shared forums can support trade-offs but do not automatically gain the right to make other people's decisions or accept their risk.
+Legal, risk, security, quality and procurement have their own assignments. A shared forum can help them weigh things against each other. It may not make their decisions.
 
 @@ 15 | I / VALUE AND ACCOUNTABILITY
 
@@ -349,27 +353,27 @@ ARCHITECTURE AS AN ORGANIZATIONAL CAPABILITY
 
 ## Organize the support | around the need.
 
-*The organization's capabilities are the goal. People's competence and the architecture function's support should help them work and develop.*
+*Start small. Let the questions that come in decide what the architecture function should become.*
 
-### Start where the organization is
+### Start where you are
 
-Examine what the business needs to do better and what support is missing. The organization's experience of collaboration and decisions, its risks and its dependencies affect how the architecture function needs to work. The same setup does not suit everyone.
+Ask what the business needs to do better and what support is missing. A company with three teams and one with three hundred do not need the same setup.
 
-### A voluntary advisory forum at the start
+### Open a voluntary forum
 
-The architecture function can begin as an advisory board: a forum where teams and leaders voluntarily seek advice on opportunities and choices. Invite relevant business competence and specialists depending on the question. Help the decision owner find affected stakeholders, shed light on value and consequences, and take the next step.
+One hour a week, open to anyone facing a choice. Whoever comes says what they are trying to achieve and what they are unsure about. The forum helps them find those affected, shows alternatives and suggests a next step. It is often called an advisory board.
 
-### Advice with clear boundaries
+### The forum gives advice
 
-The forum owns the quality of its support, not automatically the decision in question. Whoever has the mandate makes the decision and is accountable for the follow-up. Seeking voluntary advice does not change mandatory requirements, formal reviews or authorized risk decisions. Make the difference between advice and such review easy to understand.
+Whoever brought the question leaves with the decision still in their own hands. The forum is accountable for the advice being good. Requirements for formal review apply just as before, and the difference should be easy to understand.
 
-### Let the support develop with experience
+### Turn recurring answers into support
 
-When the same questions come back, the forum's experience can become shared principles, reference architectures, coaching, templates or automated support. Strengthen individuals' competence and teams' conditions. Keep advice where it helps; do not make the forum a mandatory gate for every decision.
+When the third team asks how to connect to the customer register, it is time to write a template. When the tenth team uses the template, it can become a ready-made service. The forum should get fewer simple questions over time, and must never become a gate that everyone has to pass.
 
-### Follow what the organization does better
+### Follow what the teams can do
 
-Can teams create the value that is asked for, handle dependencies and take responsibility with less waiting and fewer errors? Adapt the assignment, staffing and ways of working to the outcome. A successful architecture function strengthens the organization's capabilities and reduces unnecessary dependence on individual experts.
+Do they wait less? Are there fewer errors? Do they solve things themselves that they used to need help with? Change staffing and ways of working according to the answers. A good architecture function makes the organization less dependent on a few experts.
 
 @@ 16 | II / SHARED GUARDRAILS AND SUPPORT
 
@@ -377,27 +381,27 @@ SHARED SUPPORT AND DECISIONS CLOSE TO THE WORK
 
 ## Shared guardrails and support. | Decisions close to the work.
 
-*Shared principles, mandates, tools and feedback make it easier for teams to create value and take responsibility. Recurring support and controls should preferably be built in and automated.*
+*A team can only decide for itself if it knows where the limits are and has something to lean on.*
 
-### What do we mean by shared guardrails and support?
+### What are guardrails and support?
 
-It can be understandable decision boundaries, reusable solution patterns, self-service, reliable information and follow-up of what happens. The support is developed together with those who will use it and should make the right way easy. The horizontal support should make the domains' vertical responsibility easier to carry, with direct collaboration between domains and feedback in both directions.
+The guardrails say what the team may settle and which few rules apply to everyone. The support is what makes them easy to follow: a template, a ready-made API, a test environment you can start yourself. Develop it with the people who will use it. Otherwise it will not be used.
 
-### People contribute different competences
+### Several contribute
 
-People with architectural competence work with the business and with colleagues in areas such as platform development, security and risk. The architecture function coordinates shared guidance where several domains need it. Domains and other support functions contribute from their respective assignments.
+The platform team builds services. Security and risk explain requirements. The architecture function makes sure it fits together. The teams say where it chafes.
 
-### Teams and business areas own the work
+### The teams own the work
 
-By domain we mean a business area here. Leadership sets direction, funding and mandates. Teams can jointly own a service, its development and its operational results. They can divide responsibility for decisions, changes and versions within the assignment. Shared support does not move this ownership to a central group.
+By domain we mean a business area, such as customer or finance. Management gives direction, money and mandate. The teams in the domain own their services and the results. That the support is shared does not mean that ownership moves to a central group.
 
-### Balance between direction and independence
+### Direction and independence
 
-Shared direction, alignment, makes purpose and dependencies clear. Independence, autonomy, gives the mandate and ability to act within the guardrails. Adapt support and review to demonstrated ability and actual risk. Follow whether the support improves value creation and reduces unnecessary waiting.
+The clearer the purpose, the more the team can settle by itself. A team that knows new customers should be able to buy the same day does not need to ask about every field in the form.
 
-### When business rules collect in the service bus
+### When the rules hide in the integration
 
-According to Conway's law, the structure of systems tends to mirror how the people who design them communicate. A shared enterprise service bus (ESB) can pass on information and also run business rules, such as deciding which orders may be invoiced. When the rule sits in the service bus, the customer domain and the finance domain need to agree on it with each other and coordinate the change with the integration team. If the reasons and exceptions are only visible in the implementation, the domain team can lose the overview. When several domains need the same team for a change, the work may have to wait its turn. Make the rule's owner, the reasons and the way to change it visible to everyone affected.
+Many companies have a service bus that passes information between systems. It is tempting to put a small rule there too, such as which orders may be invoiced. Three years later, only the integration team knows that the rule exists. Now both customer and finance have to queue to change their own business rule. Conway's law describes the pattern: systems tend to resemble how the people who build them communicate. Let the rule live with whoever owns it, and write down why it is there.
 
 ### Source for Conway's law
 
@@ -409,62 +413,62 @@ AN APPLICATION OF ORGANIZATIONAL FLOW
 
 ## Who owns what?
 
-*The domain is accountable for its target architecture and its priorities in every form of delivery. Information ownership, strategic architecture choices and risk decisions stay with authorized owners. Architectural competence can be found in several roles.*
+*A simple division to start from. Replace the role names with your own, and add which people they are.*
 
 :: table
-Function | Main responsibility
-Business and IT leadership | Strategic direction, priorities, funding and formal delegation of mandates.
-Architecture function | Shared principles, domain boundaries, cross-cutting architecture and decision guardrails. Develops the ability to decide together with the domains. Mainly horizontal: direction, reference architectures, guardrails, synergies and competence development. Support with conflicts between domains, system risks and specialist needs; no general mandate to approve.
-Platform development | Builds and runs shared technical services, automation and self-service.
-Security / Risk / Compliance | Maintains requirements and mandatory controls within its assignments. Risk is accepted by an authorized risk owner.
-Domain teams | Jointly own the development and operational results of the service within their mandate. Divide decisions, changes and version responsibility clearly. Maintain information agreements with the affected owners. Mainly vertical: domain target architecture, decisions and execution. Work directly with other domains.
-Information owners | Accountable for definitions, quality and terms of use within their mandate. Decide on shared information semantics with the affected owners.
-Engineering Enablement | Develops competence and ways of working, reduces friction and helps teams become independent.
+Role | Accountable for
+Business and IT leadership | Direction, priorities and money. Decides who may decide what.
+Architecture function | Shared principles and patterns, and that the areas fit together. Helps when areas want different things. Does not approve everything.
+Domain team | Its service, its target architecture and its decisions. Talks directly to other domains.
+Information owner | What a term means, how good the data should be and who may use it.
+Platform team | Shared technical services that teams can use without asking.
+Security, risk and compliance | Requirements and mandatory controls. Risk is accepted by whoever has the mandate for it.
+Support for development teams | Coaching and better ways of working, so that teams manage by themselves. Often called enablement.
 
-### Joint ownership, clearly divided decisions
+### Own together, decide one by one
 
-A team can jointly own a service and its operational results. Decisions and responsibility for a change or version can be divided within the team's mandate. The architecture function helps with shared conditions; it does not need to own the platform team. Shared support needs an owner, funding, service and feedback. Knowledge and needs flow in both directions between domains and shared support.
+The team can own the service jointly. But when version 4 goes out on Thursday, everyone needs to know who says yes. Write that name.
 
-### Internal development
+### When you develop it yourselves
 
-The domain team develops the target architecture and carries out changes within its mandate. The architect supports the team in real choices, so that the team's architectural competence grows.
+The team owns the target architecture and makes the changes. The architect takes part in real choices, so that the team learns along the way.
 
-### Outsourced development
+### When a supplier develops it
 
-The supplier team contributes to choices and carries out changes within the agreed mandate. The domain needs insight into the basis for decisions and the dependencies. Agree on decision boundaries, documentation, knowledge transfer and change of supplier.
+The supplier proposes and builds. You keep the target architecture and see what the decisions are based on. Ask the supplier to write decision records in your archive, not in theirs.
 
-### Managed services
+### When you buy a ready-made service
 
-The service provider runs and maintains the service under contract. The domain assesses the consequences for the business, the information and other domains. Make clear how changes are ordered, coordinated and followed up, and how evidence for follow-up and audit is made available.
+The supplier runs the service. You judge what a change means for you. Agree on how you find out that something will change, preferably before it happens, and how you get hold of evidence in an audit.
 
 @@ 18 | II / SHARED GUARDRAILS AND SUPPORT
 
 AN APPLICATION OF ORGANIZATIONAL FLOW
 
-## Make it easy | to work the right way
+## Make it easy | to do it right
 
-*Start with a recurring obstacle. Remove unnecessary waiting and build in support where the work happens. Automate what can be checked reliably.*
+*Choose something that gets in the way often. Remove the waiting and build the help in where the work is done.*
 
 :: table
-Starting point | Shared support in the work
-Teams connect systems in different ways | Shared API templates and information contracts give a working start. Automated tests show early whether the systems understand each other.
-Errors are found just before launch | Security checks run during development, in the delivery pipeline (CI/CD). The team gets fast feedback and can correct early.
-Every solution waits for the same review | Clear decision guardrails let the team settle normal cases. Deviations go to a named, authorized owner.
-Every team builds its own operations and monitoring | Shared services make it easy to put solutions into operation and see whether they work. Teams use the support themselves.
-Evidence for follow-up is collected by hand | Controls save traceable results automatically. Authorized review takes place when needed.
-The same solution question is investigated again and again | A reference architecture shows a proven pattern, why it works and when it fits. Templates and self-service make it easy to use.
+How it is today | What the support can look like
+Each team connects systems in its own way | A template for APIs and an agreement on what the data means. A test speaks up when the systems no longer understand each other.
+Security errors are found the week before launch | The check runs every time somebody changes the code. The team has an answer in minutes.
+Every solution waits for the same review | The team settles normal cases within written limits. Exceptions go to a person with a name.
+Each team builds its own monitoring | A shared service the team switches on by itself.
+Evidence for the audit is collected by hand | The checks save their results automatically.
+The same question is investigated again and again | A proven pattern that says when it fits and when it does not.
 
-### From principle to something usable
+### From principle to something you can use
 
-A guardrail is an important question that has been settled together, with clear reasons and a way to reconsider the answer. The parts that can be tested can be built in as automated checks. Rules as code, policy-as-code, is one tool for this.
+“We shall have good data quality” helps nobody. “A company cannot be saved without a valid registration number” can be built into the form. Write down, too, why the rule exists and who to talk to if it gets something wrong.
 
-### Reuse where it creates value
+### Proven patterns
 
-The architecture function coordinates shared reference architectures. People with architectural competence develop them together with the affected business areas. State when the pattern fits, what is mandatory and what the team may adapt. The easily accessible way to use the pattern is often called a golden path. Follow use and results; change or retire patterns that no longer help. A reference architecture is general, reusable guidance; the domain target architecture describes how the domain wants to evolve and applies the pattern to its own needs. Justified variations are allowed within shared guardrails. A reference for internal, user-facing web apps might cover identity, APIs, operations and observability. Finance may prioritize traceability, while operations need real-time information. Shared security and information requirements apply in both cases; document the reasons for the variation.
+A reference architecture is a recipe. It says what is included, what must be followed and what the team may change. For an internal web app, that might be sign-in, APIs, operations and logging. Finance may need better traceability and the warehouse faster updates. Both can start from the same recipe. The easiest way to use it is often called a golden path.
 
-### Automate controls, keep the accountability
+### The check does not take over the accountability
 
-A passed check shows that a certain condition has been tested. It does not show that the customer is better off or that all requirements are met. Purpose, difficult trade-offs and risk acceptance still need accountable people.
+A green test shows that one particular thing is right. It does not say that the customer is better off or that all requirements are met. Difficult trade-offs still need a person.
 
 @@ 19 | II / SHARED GUARDRAILS AND SUPPORT
 
@@ -472,27 +476,27 @@ SHARED SUPPORT AND DECISIONS CLOSE TO THE WORK
 
 ## Adapt support and mandate | to ability and risk.
 
-*Assess a concrete decision. A team can be experienced in one context and need support in another. Risk and ability should be assessed separately.*
+*Look at one decision at a time. The same team can be sure of one thing and new to another. Ask about the risk and the ability separately.*
 
-### Lower risk: practise or act independently
+### Lower risk: practise, or go ahead
 
-When knowledge is missing: start with a small, reversible step, coaching and frequent feedback. When the ability has been shown: give wider local room to act within shared guardrails. A title or a general maturity score is not enough evidence.
+Is the team new to the question? Take a small step that can be undone, with somebody experienced beside you. Has the team done it before with good results? Let it decide. What counts is what the team has shown, not titles or maturity scores.
 
-### Higher risk: the right review applies to the experienced too
+### Higher risk: the review applies to everyone
 
-Limited experience justifies both competence support and a limited mandate. An experienced team can own decisions within the risk limits, but necessary specialist assessment or independent review does not disappear because the team is skilled.
+An inexperienced team needs both support and a narrower mandate. An experienced team can make more decisions, but is not excused from a required review. Even a skilled surgeon follows the checklist.
 
-### What do you need to know?
+### Questions to ask
 
-Does the team understand the question and the dependencies? Is there reliable information, a clear owner, a mandate, time and tools? Does the team know what budget exists, who may decide on funding, and what the change is expected to cost to carry out, run and maintain? Which other teams or domains may incur costs? Can the team follow up costs and other outcomes and correct errors? Assess separately the possible consequences for people, finances, information, operations and other areas, and whether the change can be reversed.
+Does the team understand what the change affects? Does it have information, time, tools and money, also for running it afterwards? Does somebody else get a cost? Will you notice quickly if something goes wrong, and can you roll back? What is the worst that can happen to the customer?
 
 ### Example: connecting customer details
 
-An experienced service developer may need support when a new connection affects invoicing or sensitive data. The product owner decides within their assignment. The information owner and an authorized risk owner handle their questions. Architecture helps with dependencies and alternatives.
+The team has built many connections, but never one that controls invoices. So the ability has not been shown here, and the risk is higher. They bring in a person from finance, start with twenty customers and check every invoice the first week. The information owner decides what counts as the same customer.
 
-### Reconsider the balance
+### Change it when you have learned more
 
-Write down when the support can be reduced and which signals call for a new assessment. An incident should lead to understanding the cause, not automatically to permanent centralization. The reasoning is a support for conversation, not a validated maturity model.
+Decide from the start what it takes to ease off the support, such as four weeks with no incorrect invoices. If something happens, find out why before you withdraw the mandate. This is a support for the conversation, not a scientifically tested model.
 
 @@ 20 | II / SHARED GUARDRAILS AND SUPPORT
 
@@ -500,59 +504,64 @@ SHARED SUPPORT AND DECISIONS CLOSE TO THE WORK
 
 ## Who may decide | – and what support is needed?
 
-*A clear mandate makes it possible to act close to the work. Describe both the room to act and the questions that someone else has to settle.*
+*A mandate is useful when it can be read in a minute and says what to do on an ordinary Tuesday.*
 
-### Start with the decision and who will be better off
+### What a mandate can look like
 
-Which choice needs to be made? Who should experience an improvement? Name the decision owner and state what they may settle. Also name who carries it out and who follows the effect. A general group responsibility is not enough.
+The business system warns that a new customer may already exist. Who settles it?
+
+:: table
+Situation | Who settles it, and how
+Same registration number and same address | The customer data steward merges the customers at once.
+Same registration number, different invoice address | The customer data steward settles it after asking sales. Answer the same day.
+Different registration numbers, similar names | Two customers. The system lets the order through.
+Registration number is missing or looks wrong | The information owner settles it within one working day. The customer is told that it will take a while.
+The customer has unpaid invoices | The finance manager. It is a credit question, not a duplicate.
+Somebody wants to change the rules above | The information owner, after talking to sales and finance.
 
 ### Keep three things apart
 
-Binding requirements must be followed. Choices agreed together should have clear reasons and a way to be reconsidered. Recommended ways of working give support within the mandate. Make the difference easy to understand where the team makes decisions, preferably through automated support.
+The law has to be followed. What we have agreed applies until we change it, and it should be clear how that is done. Tips are tips. Mix them up, and everything gets treated as law, or nothing does.
 
-### Example: one customer or two?
+### Decide what happens when nobody answers
 
-A customer data steward can be given the mandate to settle normal duplicate cases by agreed criteria. Uncertain cases go to a named information owner. Sales owns the customer relationship, finance the invoicing rules and an authorized risk owner any risk acceptance. The roles can coincide, but the mandates should be explicit.
+Silence is not a yes. Write how long to wait and who to go to next. Write, too, who may make exceptions. An internal exception never overrides the law.
 
-### Decide what happens when there is uncertainty
+### See whether the mandate works
 
-Which advice, evidence and formal approvals are needed? State the response time, the escalation path, the stop conditions and who may decide on deviations. No answer is not approval. An internal exception does not cancel binding external requirements.
-
-### Follow whether the mandate works
-
-See whether decisions are made with the right quality, whether they are passed around, and what customers and employees experience. Adjust information, support or mandate depending on the cause. ADRs and control results contribute to learning; they should not create a new reporting queue.
+Look after a month. Are the cases settled, or still being passed around? Are they settled correctly? If many get stuck on the same row, it is the row that needs to change, not the people.
 
 @@ 21 | II / SHARED GUARDRAILS AND SUPPORT
 
 SHARED SUPPORT AND DECISIONS CLOSE TO THE WORK
 
-## Build in the support. | Maintain it over time.
+## Build in the support. | Look after it over time.
 
-*Shared guardrails, tools and controls need owners, funding and learning. The support is useful only when it helps people create value and take responsibility.*
+*A template with no owner is out of date within a year. Shared support needs to be looked after like any other product.*
 
-### Automate what recurs
+### Automate what keeps coming back
 
-Connect principle and requirement to an understandable check, template or service. Test real cases, including errors and deviations. Version the shared support and introduce changes step by step with the affected teams. Collect traceable results and make it possible to roll back.
+The first and third rows of the mandate on the previous page are so clear that a system can settle them. Let it, and save what happened. Try it with real cases, odd ones too, before you switch it on for everyone. Make sure it can be turned off.
 
-### Maintain the change as well
+### Somebody has to own the change as well
 
-The team that owns a service can carry the operational responsibility together and divide responsibility for a particular version or change. State who makes which decision and how knowledge is transferred. A change of version must not leave operations, incidents or follow-up without an owner.
+Decide who is accountable when a new version goes out, and who answers on Friday evening if it misbehaves. If the service changes team, the knowledge should go with it.
 
-### Make the right way easy and errors understandable
+### Make errors understandable
 
-Show what is a binding requirement, an agreed choice and a recommendation. Give fast feedback and a named route for uncertainty. Decide on fallback routines and stop conditions in case shared services or controls fail. A shared component can affect many.
+“Validation error 4012” helps nobody. “The registration number has nine digits, it should have ten” does. Have a plan, too, for when the shared service is down, because then many people stand still at once.
 
-### Decision records are part of the support
+### Decisions you can find
 
-The domains own their decisions and ADRs. Shared templates, identification, publishing and searchability can be automated from the teams' tools with the right access. Not all storage needs to be central. Shared transparency does not mean central approval. The mandate stays with the decision owner.
+The teams own their decision records. What is shared is the template and the search. Anyone who wonders why the registration form has six fields should find the answer in a minute.
 
-### Learning should improve the conditions
+### A few tests on the architecture
 
-Let experience, incidents, deviations and decision patterns reach those who own the support. People with architectural competence help to understand the connections and improve the guardrails together with those affected. Change or remove support that no longer helps. Follow the effect for the customer, quality and the cost of coordination. Fitness functions are used selectively for feedback on important architectural properties, such as response time or prohibited dependencies. Choose a few relevant tests with an owner and a clear action when they deviate. They are not a new control apparatus and do not replace judgement or follow-up of customer value.
+Some properties are so important that they should be tested all the time, such as that the customer search answers within a second, or that the website never reads straight from the finance system's database. Such tests are called fitness functions. Choose a few, give each one an owner and decide what happens when it raises the alarm. Remove support that no longer helps.
 
-### Control plane is a metaphor here
+### About the term control plane
 
-The term is well established in technical systems. Here we borrow it to describe shared conditions for independent work, not as the name of an accepted organizational model. In the rest of the text we mainly use “shared guardrails and support”. A control plane can be an optional tool for an overview of dependencies, decisions and feedback when the need exists. Start with existing tools. No particular platform is required, and the overview gives no central mandate to approve.
+The term comes from technical systems. There it is the part that keeps the rest in order. We sometimes borrow it as an image of shared guardrails and support. It is not an established organizational model, and you do not need to buy a platform with that name. Start with the tools you have.
 
 @@ 22 | III / FROM UNDERSTANDING TO CHANGE
 
@@ -560,27 +569,27 @@ ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 
 ## Understand together. | Change where it is needed.
 
-*Organizational Flow Mapping is a proposed way of working to understand what stands in the way of value creation and to agree on what needs to change.*
+*Organizational Flow Mapping is our suggestion for how to find out what is in the way and agree on what to do about it.*
 
-### Three questions to explore together
+### Three questions
 
-What do customers and the business need to be able to do, and what has to work together? How is the work actually done, and where do waiting or misunderstandings arise? Which conditions are missing for people to be able to make decisions and act? The questions can be explored in one or several conversations.
+What do the customer and the business need to be able to do? How does it work today, for real? What keeps us from doing something about it? You can take them in one conversation or in several.
 
-### The conversation is a large part of the value
+### The conversation is half the value
 
-When sales, finance, customer service and technology describe the same situation, differences become visible. Participants can discover wrong assumptions, unclear words and unspoken dependencies. A shared picture makes it easier to coordinate work and make better decisions. The map helps the conversation and preserves what you have learned.
+When sales, finance, customer service and technology talk about the same case, you notice where their pictures differ. Somebody says “oh, so that is why you always ask about that”. The map on the wall is there to help you remember what you worked out.
 
 ### Choose tools to fit the question
 
-A simple sketch, a customer journey, a process walkthrough or a number of real cases may be enough. Wardley Mapping can help you discuss needs, dependencies and what should be built, bought or shared. EventStorming can help you explore events and handoffs. None of the tools is mandatory.
+Often a whiteboard and three real cases are enough. If you wonder what to build, buy or share, Wardley Mapping can help. If you want to see what happens step by step, EventStorming may fit. Neither is mandatory.
 
-### Example: a new customer is waiting to buy
+### Example: the customer who waits
 
-Sales believes that finance decides on customer duplicates. Finance believes that sales is responsible. In the conversation it becomes clear that criteria and a mandate are missing. The outcome is an agreement on what should change, who decides and what you will try.
+Sales thinks that finance settles whether a customer is a duplicate. Finance thinks that sales does. After half an hour in the same room, it is clear that nobody does. Now there is something to decide.
 
-### From understanding to effect
+### End with something small that somebody owns
 
-Finish with a small number of owned changes and how you will follow the outcome. Ask both whether people avoid waiting and whether the customer is better off. Pictures and documents are working material, not proof that value has already been created.
+Leave with one or two changes, a name on each and a time booked to see how it went. A map does not prove that anything got better.
 
 @@ 23 | III / FROM UNDERSTANDING TO CHANGE
 
@@ -588,27 +597,29 @@ ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 
 ## Choose a question | that matters.
 
-*Start in a real decision or a clear obstacle for customers and employees. Set limits so that you can learn and act without mapping the whole organization.*
+*Start with something that really gets in the way. Make it small enough that you learn something before interest fades.*
 
-### Write a short assignment
+### Write the assignment in five lines
 
-Describe who should be better off, which situation you are exploring and which decision the work should support. Name a sponsor who owns the desired outcome and can secure the mandate. State what lies outside the assignment and what must not get worse.
+:: table
+Question | Example
+Who should be better off? | New business customers who want to buy the same day.
+What are we looking into? | The way from registration to first order.
+Which decision should it lead to? | Who settles whether two customers are the same, and how.
+Who owns the question? | The head of sales, who can give mandate and time.
+What must not get worse? | Invoices should still go to the right company.
 
-### Include those who know and those who may decide
+### Bring those who know and those who may decide
 
-Invite people who actually do the work, the affected business owners and relevant technical competence. Include information, security, risk or quality where the question calls for it. People with architectural competence can help hold the perspectives together. The participants' experience is essential, not just their positions.
+The salesperson who registers customers. The accountant who gets the warnings. Customer service, who get the calls. The developer who built the check. And somebody who can say yes. Six to eight people are enough. If you need legal or security, invite them to that part.
 
 ### Start from real cases
 
-Choose, for example, some new customer cases that went quickly and some that got stuck. Follow what happened, who knew what and which decisions were needed. Look for a baseline for waiting, errors and the customer's experience. Separate observations from assumptions.
+Take three that went quickly and three that got stuck. Print them. Then you talk about what happened on 14 March, not about how it usually is. Keep what you know apart from what you think.
 
-### Why is the first order delayed?
+### You can start when
 
-Choose a group of new business customers in one market. Follow some real cases from registration until the customer can place their first order. What is the customer waiting for? Compare cases that went quickly with cases that got stuck. Test, for example, whether the waiting is linked to customer details, invoicing terms or access rights. With Wardley Mapping you can then explore which of the dependencies you find can be solved with existing support, and where something needs to change.
-
-### Done when you can start exploring together
-
-You have a question, an owner, participants, some real cases and a time booked for the next decision. Plan half a day to a full day of preparation when needed; the scope decides, not a mandatory calendar.
+You have a question, an owner, six cases, the right people and a time booked to decide. Preparing takes between half a day and a day.
 
 @@ 24 | III / FROM UNDERSTANDING TO CHANGE
 
@@ -616,27 +627,31 @@ ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 
 ## What do we need to be able to do | – and what should we share?
 
-*Start from what the customer or user needs to achieve. Explore together which capabilities, information and systems are required for it to work.*
+*Start with what the customer is trying to do and work backwards.*
 
-### Make the needs and dependencies understandable
+### Draw it backwards
 
-Write down some needs in the user's words. Ask what has to work for the need to be met, and what each part needs in turn. Include people, information and rules. Feel free to draw the connections, but keep the sketch simple enough for participants to question it.
+Write the customer's need at the top, in the customer's words: “I want to order today.” Ask what has to work for that to happen. Write it underneath. Ask again. After three or four steps, you see what everything depends on.
 
-### Discuss variation and possible choices
+### Example: “I want to order today”
 
-What needs to be especially good or different for you? What can already be bought? Where are there recurring shared needs? Assess quality, economics, risk, ownership and new dependencies before you choose to build, buy, share or standardize.
+:: steps
+The customer needs to be able to register | A form that makes sense, and details that are right.
+We need to know who the customer is | A registration number, and an answer to whether we already have the company.
+The order needs to go through | An approved account, a credit limit and the right price.
+The invoice needs to arrive correctly | The same customer in the customer system as in the business system. This is where it gets stuck.
 
-### Example: the customer wants to start buying right away
+### Build, buy or share?
 
-Among other things, this requires understandable registration, the right customer identity, a contract, and working orders and invoicing. A shared customer definition can help several areas. The customer experience may need to differ between offerings. In the discussion it becomes clear that shared information does not mean the same solution everywhere.
+Looking up a company by its registration number is something you can buy. What counts as the same customer is for you to decide. How the salesperson looks after the customer can differ between store and website. Weigh in cost, risk and who should own it.
 
-### What should you have in hand?
+### What you should have when you are done
 
-Two or three reasoned choices with alternatives, uncertainties and owners. For example: try shared criteria for customer duplicates in one segment, keep local customer experiences and look into an existing identification service before building something new. These are proposals to test, not finished truths.
+Two or three proposals with pros and cons, and the name of the person who takes them further. For example: try shared rules for duplicates with new building customers, and look into a ready-made lookup service before you build your own.
 
-### One possible support: Wardley Mapping
+### If you want to go deeper: Wardley Mapping
 
-When the degree of evolution and dependencies affect the choice, a Wardley map can help the conversation. Discuss what is new and uncertain, what is particular to you, what exists as a product and what is a standard service. The value lies in the understanding and the choices the conversation makes possible.
+A Wardley map shows the same chain, and also how mature each part is, from new and uncertain to what you buy like electricity from the socket. It is good when you disagree about what is worth building yourselves.
 
 @@ 25 | III / FROM UNDERSTANDING TO CHANGE
 
@@ -644,55 +659,63 @@ ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 
 ## From different pictures | to a shared choice.
 
-*An example of how a shared conversation can change the understanding before anyone orders or builds a solution. The example is hypothetical.*
+*Another example, where the conversation changed the plan before anybody had ordered anything. This one is made up too.*
 
-### The starting point: two new systems are wanted
+### Two departments want a system each
 
-Store and e-commerce each want to build their own support for stock information. They describe different customer needs and assume they need entirely different solutions. IT, meanwhile, sees a risk of duplicate connections to the warehouse.
+The stores want to see the stock balance at the till. E-commerce wants to show it on the website. Each has written its own order. IT sees two connections to the same warehouse and double the cost.
 
-### What the participants discover together
+### What they discover in the same room
 
-Both need the same information about which item can actually be sold. Promises about delivery, reservation and the customer experience, however, differ. The conversation makes the shared core and the important differences visible. It also gives those affected a language for further trade-offs.
+Both need an answer to the same question: how many can we sell right now? After that, they differ. The store wants to be able to put an item aside for two hours. The website needs to promise a delivery date.
 
-### A choice to test
+### What they choose
 
-Appoint an accountable owner for shared stock information and try a shared information contract. Keep customer experiences owned by the business and channel rules that are justified. Look into existing products or services before building a shared service of your own. Divide funding and responsibility for changes.
+The warehouse manager owns the answer to how many can be sold. Both get it from the same place. The rules for items put aside and for delivery promises they keep themselves. Before anything is built, they will see whether the warehouse system already has a ready-made service. The cost is split equally the first year.
 
-### What effect do we want to see?
+### How they will see whether it helped
 
-The customer gets reliable stock information and can complete more purchases. Employees need to phone and correct less. Follow incorrect information, abandoned purchases, manual work and the cost of new dependencies. Shorter technical lead time is only part of the value.
+Fewer customers are told that the item was out of stock after all. Fewer abandon the purchase. The stores call the warehouse less often. They count the calls for two weeks before and two weeks after.
 
-### Use Wardley Mapping to test choices
+### How a Wardley map can help here
 
-Start with the customer's need for reliable stock information. Draw what that information depends on, such as stock levels and reservations. A Wardley map also shows how established the support for each part is. Is there a standard service that gives both channels the same stock information? Do the reservation rules need to be adapted for store and e-commerce? The map helps the team decide what is worth sharing, buying or developing.
+Stock balance is something most retailers need, so there is plenty to buy. The rule about putting items aside for two hours is their own. The map makes the difference visible, and then it is easier to agree on where the money should go.
 
 @@ 26 | III / FROM UNDERSTANDING TO CHANGE
 
 ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 
-## See how the work | is actually done.
+## See how the work | is really done.
 
-*Let those who do the work describe real events, decisions and handoffs. The differences between their pictures are often an important part of the discovery.*
+*Let the people who do the job tell you what happened in a real case. It is almost never what the process description says.*
 
-### Follow a real case together
+### One case, minute by minute
 
-Start with what the customer was trying to do. Ask each participant to tell what happened, which information was available and who took over. Ask where someone waited, searched, corrected or made the same decision again. Do not guess where facts are missing.
+:: table
+When | What happened
+Monday 09:10 | The building firm registers on the website.
+Monday 09:40 | Sales checks the details and approves.
+Monday 09:41 | The business system finds a similar name and stops the account. Nobody gets a message.
+Monday 15:20 | The customer calls to ask. Customer service emails finance.
+Tuesday 11:00 | Finance sees the email and asks sales which company it is about.
+Wednesday 08:30 | Sales answers.
+Wednesday 09:10 | Finance opens the account. The customer can order.
 
-### Make differences visible without smoothing them over
+### Do the sums
 
-Sales may feel that finance is stopping the case, while finance is waiting for information from sales. Explore both pictures. What does the same word mean in different systems? Where is responsibility or information lost? The conversation creates understanding of each other's conditions and can in itself improve collaboration.
+It took 48 hours. Somebody worked on the case for about twenty minutes. The rest was waiting. A faster system would have saved seconds.
 
-### Make a shared picture you can return to
+### How to make your own
 
-A whiteboard is enough. Write what happened on notes, put them in order of time and add who acted, which systems were used and which decisions were needed. Mark waiting and open questions. Photograph the board or save it digitally, so that you can bring out the same picture, add new observations and continue at the next conversation. EventStorming is one way to structure the work. Choose the setup that suits the question and the participants.
+Write each event on a note and put them up in order of time. Add who did what, and in which system. Mark waiting in another colour. If you do not know what happened, put up a question mark instead of guessing. Take a photo of the wall when you are done. EventStorming is a more developed way of doing the same thing.
 
-### Example: a duplicate is found
+### Let the differences stay
 
-Follow the registration until two systems say different things about the customer. Who may decide whether it is the same customer? Which details are needed? What happens while the question is passed between sales and finance? Note the actual waiting and what the customer experiences.
+Sales says that finance stops the customer. Finance says that sales does not answer. Write both down. The problem often sits between two true stories.
 
-### Finish with what you need to explore or change
+### End with what you are going to do
 
-Choose some important obstacles, their causes or hypotheses, and who takes the next step. Separate the current state from the desired way of working. A well-ordered wall is not the same as improvement; it needs to lead to shared understanding and action.
+Choose one or two obstacles. Write what you think the cause is and who will find out whether that is right. A nice wall changes nothing by itself.
 
 @@ 27 | III / FROM UNDERSTANDING TO CHANGE
 
@@ -700,27 +723,31 @@ ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 
 ## The same customer. | Two pictures of reality.
 
-*A hypothetical example of what a shared walkthrough can reveal. The illustration and the story support the conversation; they do not need to follow a particular method.*
+*This is how it can sound when everyone who touched the case is in the same room.*
 
-### Follow the events
+### Sales
 
-The customer registers. Sales checks the details. The business system finds a possible duplicate. A manual decision is needed before the first order can be placed. The customer system is called CRM here, and the business system ERP.
+“We have handed over all the details. It is finance that has to approve.”
 
-### Listen to both sides
+### Finance
 
-Sales says: “We have handed over all the details; finance has to approve.” Finance says: “We can't know which customer sales means.” The technical team explains that similar names are flagged as possible duplicates, but that the criteria have never been decided together.
+“We get a warning with two names. How are we supposed to know which company the salesperson means?”
 
-### What the conversation makes visible
+### Technology
 
-The waiting is not just in one system. Nobody has a clear mandate to settle normal duplicate cases across the boundary between areas. The same term is used with different meanings. The participants get a shared picture of the problem and understand why the others act as they do.
+“We warn when the names are similar. How similar they have to be, we made up ourselves. Nobody else wanted to decide.”
 
-### A concrete outcome
+### What becomes clear
 
-Appoint an authorized owner of the customer definition, and an operational role that may settle normal cases by agreed criteria. State the evidence needed, the response time and the route for uncertainty. The teams can then build checks and a decision log into their tools.
+Everyone has done their job. What is missing is a decision on what counts as the same customer, and somebody who may settle the everyday cases. The warning also compares names, although the registration number is already in the form.
 
-### The value needs to be followed in reality
+### What they arrive at
 
-Try it in one segment. Follow whether more customers can start buying right away, how long they wait, whether incorrect customer matches arise and how much employees need to correct. Use what you learn to adjust the criteria and the mandate.
+The information owner decides the rules. A customer data steward in finance settles ordinary cases the same day. The system compares registration numbers instead of names. The mandate on page 20 is the result.
+
+### Then it has to be tried
+
+They start with new building customers. In a month they will look at how many could order the same day, and whether any invoice went wrong.
 
 @@ 28 | III / FROM UNDERSTANDING TO CHANGE
 
@@ -728,27 +755,33 @@ ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 
 ## What keeps us | from acting?
 
-*When you have understood an obstacle: explore which conditions need to change. The questions support the conversation; they are not a new model that replaces Organizational Flow.*
+*Now you know where it stops. Ask what is missing for somebody to be able to do something about it.*
 
 ### Purpose and information
 
-Do we understand why the work exists and what should get better? Do the right people have reliable information in time? Does “customer”, for example, mean the same thing in sales, finance and the systems? Explore different answers; they are valuable clues.
+Does everyone know why the work is done? Does the right person get the right information in time? Ask three people to explain the word customer. If you get three answers, you have found something.
 
 ### Ownership and mandate
 
-Who is accountable for the flow, the information and the decision in question? What may the decision owner settle alone? Who decides in a conflict, and how quickly? Write down a name or role and the actual decision right, not just the name of a group.
+Who may settle this, today, without asking? What happens if two people disagree? Write a person or a role. “Finance” is not a person.
 
 ### Ability and feedback
 
-Are there knowledge, tools, time and budget to act? Do people see what their choices lead to? Can they correct errors and change ways of working? If decisions are sent back: look for the cause before you add yet another central control.
+Is there time, money, knowledge and tools? Does the person who decides find out how it went? Can they change their mind?
 
-### Example: from obstacle to change
+### From obstacle to change
 
-Obstacle: duplicate questions are passed between sales and finance. Missing support: shared criteria and a mandate. Change: the information owner maintains the criteria, a customer data steward settles normal cases, and uncertain cases have a named route. The platform or the team builds in validation where the work happens.
+:: table
+Step | Example
+What we saw | Questions about duplicates are passed between sales and finance for up to two days.
+What we think the cause is | Nobody has decided the rules, and nobody may settle it.
+Who owns it | The information owner for customer.
+What we change | Written rules, a mandate for the customer data steward and comparison by registration number.
+How we notice that it helps | More customers order the same day. Fewer emails between sales and finance.
 
-### Document so that you can act
+### The cause is a guess until you have tried
 
-For each prioritized obstacle: state the observation, the assumed cause, the accountable owner, the concrete change and how the effect should be noticed. For example, fewer customer cases sent back and more correct first orders. Test the hypothesis about the cause; do not treat it as a certain explanation.
+If customers still wait once the rules are there, it was something else. That is good to know too. Go back to the notes on the wall.
 
 @@ 29 | III / FROM UNDERSTANDING TO CHANGE
 
@@ -756,27 +789,31 @@ ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 
 ## Turn the insight | into a decision.
 
-*Connect the need, what you have discovered, a clear choice and the effect you want to test. One shared note may be enough; not everyone needs the same map.*
+*Write so that somebody who was not there understands what you decided and why. Half a page is enough.*
 
-### A simple thread from need to effect
+### What the record can look like
 
-The customer wants to be able to buy and get the right invoice. The walkthrough shows that sales and finance interpret customer identity differently. The choice is shared criteria and a clear mandate for normal cases. The effect to test is more correct purchases without waiting, and less manual handling.
+:: table
+Heading | Content
+Decision | We settle whether two business customers are the same by the registration number, not the name.
+Owner | The information owner for customer.
+Why | New customers wait for up to two days, and almost all of it is caused by unclear duplicates.
+What we did not choose | That finance approves every new customer. It would have meant more controls and longer waiting.
+Advice we got | Sales wanted to let everyone through. Finance said no, because invoices can then go wrong. We followed finance.
+Who does it | The customer data steward and the team for the business system. Done by 1 October.
+When we look again | After 30 days, or at once if two invoices go to the wrong company.
 
-### Write a short decision contract
+### The most important part is why
 
-State the decision, its named owner and the limit of the mandate. Write down which evidence and advice are needed, who carries it out, when the decision is needed and where uncertainty goes. State formal approvals where they are required. A missed answer triggers follow-up or escalation, not a silent yes. Start from the value and plan conversations with those affected; bring in specialist knowledge when it is needed and report back when choices change.
+In a year, somebody will wonder why the name is not enough. The answer should be there, along with what you did not choose. Otherwise you will have the same discussion once more.
 
-### Preserve the reasoning in an ADR
+### Silence is not a yes
 
-Document context, alternatives, the decision and its reasons, important consequences and when the question should be reconsidered. Include advice and objections, especially the reasons for choosing differently. Link the relevant rules and information agreements. Simple shared identifiers can help traceability but do not need to dominate the conversation.
+If a formal approval is needed, write whose and when. If there is no answer, you ask again or go to the next person. You do not go ahead anyway.
 
-### Example of a decision record
+### Put it where others can find it
 
-Decision: try shared duplicate criteria in one customer segment. Owner: authorized information owner. Implementation: customer data steward and affected teams. Reason: the customer should be able to place a correct first order without the case being passed around. Reconsider if incorrect matches increase or the outcome does not improve.
-
-### Shared transparency, local accountability
-
-The domain owns the decision and the ADR. The shared support provides a template, publishing, searchability and links. The architecture function uses patterns and experience to improve the support. Publishing does not mean central approval.
+The team owns its decision. Others should be able to read it, learn and not have to invent the same thing again.
 
 @@ 30 | III / FROM UNDERSTANDING TO CHANGE
 
@@ -784,27 +821,27 @@ ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 
 ## Four conversations | that lead to action.
 
-*One possible setup is four conversations over a month. Adapt the scope to the question. The work may go faster, need repeating or require more exploration.*
+*One conversation a week for a month is a good place to start. It can go faster, and sometimes you need to repeat one.*
 
-### 1 · Agree on what should get better
+### 1 · What should get better?
 
-The sponsor, the accountable business owner, people from the work and people with relevant architectural competence define a question. Choose real cases, a baseline and who can make decisions. Outcome: an understandable assignment. When needed, spend half a day to a full day on preparation.
+One hour, plus preparation. Whoever owns the question, a few who do the work and somebody with architectural competence. Choose the question and the cases. **You leave with:** the assignment in five lines, as on page 23.
 
-### 2 · Understand needs and possible choices
+### 2 · What needs to work?
 
-Discuss what the customer needs, what has to work together and what can be built, bought or shared. Outcome: some reasoned alternatives and questions to explore. One conversation of two to three hours may be enough; use, for example, a simple sketch or Wardley Mapping where it helps.
+Two to three hours. Start with the customer's need and draw backwards. Talk about what can be bought, built or shared. **You leave with:** two or three proposals and a list of what you do not know.
 
-### 3 · Understand the real work
+### 3 · How does it work today?
 
-Gather those who do the job and follow some cases. Explore different pictures of events, information, waiting and responsibility. Outcome: important obstacles and explanations that can be tested. Half a day with real cases, a process walkthrough or EventStorming are possible setups.
+Half a day. Everyone who touched the cases is there. Put up the events in order of time and count the waiting. **You leave with:** one or two obstacles and what you think is behind them.
 
-### 4 · Choose a change and try it
+### 4 · What do we try?
 
-The decision owner, those affected and relevant specialists choose a small trial. Decide on mandate, support, evidence, risk handling and stop conditions. Outcome: an owned decision, a feasible change and a booked follow-up. Ninety minutes may be enough if the groundwork is done.
+Ninety minutes. The person who may decide has to be there. Choose a change, write the record and decide when you would stop. **You leave with:** a decision with a name on it, and a booked follow-up.
 
-### Follow up and let learning change the next step
+### And then
 
-After, for example, 30 and 60 days: examine the effect for the customer, quality, waiting and rework. Adapt or stop if quality, security or compliance gets worse. The calendar is a suggestion; the results of the conversations and the ability to act guide the work.
+Meet after 30 and 60 days. Do customers wait less? Did anything get worse? Continue, change or stop. If you only manage one conversation, make it the third. That is usually where people's eyes are opened.
 
 @@ 31 | III / FROM UNDERSTANDING TO CHANGE
 
@@ -812,55 +849,60 @@ ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 
 ## From waiting customer | to first order.
 
-*A hypothetical example. The customer has registered their company but cannot start buying, because two systems do not agree on the customer's identity.*
+*The whole example on one page. The figures are made up and show how you can count, not what you can count on.*
 
-### What the customer and the business need
+### Before
 
-The customer wants to get started and get the right invoice. Sales needs the right customer relationship, finance correct invoicing details and the teams reliable information. CRM stands for the customer system and ERP for the business system. The names of the systems matter less than what has to work between them.
+Of ten new business customers, four can order the same day. The others get stuck on a warning about duplicates and wait for up to two working days. Customer service gets the calls.
 
-### What the conversation reveals
+### What was in the way
 
-Sales believes that finance owns the duplicate assessment. Finance lacks the information to decide. The technical team has built a warning without jointly decided criteria. Nobody sees the whole wait. The shared conversation gives an understanding of why the case gets stuck and what each person can actually influence.
+The system compared names. Nobody had decided the rules. Nobody was allowed to settle it. And nobody saw the whole wait, because it was spread over three departments.
 
-### A change to test
+### What they changed
 
-An authorized information owner maintains the customer definition and the duplicate criteria. A customer data steward is given the mandate to settle normal cases. Uncertain cases have a named route. The affected teams build in validation and a decision log. Start in one segment; sales and finance keep their respective responsibilities.
+The information owner wrote the rules on one page. The customer data steward was allowed to settle ordinary cases. The team changed the comparison from name to registration number and made sure that the warning reaches the right person. It took three weeks. No new system was bought.
 
-### Examples of outcomes to follow
+### After 30 days
 
-Measure the share of customers who can place a correct first order without manual help, the actual waiting, incorrect matches and employees' rework. As a worked example, a baseline of two working days can be compared with a tested target of under one day. This is not a promised effect or a general norm.
+:: table
+What they followed | Before → after
+New customers who can order the same day | 4 in 10 → 8 in 10
+Longest wait | 2 working days → 1 working day
+Invoices to the wrong company | 1 → 1
+Emails between sales and finance per new customer | 3 → 1
 
-### The value decides the next step
+### What they do now
 
-More successful purchases, correct invoices and less uncertainty matter more than a beautiful map. Test after 30 and 60 days whether the change helps and whether quality and risk handling hold. Adapt or stop if things get worse.
+The incorrect invoice concerned a group where several companies share an address. That case gets its own row in the mandate. Then it is time for the next group of customers.
 
 @@ 32 | III / FROM UNDERSTANDING TO CHANGE
 
 ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 
-## Try, follow up | and change the support.
+## Try it, follow up | and change the support.
 
-*An agreement is the beginning of learning. Try it in a limited flow and examine what customers and employees actually experience.*
+*A decision is a guess with a name on it. Find out whether it was right.*
 
-### Make the trial clear
+### Make the trial small and clear
 
-Choose a customer segment, some accountable people and a change that can be followed. The information owner is accountable for the customer criteria, the customer data steward for normal assessments within their mandate and the teams for their system changes. State how uncertain cases and errors are handled.
+One group of customers, one month, one change. Everyone involved knows what to do and where to turn when something is odd.
 
-### Build the support where the decision is made
+### Decide in advance when to stop
 
-Let normal cases proceed with understandable criteria and reliable checks. Give fast feedback when information is missing. Make it easy to find decisions and earlier experience. Formal approvals and risk acceptance stay with authorized roles.
+For example: if two invoices go to the wrong company in a week, we switch off the new comparison the same day. It is easier to agree on that before you have grown fond of the solution.
 
-### Follow both the effect and possible harm
+### Look for what got worse
 
-Can the customer start buying correctly? Are fewer cases waiting for a decision? Do employees need to correct less? Also check incorrect customer matches, incidents and compliance. Higher speed is not enough if quality gets worse.
+Faster is only good if it is still right. Ask the people who do the job, too. Has the work gone away, or has it just moved to somebody else?
 
-### Let feedback have consequences
+### Let the result mean something
 
-If more cases are handled safely, the support can be simplified or the mandate widened within the applicable risk limits. If errors increase: examine whether criteria, information, competence or control needs to change. Stop or limit the trial when the stop conditions are reached.
+If it goes well, the customer data steward may settle more cases, or the system takes over the simplest ones. If it goes badly, find out whether it was the rules, the information or the knowledge that fell short. If nothing happens after the follow-up, nobody comes to the next one.
 
-### Bring the learning back to the shared conditions
+### Share it
 
-The domains share experience, ADRs and deviations with those who own the support. Architecture, platform and relevant specialists improve principles, templates and automated checks. Shared transparency makes learning possible without all decisions becoming central. The flow goes both ways: the domains' needs change the shared support, which returns useful knowledge. Domains also share lessons directly with each other.
+Tell other teams what you learned, including what did not work. If the rules are useful to more people, they can become a shared template. That is how shared support grows: out of something that has worked for somebody.
 
 @@ 33 | III / FROM UNDERSTANDING TO CHANGE
 
@@ -868,35 +910,35 @@ ORGANIZATIONAL FLOW MAPPING / WORKING GUIDE
 
 ## When this way of working helps | – and when something else is needed.
 
-*Choose the way of working to fit the problem. Shared exploration is valuable when understanding is fragmented and several people need to change something together.*
+*Four conversations is a lot of time. Use them when the problem is that you see different things.*
 
-### Use it when the pictures differ
+### Good when the pictures differ
 
-Several areas point at each other, terms mean different things or the same decision is passed around. Example: sales and finance describe customer registration in different ways. Gather those who do the work and can decide. The value is shared understanding, better trade-offs and an owned change to test.
+Two departments point at each other. The same case comes back for the third time. One word means different things. Then it is worth sitting down in the same room.
 
-### Choose a simpler way when the question is already clear
+### Unnecessary when the answer is known
 
-If the cause, the solution and the mandate are known, the owner can act directly with the right advice and controls. A limited text change in a service rarely needs a large mapping exercise. Choose the smallest conversation or evidence that makes the decision better.
+Do you know what is wrong, how to fix it and who may do it? Do it. A misspelt text does not need a workshop.
 
-### Handle urgent problems first
+### Wrong when there is a fire
 
-An ongoing outage or security incident needs immediate handling according to responsibilities and routines. Do not wait for a workshop. Explore recurring organizational causes when the situation is stable. Necessary control and compliance are not waste.
+In an outage or a break-in, the routines apply. Fix it first. Once everyone has slept, ask how it could happen.
 
-### Pause if nobody can act on the result
+### Wait if nobody can decide
 
-Is there no owner with a mandate, time or resources? Clarify that before a larger effort. If the group only produces maps without changing understanding or decisions, the setup needs to be reconsidered. A workshop does not replace prioritization, accountability or necessary specialist work.
+If there is no owner with time and mandate, the result is a map that nobody uses. Solve that first. It may be the most important thing you do.
 
-### A simple test before you start
+### A test before you start
 
-Can you say who should be better off, which decision the work should help and who may make it? Are people with real experience taking part? Is there a way to try a change and follow the effect? Start there. The choice of Wardley Mapping, EventStorming or other tools comes after that.
+Go through the five points below. If all of them are ticked, you can book the first conversation. Which tool you use matters less.
 
 @@ 34 | REFERENCES
 
 ## The perspective behind the work
 
-This guide builds on TROi's text about architecture as an organizational capability and on Organizational Flow's perspective on value, accountability and learning. Organizational Flow is a way of understanding the organization, not a prescribed method with tools.
+The guide builds on TROi's text about architecture as an organizational capability and on the book Organizational Flow. The book describes a way of seeing organizations. The guide shows one way to use it.
 
-Shared guardrails and support is the main expression in the text. Control plane is used as a technical metaphor for these conditions, not as the name of an established organizational model. Organizational Flow Mapping is a proposed way of working to understand and change together. Wardley Mapping, EventStorming and other tools can support the conversations. Choose them to fit the question. The reasoning about risk and ability is a support for conversation, not a validated maturity model.
+Organizational Flow Mapping is a suggested way of working. The reasoning about risk and ability is meant as support in conversations and has not been scientifically tested. Wardley Mapping, EventStorming and the other tools have their own originators and work well by themselves.
 
 :: refs
 Organizational Flow | /organizational-flow/
@@ -910,4 +952,4 @@ Measuring Value | /organizational-flow/measuring-value/
 Architecture as Competence | /organizational-flow/insights/architecture-as-competence/
 Control plane: technical usage | https://kubernetes.io/docs/concepts/overview/components/
 
-*The illustrations reinforce the ideas in the text. Examples and outcomes are illustrative, not promised results. The tree model keeps the meanings it has in the book.*
+*Companies, events and figures in the examples are made up. The tree model means the same as in the book.*

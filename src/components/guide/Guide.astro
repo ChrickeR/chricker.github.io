@@ -1,5 +1,6 @@
 ---
-// One guide in one language. The sheets keep the look of the printed original,
+// One guide. Each language has its own address, for links and search, but the
+// language switch changes the text where the reader is. The sheets keep the look of the printed original,
 // on light paper in both themes, because the illustrations are drawn for it.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Footer from '../Footer.astro';
@@ -13,7 +14,6 @@ interface Props { id: string; lang: 'en' | 'sv'; raw: string }
 const { id, lang, raw } = Astro.props;
 const guide = guides.find((g) => g.id === id)!;
 const me = guide[lang];
-const other = guide[lang === 'en' ? 'sv' : 'en'];
 const pages = parseGuide(raw);
 const images = Object.keys(import.meta.glob('/public/guides/**/*.webp')).map((p) => p.replace('/public', ''));
 const picture = (n: string) => images.find((p) => p === `/guides/${id}/${n}.webp`);
@@ -48,9 +48,9 @@ const jsonLd = [
         <button type="button" data-step="1" aria-label={t.next}>→</button>
       </div>
       <div class="g-lang">
-        {(['sv', 'en'] as const).map((l) => l === lang
-          ? <span aria-current="true">{l === 'sv' ? 'Svenska' : 'English'}</span>
-          : <a href={other.path} hreflang={l} lang={l} data-other>{l === 'sv' ? 'Svenska' : 'English'}</a>)}
+        {(['sv', 'en'] as const).map((l) => (
+          <a href={guide[l].path} hreflang={l} lang={l} data-lang={l} aria-current={l === lang ? 'true' : undefined}>{l === 'sv' ? 'Svenska' : 'English'}</a>
+        ))}
       </div>
       <i class="g-progress" aria-hidden="true"></i>
     </nav>
@@ -116,8 +116,7 @@ const jsonLd = [
   const now = document.querySelector<HTMLElement>('[data-now]');
   const bar = document.querySelector<HTMLElement>('.g-progress');
   const contents = document.querySelector<HTMLDetailsElement>('.g-contents');
-  const other = document.querySelector<HTMLAnchorElement>('[data-other]');
-  const base = other?.getAttribute('href') ?? '';
+  const langs = [...document.querySelectorAll<HTMLAnchorElement>('[data-lang]')];
   let at = -1;
 
   // The sheet that crosses a line a third of the way down is the one being read.
@@ -129,7 +128,7 @@ const jsonLd = [
     const n = sheets[i].dataset.page;
     if (now) now.textContent = `${n} / ${sheets.length}`;
     if (bar) bar.style.transform = `scaleX(${(i + 1) / sheets.length})`;
-    if (other) other.href = `${base}#p${n}`;
+    langs.forEach((a) => { a.hash = `p${n}`; });
     document.querySelectorAll('.g-contents a').forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => { b.disabled = b.dataset.step === '1' ? i === sheets.length - 1 : i === 0; });
   };
@@ -151,14 +150,94 @@ const jsonLd = [
     if (contents?.open && (el.closest('.g-contents a') || !el.closest('.g-contents'))) contents.open = false;
   });
 
-  document.querySelectorAll<HTMLElement>('.g-tree').forEach((tree) => {
-    const buttons = tree.querySelectorAll<HTMLButtonElement>('[data-part]');
-    buttons.forEach((b) => b.addEventListener('click', () => {
-      const on = b.getAttribute('aria-pressed') !== 'true';
-      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b && on)));
-      tree.querySelectorAll<HTMLElement>('[data-spot]').forEach((s) => s.classList.toggle('on', on && s.dataset.spot === b.dataset.part));
-    }));
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-part]');
+    const tree = b?.closest('.g-tree');
+    if (!b || !tree) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    tree.querySelectorAll('[data-part]').forEach((x) => x.setAttribute('aria-pressed', String(x === b && on)));
+    tree.querySelectorAll<HTMLElement>('[data-spot]').forEach((s) => s.classList.toggle('on', on && s.dataset.spot === b.dataset.part));
   });
+
+  // Changing language. The other language is fetched ahead of time and its text is
+  // put into the sheets already on screen. Both have the same blocks in the same
+  // order, so the reader stays at the same paragraph and keeps what they filled in.
+  // Without script, or if the fetch fails, the switch is an ordinary link.
+  const cache = new Map<string, Promise<Document>>();
+  const load = (path: string) => {
+    if (!cache.has(path)) {
+      const page = fetch(path).then(async (r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return new DOMParser().parseFromString(await r.text(), 'text/html');
+      });
+      page.catch(() => cache.delete(path));
+      cache.set(path, page);
+    }
+    return cache.get(path)!;
+  };
+  const pair = <T extends Element>(a: ParentNode, b: ParentNode, sel: string, fn: (mine: T, theirs: T) => void) => {
+    const theirs = b.querySelectorAll<T>(sel);
+    a.querySelectorAll<T>(sel).forEach((el, i) => { if (theirs[i]) fn(el, theirs[i]); });
+  };
+  const copy = (...names: string[]) => (mine: Element, theirs: Element) => names.forEach((n) => {
+    const v = theirs.getAttribute(n);
+    if (v !== null) mine.setAttribute(n, v);
+  });
+
+  let shown = document.documentElement.lang;
+  let wanted = shown;
+  const change = async (lang: string, keepAddress = false) => {
+    wanted = lang;
+    if (lang === shown) return;
+    const link = langs.find((a) => a.dataset.lang === lang)!;
+    let page: Document;
+    try { page = await load(link.pathname); } catch { location.assign(link.href); return; }
+    if (wanted !== lang || shown === lang) return;
+    const next = document.importNode(page.querySelector('.guide')!, true);
+
+    // The block at the top of the screen, and how far into it the reader is.
+    locate();
+    const sheet = sheets[at];
+    const line = document.querySelector('.g-bar')!.getBoundingClientRect().bottom;
+    const k = [...sheet.children].findIndex((c) => c.getBoundingClientRect().bottom > line);
+    const before = sheet.children[k]?.getBoundingClientRect();
+    const into = before && before.top < line ? (line - before.top) / before.height : 0;
+
+    pair<HTMLElement>(document, next, '.sheet', (mine, theirs) => {
+      pair<HTMLInputElement>(mine, theirs, 'input', (a, b) => { if (a.type === 'text') b.value = a.value; else b.checked = a.checked; });
+      pair(theirs, mine, '[data-part]', copy('aria-pressed'));
+      pair(theirs, mine, '[data-spot]', copy('class'));
+      // Keep the pictures that are already loaded, so nothing blinks.
+      const loaded = [...mine.querySelectorAll('img')];
+      theirs.querySelectorAll('img').forEach((img, i) => { if (loaded[i]) { loaded[i].alt = img.alt; img.replaceWith(loaded[i]); } });
+      mine.replaceChildren(...theirs.childNodes);
+      mine.querySelector('.tryit')?.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    pair(document, next, '.g-contents summary, .g-contents ol, .g-end > a, .share-label', (a, b) => { a.innerHTML = b.innerHTML; });
+    pair(document, next, '.g-bar, [data-step]', copy('aria-label'));
+    pair(document, next, '.share-links, .share-links a', copy('href', 'data-share-url'));
+    pair(document.head, page.head, 'link[rel=canonical], meta[name=description]', copy('href', 'content'));
+    document.title = page.title;
+    document.documentElement.lang = shown = lang;
+    langs.forEach((a) => (a === link ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+
+    const after = sheet.children[k]?.getBoundingClientRect();
+    if (before && after) scrollBy(0, into ? after.top + into * after.height - line : after.top - before.top);
+    at = -1;
+    locate();
+    if (!keepAddress) history.replaceState(history.state, '', link.href);
+  };
+  langs.forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      change(a.dataset.lang!);
+    });
+  });
+  // Going back can land on a step that was read in the other language.
+  addEventListener('popstate', () => { const a = langs.find((l) => l.pathname === location.pathname); if (a) change(a.dataset.lang!, true); });
+  const ahead = () => langs.forEach((a) => { if (a.dataset.lang !== shown) load(a.pathname).catch(() => {}); });
+  if (document.readyState === 'complete') ahead(); else addEventListener('load', ahead);
 </script>
 
 <style is:global>
@@ -173,7 +252,7 @@ const jsonLd = [
   .g-contents summary:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
   .g-bar button:disabled { opacity: 0.35; cursor: default; }
   .g-step, .g-lang { display: flex; align-items: center; gap: 0.6rem; white-space: nowrap; }
-  .g-lang span { border-bottom: 2px solid var(--moss); }
+  .g-lang a { text-decoration: none; padding: 0.2rem 0; border-bottom: 2px solid transparent; } .g-lang a:hover { border-color: var(--mist); } .g-lang a[aria-current] { border-color: var(--moss); }
   .g-contents ol { position: absolute; left: 0; top: 100%; width: min(30rem, 100%); max-height: 70vh; overflow: auto; margin: 0; padding: 0.6rem 0; list-style: none; background: var(--card); border: 1px solid var(--mist); border-radius: 0 0 7px 7px; box-shadow: 0 12px 30px rgb(0 0 0 / 0.16); font-family: Georgia, serif; font-size: 0.92rem; line-height: 1.4; }
   .g-contents li.g-part { border-top: 1px solid var(--mist); margin-top: 0.4rem; padding-top: 0.4rem; }
   .g-contents a { display: grid; grid-template-columns: 2.2rem 1fr; padding: 0.32rem 1rem; text-decoration: none; }

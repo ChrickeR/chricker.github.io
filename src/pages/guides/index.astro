@@ -3,11 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Footer from '../../components/Footer.astro';
 import { guides } from '../../data/guides';
 
-const intro: Record<string, { en: string; sv: string }> = {
-  'architecture-capability': {
-    en: 'A decision waits for a review. Trust drops, so somebody adds another review. This guide is about the way out: architectural competence where the decisions are made, support that is shared, and owners who have a name. The last part is a working guide you can use with your own team.',
-    sv: 'Ett beslut väntar på granskning. Tilliten sjunker, så någon lägger till en granskning till. Guiden handlar om vägen ut: arkitekturkompetens där besluten fattas, gemensamt stöd och ägare med namn. Sista delen är en arbetsguide att använda med det egna teamet.',
-  },
+const intro: Record<string, string> = {
+  'architecture-capability':
+    'A new customer registers on Monday and cannot order until Wednesday. Nobody has done anything wrong. This guide follows that customer through the company: who may decide, what support is missing, and what happens when the people involved sit down in the same room. It ends with four conversations you can hold with your own team.',
 };
 ---
 
@@ -18,7 +16,8 @@ const intro: Record<string, { en: string; sv: string }> = {
       <h1>Guides</h1>
       <p class="lede">
         Longer than a blog post and more practical than the book. Each guide takes one question and follows it all
-        the way to something you can try on Monday. Every page is in both English and Swedish.
+        the way to something you can try on Monday. You can switch between English and
+        Swedish on any page.
       </p>
 
       {guides.map((g) => (
@@ -27,13 +26,8 @@ const intro: Record<string, { en: string; sv: string }> = {
           <div>
             <p class="marginalia-label">{g.en.date} · {g.pages} pages</p>
             <h2><a href={g.en.path}>{g.en.title}</a></h2>
-            <p>{intro[g.id].en}</p>
-            <p><a href={g.en.path}>Read in English</a></p>
-            <div lang="sv">
-              <h3><a href={g.sv.path} hreflang="sv">{g.sv.title}</a></h3>
-              <p>{intro[g.id].sv}</p>
-              <p><a href={g.sv.path} hreflang="sv">Läs på svenska</a></p>
-            </div>
+            <p>{intro[g.id]}</p>
+            <p class="guide-read">Read in <a href={g.en.path} hreflang="en">English</a> or <a href={g.sv.path} hreflang="sv" lang="sv">Svenska</a></p>
           </div>
         </article>
       ))}
@@ -46,10 +40,9 @@ const intro: Record<string, { en: string; sv: string }> = {
   .guide-entry { display: grid; grid-template-columns: 11rem 1fr; gap: 2rem; margin-top: 2.8rem; padding-top: 2rem; border-top: 1px solid var(--mist); }
   .guide-cover { align-self: start; background: #FCFDF8; border: 1px solid var(--mist); padding: 0.8rem; }
   .guide-cover img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
-  .guide-entry h2, .guide-entry h3 { font-family: 'Fraunces', serif; font-weight: 500; line-height: 1.25; margin: 0.3rem 0 0.6rem; }
+  .guide-entry h2 { font-family: 'Fraunces', serif; font-weight: 500; line-height: 1.25; margin: 0.3rem 0 0.6rem; }
   .guide-entry h2 { font-size: 1.5rem; }
-  .guide-entry h3 { font-size: 1.25rem; margin-top: 2rem; }
-  .guide-entry :is(h2, h3) a { text-decoration: none; }
-  .guide-entry :is(h2, h3) a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .guide-entry h2 a { text-decoration: none; }
+  .guide-entry h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
   @media (max-width: 40rem) { .guide-entry { grid-template-columns: 1fr; gap: 1.2rem; } .guide-cover { width: 9rem; } }
 </style>
