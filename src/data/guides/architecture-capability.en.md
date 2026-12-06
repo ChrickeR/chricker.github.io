@@ -10,9 +10,21 @@ Shared guardrails and support · Organizational Flow Mapping
 
 @@ 02 | HOW TO READ THIS
 
-## From value to acting together
+## What this guide gives you
 
-For you who lead, inside IT or outside it. The guide shows what architecture contributes, how shared support makes it easier to decide, and how you can understand and change a flow of work that is not working.
+This guide is for you who lead, inside IT or outside it, and want decisions to be made faster without more going wrong. When you have read it, you will know why work gets stuck between departments, who should decide what, and how you can start to change it.
+
+### What you can use right away
+
+:: cards
+See where it gets stuck | Count the waiting in your last ten cases. It takes an afternoon. Page 12.
+Review the right amount | What the team can settle by itself, and when others need to be involved. Pages 10 and 19.
+Settle who decides | A filled-in mandate to turn into your own. Page 20.
+Write decisions that last | A finished decision record, and a form for your own. Page 29.
+Get from problem to decision | Four conversations, with the time, people and result for each. Page 30.
+See whether it helped | What you can measure before and after, and when to stop. Pages 31 and 32.
+
+### How the guide is organized
 
 :: toc
 3–15 | I · Value and accountability | What architecture is good for, who decides, and why more control often means more waiting.
@@ -28,7 +40,7 @@ CORE MESSAGE
 
 ## Competence in people. | Capability in the organization.
 
-> Architectural competence is knowledge and judgement in people. The job of the architecture function is to ==hold the direction together and give support.==
+> Architectural competence is knowledge and judgement in people. The job of the architecture function is to hold the direction together and give support.
 
 A building firm registers as a customer on a Monday morning. On Wednesday it still cannot order. Sales is waiting for finance, finance is waiting for sales, and the business system has stopped the order. Nobody has done anything wrong. The customer is waiting all the same.
 
@@ -40,12 +52,12 @@ Not everyone needs the same target. Each area should be able to develop at its o
 
 Organizational Flow is about an organization's ability to keep creating value. Information, decisions, execution and learning need to be able to move to where they are useful. Architecture is one way to clear the path.
 
-==Laws and regulations affect which controls are needed, not why architecture is needed.== Share solutions when it helps. Keep the differences that have good reasons.
+Laws and regulations affect which controls are needed, not why architecture is needed. Share solutions when it helps. Keep the differences that have good reasons.
 
 ### The idea in one sentence
 
 :: idea
-==Architectural capability grows when the competence is close to the work, and the architecture function holds together direction, support== and learning.
+Architectural capability grows when the competence is close to the work, and the architecture function holds together direction, support and learning.
 
 :: cards
 Parts I–II · For you who lead | Why the architecture function needs to work differently, who decides and what support is needed.
@@ -80,7 +92,7 @@ The waiting customer shows in the crown: the value never arrives. The cause is f
 
 ### Less waiting is not enough
 
-==Shorter lead times free up time and energy.== Only the people who meet the result know what that energy should be used for. That is why you need contact with customers and users all the way.
+Shorter lead times free up time and energy. Only the people who meet the result know what that energy should be used for. That is why you need contact with customers and users all the way.
 
 ### From perspective to practice
 

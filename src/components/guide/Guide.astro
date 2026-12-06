@@ -73,7 +73,7 @@ const jsonLd = [
             if (b.type === 'i') return <p class="g-note" set:html={b.html} />;
             if (b.type === 'quote') return <p class="g-quote" set:html={b.html} />;
             if (!('rows' in b)) return null;
-            if (b.type === 'idea') return <p class="g-idea"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 18C1 8 8 2 19 2c0 10-5 16-14 14z" /></svg><span set:html={b.rows[0][0].replace(/==(.+?)==/g, '<mark>$1</mark>')} /></p>;
+            if (b.type === 'idea') return <p class="g-idea"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 18C1 8 8 2 19 2c0 10-5 16-14 14z" /></svg><span>{b.rows[0][0]}</span></p>;
             if (b.type === 'cards') return <ul class="g-cards">{b.rows.map(([h, x]) => <li><strong>{h}</strong><span>{x}</span></li>)}</ul>;
             if (b.type === 'steps') return <ol class:list={['g-steps', { boxed: b.boxed }]}>{b.rows.map(([h, x]) => <li><strong>{h}</strong><span>{x}</span></li>)}</ol>;
             if (b.type === 'callout') return <div class="g-callout"><strong>{b.rows[0][0]}</strong><p>{b.rows[0][1]}</p></div>;
@@ -269,7 +269,6 @@ const jsonLd = [
   .sheet p { margin: 0 0 0.9rem; }
   .sheet .g-dek, .sheet .g-note { font-style: italic; color: var(--g-soft); } .sheet .g-dek { font-size: 1.08rem; margin-bottom: 1.2rem; } .sheet .g-note { margin-top: 1.6rem; }
   .sheet > img, .g-balance img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
-  .sheet mark { background: linear-gradient(transparent 12%, #f9c955 12%, #f9c955 88%, transparent 88%); color: inherit; padding: 0 0.1em; border-radius: 3px; }
   .sheet .g-quote { border-left: 1px solid var(--g-ink); padding: 0.2rem 0 0.2rem 1.1rem; font-size: 1.12rem; margin: 0 0 1.5rem; }
   .sheet .g-idea { display: grid; grid-template-columns: 1.4rem 1fr; gap: 0.8rem; margin: 1rem 1rem 2rem; } .g-idea svg { width: 1.3rem; margin-top: 0.2rem; fill: #69865e; }
   .sheet :is(ul, ol) { list-style: none; padding: 0; margin: 1.4rem 0; }

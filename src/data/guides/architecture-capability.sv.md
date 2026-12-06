@@ -10,9 +10,21 @@ Gemensamma ramar och stöd · Organizational Flow Mapping
 
 @@ 02 | LÄSANVISNING
 
-## Från värde till gemensam handling
+## Det här ger guiden dig
 
-För dig som leder, inom IT eller utanför. Guiden visar vad arkitektur bidrar med, hur gemensamt stöd gör det lättare att besluta och hur ni tillsammans kan förstå och förändra ett arbetsflöde som inte fungerar.
+Guiden är för dig som leder, inom IT eller utanför, och vill att beslut ska fattas snabbare utan att det blir mer fel. När du har läst den vet du varför arbete fastnar mellan avdelningar, vem som bör besluta om vad och hur ni kan börja ändra på det.
+
+### Det du kan använda direkt
+
+:: cards
+Se var det fastnar | Räkna väntan i era tio senaste ärenden. Det tar en eftermiddag. Sidan 12.
+Granska lagom mycket | Vad teamet kan avgöra själv och när fler behöver vara med. Sidorna 10 och 19.
+Bestäm vem som beslutar | Ett ifyllt mandat att göra om till ert eget. Sidan 20.
+Skriv beslut som håller | En färdig beslutsanteckning och ett formulär för din egen. Sidan 29.
+Kom från problem till beslut | Fyra samtal, med tid, deltagare och resultat för varje. Sidan 30.
+Se om det hjälpte | Vad ni kan mäta före och efter, och när ni bör avbryta. Sidorna 31 och 32.
+
+### Så är guiden upplagd
 
 :: toc
 3–15 | I · Värde och ansvar | Vad arkitektur är bra för, vem som beslutar och varför mer kontroll ofta ger mer väntan.
@@ -28,7 +40,7 @@ KÄRNBUDSKAP
 
 ## Kompetens hos människor. | Förmåga i organisationen.
 
-> Arkitekturkompetens är kunskap och omdöme hos människor. Arkitekturfunktionens uppgift är att ==hålla ihop riktningen och ge stöd.==
+> Arkitekturkompetens är kunskap och omdöme hos människor. Arkitekturfunktionens uppgift är att hålla ihop riktningen och ge stöd.
 
 Ett byggföretag registrerar sig som kund en måndagsmorgon. På onsdagen kan det fortfarande inte beställa. Sälj väntar på ekonomi, ekonomi väntar på sälj och affärssystemet har stoppat ordern. Ingen har gjort fel. Ändå väntar kunden.
 
@@ -40,12 +52,12 @@ Alla behöver inte samma målbild. Varje område ska kunna utvecklas i sin egen 
 
 Organizational Flow handlar om organisationens förmåga att hela tiden skapa värde. Information, beslut, genomförande och lärande behöver kunna röra sig dit de gör nytta. Arkitektur är ett sätt att ta bort det som står i vägen.
 
-==Lagar och regler påverkar vilka kontroller som behövs, inte varför arkitektur behövs.== Dela lösningar när det ger nytta. Behåll skillnader som har goda skäl.
+Lagar och regler påverkar vilka kontroller som behövs, inte varför arkitektur behövs. Dela lösningar när det ger nytta. Behåll skillnader som har goda skäl.
 
 ### Idén i en mening
 
 :: idea
-==Arkitekturförmågan växer när kompetensen finns nära arbetet och arkitekturfunktionen håller ihop riktning, stöd== och lärande.
+Arkitekturförmågan växer när kompetensen finns nära arbetet och arkitekturfunktionen håller ihop riktning, stöd och lärande.
 
 :: cards
 Del I–II · För dig som leder | Varför arkitekturfunktionen behöver arbeta annorlunda, vem som beslutar och vilket stöd som behövs.
@@ -80,7 +92,7 @@ Kunden som väntar syns i kronan: värdet uteblir. Orsaken sitter längre ner. S
 
 ### Mindre väntan räcker inte
 
-==Kortare ledtid frigör tid och kraft.== Vad den kraften ska användas till vet bara de som möter resultatet. Därför behövs kontakten med kunder och användare hela vägen.
+Kortare ledtid frigör tid och kraft. Vad den kraften ska användas till vet bara de som möter resultatet. Därför behövs kontakten med kunder och användare hela vägen.
 
 ### Från perspektiv till praktik
 

@@ -7,7 +7,6 @@
 //   *text*                    set in italics
 //   ### Heading
 //   > text                    set off with a rule
-//   ==text==                  highlighted
 //   **text**                  bold
 //   :: name                   cards, steps, table, toc, tree, image, idea,
 //                             callout or refs; one "left | right" per line
@@ -17,7 +16,7 @@ export type Block =
 export interface Page { n: string; head: string; label?: string; title: string[]; blocks: Block[] }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-export const inline = (s: string) => esc(s).replace(/==(.+?)==/g, '<mark>$1</mark>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+export const inline = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
 export function parseGuide(raw: string): Page[] {
   return raw.split(/^@@ /m).slice(1).map((chunk) => {
