@@ -331,60 +331,60 @@ id: adr-0001-events-for-product
 name: Distribute product information as events
 status: accepted
 date: '2025-03-14'
-owner: team-assortment
-relatesTo: [int-product-events, evt-product-changed, io-product, app-pim, sol-product-distribution]
+owner: team-product
+relatesTo: [int-product-events, evt-product-changed, io-product, app-catalogue, sol-product-distribution]
 ---
 ## Context
-Stores received product changes a day after the website. Each consumer had its own file.
+Advisers and claims handlers received new terms a day after the website. Each consumer had its own file.
 
 ## Decision
 Product changes are published once, as events through the broker, under the Product contract.
 
 ## Alternatives
 - **Keep the nightly files.** Cheap, and the delay stays.
-- **Let consumers call the Product API.** Simple, but every consumer then depends on the PIM being up.
+- **Let consumers call the Product API.** Simple, but a claim could then not be checked while the catalogue is down.
 
 ## Consequences
-Consumers can be added without touching the PIM. Each consumer has to keep its own copy current.
-`,"architecture/adrs/0002-price-separate.md":`---
-id: adr-0002-price-separate
-name: Price is its own information object
+Consumers can be added without touching the catalogue. Each consumer has to keep its own copy current.
+`,"architecture/adrs/0002-rate-separate.md":`---
+id: adr-0002-rate-separate
+name: Premium rate is its own information object
 status: accepted
 date: '2025-05-02'
-owner: team-assortment
-relatesTo: [io-price, dc-price, app-pricing, int-price-events]
+owner: team-product
+relatesTo: [io-rate, dc-rate, app-rating, int-rate-events]
 ---
 ## Context
-Price was an attribute of product. It changes far more often and has another owner.
+The premium was an attribute of the product. It changes far more often than the terms and has another owner.
 
 ## Decision
-Price has its own owner, contract and event.
+Premium rates have their own owner, contract and event.
 
 ## Alternatives
-- **Keep price in the product event.** One event fewer, and every price change republishes the product.
+- **Keep the premium in the product event.** One event fewer, and every rate change republishes the terms.
 
 ## Consequences
-Consumers combine two streams. A price can arrive before its product, so referential integrity is measured.
-`,"architecture/adrs/0003-replace-katalog.md":`---
-id: adr-0003-replace-katalog
-name: Replace Katalog PIM with Flora
+Consumers combine two streams. A rate can arrive before its product, so referential integrity is measured.
+`,"architecture/adrs/0003-replace-villkor.md":`---
+id: adr-0003-replace-villkor
+name: Replace Villkor Catalogue with Klara
 status: proposed
 date: '2026-10-20'
-owner: team-assortment
-relatesTo: [app-pim, app-pim-next, init-flora, sol-product-distribution-target]
+owner: team-product
+relatesTo: [app-catalogue, app-catalogue-next, init-klara, sol-product-distribution-target]
 ---
 ## Context
-Support for Katalog PIM ends on 30 June 2027.
+Support for Villkor Catalogue ends on 30 June 2027.
 
 ## Decision
-Flora PIM takes over as producer of the Product contract. The contract stays the same so consumers do not have to change at the same time.
+Klara Catalogue takes over as producer of the Product contract. The contract stays the same so consumers do not have to change at the same time.
 
 ## Alternatives
 - **Extend support.** Available for one year, at a price, with no fixes.
-- **Move product data into the ERP.** Removes a system and puts catalogue work in a tool built for finance.
+- **Move products into policy administration.** Removes a system and ties every new product to the release calendar of the oldest one.
 
 ## Consequences
-The two systems run in parallel for a period, and only one of them may produce at a time.
+The two systems run in parallel for a period, and only one of them may produce at a time. Terms for closed products have to move too, because old policies still lead to claims.
 `,"architecture/adrs/0004-schema-is-metamodel.md":`---
 id: adr-0004-schema-is-metamodel
 name: One schema drives validation and the graph
@@ -411,7 +411,7 @@ name: Contracts are inspired by ODCS, not compliant with it
 status: accepted
 date: '2026-12-06'
 owner: team-architecture
-relatesTo: [dc-product, dc-price, dc-inventory]
+relatesTo: [dc-product, dc-rate, dc-claim, dc-claim-report]
 ---
 ## Context
 The Open Data Contract Standard is the obvious open format. The demo also needs things it does not centre on: which attributes each consumer uses, and which major version it accepts.
@@ -503,52 +503,67 @@ AI systems, models, MCP connectors and processing activities are ordinary entiti
 Raising a classification shows at once which models may no longer see the information. The AI Act risk class and the legal basis are recorded judgements by the owner. The hub checks that they exist and does not decide whether they are right.
 `,"architecture/ai-inventory.yaml":`# The AI inventory: systems, models and MCP connectors.
 AISystem:
-  - id: ai-product-writer
+  - id: ai-terms-writer
     name: Product text assistant
-    purpose: Drafts product descriptions for editors to review.
+    purpose: Drafts plain-language product descriptions from the terms, for editors to review.
     status: in-use
-    owner: team-assortment
-    application: app-pim
-    capabilities: [cap-product-information]
+    owner: team-product
+    application: app-catalogue
+    capabilities: [cap-product-terms]
     models: [model-text-cloud]
     connectors: [{ connector: mcp-catalogue, tools: [search_products, propose_description] }]
     information: [io-product]
     autonomy: suggests
-    humanOversight: An editor approves every text before it is published.
+    humanOversight: A product manager approves every text before it is published.
     riskClass: limited
     riskRationale: Generates text for customers and makes no decision about a person.
-  - id: ai-service-assistant
-    name: Customer service assistant
-    purpose: Finds orders and proposes answers to customer service staff.
+  - id: ai-claims-assistant
+    name: Claims assistant
+    purpose: Summarises claims and proposes the next step to claims handlers.
     status: pilot
-    owner: team-commerce
-    application: app-ecom
-    capabilities: [cap-order-management]
+    owner: team-claims
+    application: app-claims
+    capabilities: [cap-claim-settlement]
     models: [model-text-private]
-    connectors: [{ connector: mcp-orders, tools: [get_order, change_delivery] }]
-    information: [io-order, io-customer]
-    processingActivities: [proc-customer-service]
+    connectors: [{ connector: mcp-claims, tools: [get_claim, request_documents] }]
+    information: [io-claim, io-customer]
+    processingActivities: [proc-claims-handling]
     autonomy: acts-with-approval
-    humanOversight: Staff approve every change to an order.
+    humanOversight: A claims handler approves every change and makes every decision on cover.
     riskClass: limited
-    riskRationale: Supports staff. Assessed again if it starts answering customers directly.
-  - id: ai-demand-forecast
-    name: Demand forecast
-    purpose: Forecasts demand per product and location for replenishment.
+    riskRationale: Supports staff and decides nothing. Assessed again if it starts to decide on payments.
+  - id: ai-claims-forecast
+    name: Claims cost forecast
+    purpose: Forecasts claims cost per product, for reserves and pricing.
     status: in-use
-    owner: team-supply
+    owner: team-data
     application: app-data-platform
     capabilities: [cap-insight]
     models: [model-forecast]
-    information: [io-inventory, io-product]
+    information: [io-claim, io-product]
+    processingActivities: [proc-portfolio-analysis]
     autonomy: suggests
-    humanOversight: A planner confirms orders above a limit.
+    humanOversight: An actuary sets the reserves. The forecast is one of several inputs.
     riskClass: minimal
+  - id: ai-fraud-signals
+    name: Fraud signals
+    purpose: Points out claims that an investigator should look at.
+    status: in-use
+    owner: team-claims
+    application: app-claims
+    capabilities: [cap-fraud-detection]
+    models: [model-fraud]
+    information: [io-claim, io-policy]
+    processingActivities: [proc-fraud-prevention]
+    autonomy: suggests
+    humanOversight: An investigator looks at every signal. A signal alone never stops a payment.
+    riskClass: limited
+    riskRationale: The owner's judgement. Assessed again if a score starts to affect cover or premium.
   # Deliberate deviations: no owner, no risk class, no oversight, confidential
   # data in a model cleared for Internal, and no processing activity.
   - id: ai-campaign-targeting
     name: Campaign targeting
-    purpose: Selects which customers receive a campaign.
+    purpose: Selects which customers are offered more insurance.
     status: pilot
     application: app-marketing
     capabilities: [cap-campaigns]
@@ -559,32 +574,33 @@ AISystem:
 AIModel:
   - { id: model-text-cloud, name: Text model as a service, type: large-language-model, provider: Fictional provider A, version: '2026-09', hosting: saas, region: eu, trainsOnInput: false, clearance: cls-internal, owner: team-data, lifecycle: { status: active, endOfLife: '2027-09-30' } }
   - { id: model-text-private, name: Text model in own cloud, type: large-language-model, provider: Open weights, version: '3.1', hosting: own-cloud, region: eu-north, trainsOnInput: false, clearance: cls-confidential, owner: team-data, lifecycle: { status: active } }
-  - { id: model-forecast, name: Demand model, type: forecasting, provider: Built in-house, version: 4.2.0, hosting: own-cloud, region: eu-north, trainsOnInput: true, clearance: cls-internal, owner: team-data, lifecycle: { status: active } }
+  - { id: model-forecast, name: Claims cost model, type: forecasting, provider: Built in-house, version: 4.2.0, hosting: own-cloud, region: eu-north, trainsOnInput: true, clearance: cls-confidential, owner: team-data, lifecycle: { status: active } }
+  - { id: model-fraud, name: Fraud model, type: classifier, provider: Built in-house, version: 2.0.1, hosting: own-cloud, region: eu-north, trainsOnInput: true, clearance: cls-confidential, owner: team-data, lifecycle: { status: active } }
 MCPConnector:
   - id: mcp-catalogue
     name: Catalogue connector
-    application: app-pim
+    application: app-catalogue
     publisher: internal
     transport: streamable-http
     authentication: oauth2-client-credentials
-    owner: team-assortment
+    owner: team-product
     status: approved
     tools:
       - { name: search_products, access: read, information: [io-product] }
       - { name: propose_description, access: write, description: Saves a draft and never publishes., information: [io-product] }
-  - id: mcp-orders
-    name: Order connector
-    application: app-erp
+  - id: mcp-claims
+    name: Claims connector
+    application: app-claims
     publisher: internal
     transport: streamable-http
     authentication: oauth2-authorization-code
-    owner: team-erp
+    owner: team-claims
     status: approved
     tools:
-      - { name: get_order, access: read, information: [io-order, io-customer] }
-      - { name: change_delivery, access: write, information: [io-order] }
-      - { name: cancel_order, access: write, information: [io-order] }
-  # Deliberate deviation: community server, shared key, nobody owns it.
+      - { name: get_claim, access: read, information: [io-claim, io-customer] }
+      - { name: request_documents, access: write, description: Asks the customer for receipts or photos., information: [io-claim] }
+      - { name: approve_payment, access: write, description: Pays out on a claim., information: [io-claim] }
+  # Deliberate deviation: community server, no authentication, nobody owns it.
   - id: mcp-crm-community
     name: CRM community connector
     application: app-crm
@@ -596,7 +612,7 @@ MCPConnector:
       - { name: export_segment, access: read, information: [io-customer] }
       - { name: update_profile, access: write, information: [io-customer] }
 `,"architecture/api-specs/customer.openapi.yaml":`openapi: 3.1.0
-info: { title: Customer API, version: 3.0.0, description: Synthetic specification for the fictional Fjällviol Pharmacy. }
+info: { title: Customer API, version: 3.0.0, description: Synthetic specification for the fictional Nordvik Insurance. }
 paths:
   /customers/{customerId}:
     get:
@@ -606,19 +622,19 @@ paths:
       responses:
         '200': { description: Found }
         '404': { description: Not found }
-`,"architecture/api-specs/order.openapi.yaml":`openapi: 3.1.0
-info: { title: Order API, version: 1.4.0, description: Synthetic specification for the fictional Fjällviol Pharmacy. }
+`,"architecture/api-specs/policy.openapi.yaml":`openapi: 3.1.0
+info: { title: Policy API, version: 1.4.0, description: Synthetic specification for the fictional Nordvik Insurance. }
 paths:
-  /orders/{orderId}:
+  /policies/{policyId}:
     get:
-      operationId: getOrder
+      operationId: getPolicy
       parameters:
-        - { name: orderId, in: path, required: true, schema: { type: string } }
+        - { name: policyId, in: path, required: true, schema: { type: string } }
       responses:
         '200': { description: Found }
         '404': { description: Not found }
 `,"architecture/api-specs/product.openapi.yaml":`openapi: 3.1.0
-info: { title: Product API, version: 2.1.0, description: Synthetic specification for the fictional Fjällviol Pharmacy. }
+info: { title: Product API, version: 2.1.0, description: Synthetic specification for the fictional Nordvik Insurance. }
 paths:
   /products/{productId}:
     get:
@@ -629,84 +645,88 @@ paths:
         '200': { description: Found }
         '404': { description: Not found }
 `,"architecture/applications.yaml":`Application:
-  - id: app-erp
-    name: Granit ERP
-    type: erp
-    description: Finance, purchasing and supplier records. Receives orders for invoicing.
+  - id: app-policy-admin
+    name: Granit Policy Admin
+    type: policy-administration
+    description: Policies, renewals, invoicing and agreements with claims partners. The oldest system in the house.
     criticality: critical
-    owner: team-erp
-    domain: dom-supply
-    capabilities: [cap-supplier-management, cap-order-management]
-    valueStreams: [vs-supply-chain, vs-assortment, vs-digital-commerce]
+    owner: team-policy
+    domain: dom-policy
+    capabilities: [cap-policy-administration, cap-partner-management]
+    valueStreams: [vs-customer, vs-claims, vs-digital-sales, vs-advised-sales]
     hosting: on-premises
     lifecycle: { status: active, endOfLife: '2030-12-31' }
     clearance: cls-confidential
-  - id: app-pim
-    name: Katalog PIM
-    type: pim
-    description: Legacy product information management. Masters product descriptions and assortment.
+  - id: app-catalogue
+    name: Villkor Catalogue
+    type: product-catalogue
+    description: Legacy product catalogue. Masters products, terms and which channel may sell what.
     criticality: critical
-    owner: team-assortment
-    domain: sub-catalogue
-    capabilities: [cap-product-information, cap-assortment-planning]
-    valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales]
+    owner: team-product
+    domain: sub-terms
+    capabilities: [cap-product-terms, cap-offering]
+    valueStreams: [vs-product, vs-digital-sales, vs-advised-sales]
     hosting: on-premises
     lifecycle: { status: phase-out, endOfLife: '2027-06-30' }
     clearance: cls-internal
-  - id: app-pim-next
-    name: Flora PIM
-    type: pim
-    description: Planned cloud replacement for Katalog PIM.
+  - id: app-catalogue-next
+    name: Klara Catalogue
+    type: product-catalogue
+    description: Planned cloud replacement for Villkor Catalogue.
     criticality: high
-    owner: team-assortment
-    domain: sub-catalogue
-    capabilities: [cap-product-information, cap-assortment-planning]
-    valueStreams: [vs-assortment]
+    owner: team-product
+    domain: sub-terms
+    capabilities: [cap-product-terms, cap-offering]
+    valueStreams: [vs-product]
     hosting: saas
     lifecycle: { status: planned }
     clearance: cls-internal
-    replaces: app-pim
-  - id: app-pricing
-    name: Price Engine
-    type: pricing
+    replaces: app-catalogue
+  - id: app-rating
+    name: Rating Engine
+    type: rating
+    description: Calculates premiums. Masters the base rates.
     criticality: critical
-    owner: team-assortment
-    domain: sub-pricing
-    capabilities: [cap-pricing]
-    valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales]
+    owner: team-product
+    domain: sub-rating
+    capabilities: [cap-rating]
+    valueStreams: [vs-product, vs-digital-sales, vs-advised-sales]
     hosting: cloud
     lifecycle: { status: active }
     clearance: cls-internal
-  - id: app-ecom
-    name: Fjällviol Online
-    type: e-commerce
+  - id: app-online
+    name: Nordvik Online
+    type: online-sales
+    description: Where customers get a quote, buy, report a claim and follow it.
     criticality: critical
-    owner: team-commerce
-    domain: dom-commerce
-    capabilities: [cap-online-sales, cap-product-discovery, cap-order-management]
-    valueStreams: [vs-digital-commerce, vs-customer-experience]
+    owner: team-online
+    domain: dom-online
+    capabilities: [cap-online-purchase, cap-quotation, cap-claim-reporting]
+    valueStreams: [vs-digital-sales, vs-customer, vs-claims]
     hosting: cloud
     lifecycle: { status: active }
     clearance: cls-confidential
-  - id: app-pos
-    name: Disk POS
-    type: pos
+  - id: app-adviser
+    name: Dialog Adviser Desk
+    type: adviser-desk
+    description: What advisers use when they talk to a customer.
     criticality: critical
-    owner: team-store
-    domain: dom-store
-    capabilities: [cap-store-checkout, cap-loyalty]
-    valueStreams: [vs-store-sales, vs-customer-experience]
+    owner: team-advice
+    domain: dom-advice
+    capabilities: [cap-advised-sales, cap-benefits]
+    valueStreams: [vs-advised-sales, vs-customer]
     hosting: on-premises
     lifecycle: { status: active, endOfLife: '2029-12-31' }
     clearance: cls-confidential
-  - id: app-wms
-    name: Lager WMS
-    type: wms
+  - id: app-claims
+    name: Skada Claims
+    type: claims
+    description: Claims from first report to last payment.
     criticality: critical
-    owner: team-supply
-    domain: sub-warehouse
-    capabilities: [cap-warehousing, cap-inventory-visibility]
-    valueStreams: [vs-supply-chain]
+    owner: team-claims
+    domain: sub-settlement
+    capabilities: [cap-claim-settlement, cap-claim-reporting, cap-fraud-detection]
+    valueStreams: [vs-claims]
     hosting: on-premises
     lifecycle: { status: active, endOfLife: '2028-12-31' }
     clearance: cls-confidential
@@ -716,8 +736,8 @@ paths:
     criticality: high
     owner: team-customer
     domain: dom-customer
-    capabilities: [cap-customer-profile, cap-loyalty]
-    valueStreams: [vs-customer-experience, vs-store-sales, vs-digital-commerce]
+    capabilities: [cap-customer-profile, cap-benefits]
+    valueStreams: [vs-customer, vs-advised-sales, vs-digital-sales]
     hosting: saas
     lifecycle: { status: active }
     clearance: cls-confidential
@@ -728,39 +748,41 @@ paths:
     owner: team-customer
     domain: dom-customer
     capabilities: [cap-campaigns]
-    valueStreams: [vs-customer-experience]
+    valueStreams: [vs-customer]
     hosting: saas
     lifecycle: { status: active }
     clearance: cls-internal
-  - id: app-search
-    name: Hitta Search
-    type: search
+  - id: app-calculator
+    name: Kalkyl Quotes
+    type: quote
+    description: The quick premium estimate on the website, before the customer has said who they are.
     criticality: medium
-    owner: team-commerce
-    domain: dom-commerce
-    capabilities: [cap-product-discovery]
-    valueStreams: [vs-digital-commerce]
+    owner: team-online
+    domain: dom-online
+    capabilities: [cap-quotation]
+    valueStreams: [vs-digital-sales]
     hosting: saas
     lifecycle: { status: active }
     clearance: cls-internal
   # Deliberate deviation: critical, nobody owns it, and it is past end of life.
-  - id: app-supplier-portal
-    name: Supplier Portal
+  - id: app-partner-portal
+    name: Claims Partner Portal
     type: portal
+    description: Where workshops and tradespeople send their details and agreements.
     criticality: critical
-    domain: dom-supply
-    capabilities: [cap-supplier-management]
-    valueStreams: [vs-supply-chain]
+    domain: sub-partners
+    capabilities: [cap-partner-management]
+    valueStreams: [vs-claims]
     hosting: on-premises
     lifecycle: { status: active, endOfLife: '2026-03-31' }
     clearance: cls-internal
-  - id: app-marketplace
-    name: Partner marketplace
+  - id: app-comparison
+    name: Comparison site
     type: external
-    description: External reseller reading the public product API.
+    description: External site that compares insurance and reads the public product API.
     criticality: low
-    owner: team-commerce
-    domain: dom-commerce
+    owner: team-online
+    domain: dom-online
     hosting: external
     lifecycle: { status: active }
     clearance: cls-public
@@ -798,172 +820,211 @@ paths:
     owner: team-data
     domain: dom-platform
     capabilities: [cap-insight]
-    valueStreams: [vs-assortment, vs-supply-chain]
+    valueStreams: [vs-product, vs-claims]
     hosting: cloud
     lifecycle: { status: active }
     clearance: cls-confidential
 ApplicationComponent:
-  - { id: cmp-ecom-storefront, name: Storefront, application: app-ecom, technology: React, responsibility: Renders catalogue and product pages. }
-  - { id: cmp-ecom-checkout, name: Checkout service, application: app-ecom, technology: Node.js, responsibility: 'Basket, payment hand-off and order placement.' }
-  - { id: cmp-ecom-catalogue, name: Catalogue projection, application: app-ecom, technology: Node.js, responsibility: 'Local read model of product, price and stock built from events.' }
-  - { id: cmp-pim-workbench, name: Enrichment workbench, application: app-pim, technology: Java, responsibility: Where editors complete product descriptions. }
-  - { id: cmp-pim-publisher, name: Product publisher, application: app-pim, technology: Java, responsibility: Emits product change events. }
-  - { id: cmp-pos-terminal, name: Till client, application: app-pos, technology: .NET, responsibility: 'Sale, return and offline operation.' }
+  - { id: cmp-online-web, name: Website and My pages, application: app-online, technology: React, responsibility: 'Shows products, policies and claims.' }
+  - { id: cmp-online-purchase, name: Purchase service, application: app-online, technology: Node.js, responsibility: 'Quote, needs check, signing and purchase.' }
+  - { id: cmp-online-report, name: Claim report service, application: app-online, technology: Node.js, responsibility: Takes the customer's report and passes it to claims. }
+  - { id: cmp-online-catalogue, name: Product projection, application: app-online, technology: Node.js, responsibility: Local read model of products and rates built from events. }
+  - { id: cmp-catalogue-workbench, name: Terms workbench, application: app-catalogue, technology: Java, responsibility: Where product managers write cover and terms. }
+  - { id: cmp-catalogue-publisher, name: Product publisher, application: app-catalogue, technology: Java, responsibility: Emits product change events. }
+  - { id: cmp-claims-cover-check, name: Cover check, application: app-claims, technology: Java, responsibility: Compares the loss with the policy and the coverage code. }
+  - { id: cmp-adviser-client, name: Adviser client, application: app-adviser, technology: .NET, responsibility: 'Advice notes, offers and signing.' }
 `,"architecture/capabilities.yaml":`BusinessCapability:
-  - id: cap-product-information
-    name: Product information management
-    domain: sub-catalogue
-    valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales]
+  - id: cap-product-terms
+    name: Product and terms management
+    domain: sub-terms
+    valueStreams: [vs-product, vs-digital-sales, vs-advised-sales, vs-claims]
     information: [io-product]
-  - id: cap-pricing
-    name: Pricing
-    domain: sub-pricing
-    valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales]
-    information: [io-price, io-product]
-  - id: cap-assortment-planning
-    name: Assortment planning
-    domain: sub-assortment
-    valueStreams: [vs-assortment, vs-store-sales]
-    information: [io-assortment, io-product]
-  - id: cap-supplier-management
-    name: Supplier management
-    domain: dom-supply
-    valueStreams: [vs-supply-chain, vs-assortment]
-    information: [io-supplier]
-  - id: cap-online-sales
-    name: Online sales
-    domain: sub-checkout
-    valueStreams: [vs-digital-commerce]
-    information: [io-product, io-price, io-inventory, io-order]
-  - id: cap-product-discovery
-    name: Product discovery
-    domain: dom-commerce
-    valueStreams: [vs-digital-commerce]
-    information: [io-product, io-price]
-  - id: cap-order-management
-    name: Order management
-    domain: sub-checkout
-    valueStreams: [vs-digital-commerce, vs-supply-chain]
-    information: [io-order]
-  - id: cap-store-checkout
-    name: Store checkout
-    domain: dom-store
-    valueStreams: [vs-store-sales]
-    information: [io-product, io-price]
-  - id: cap-inventory-visibility
-    name: Inventory visibility
-    domain: sub-warehouse
-    valueStreams: [vs-supply-chain, vs-digital-commerce, vs-store-sales]
-    information: [io-inventory]
-  - id: cap-warehousing
-    name: Warehousing
-    domain: sub-warehouse
-    valueStreams: [vs-supply-chain]
-    information: [io-inventory, io-product, io-order]
+  - id: cap-rating
+    name: Rating
+    domain: sub-rating
+    valueStreams: [vs-product, vs-digital-sales, vs-advised-sales]
+    information: [io-rate, io-product]
+  - id: cap-offering
+    name: Channel offering management
+    domain: sub-offering
+    valueStreams: [vs-product, vs-advised-sales]
+    information: [io-offering, io-product]
+  - id: cap-partner-management
+    name: Claims partner management
+    domain: sub-partners
+    valueStreams: [vs-claims, vs-product]
+    information: [io-partner]
+  - id: cap-online-purchase
+    name: Online purchase
+    domain: sub-purchase
+    valueStreams: [vs-digital-sales]
+    information: [io-product, io-rate, io-policy]
+  - id: cap-quotation
+    name: Quotation
+    domain: sub-purchase
+    valueStreams: [vs-digital-sales]
+    information: [io-product, io-rate]
+  - id: cap-policy-administration
+    name: Policy servicing and renewal
+    domain: dom-policy
+    valueStreams: [vs-customer, vs-digital-sales, vs-advised-sales]
+    information: [io-policy]
+  - id: cap-advised-sales
+    name: Advice and sales by phone
+    domain: dom-advice
+    valueStreams: [vs-advised-sales]
+    information: [io-product, io-rate]
+  - id: cap-claim-reporting
+    name: Claim reporting and tracking
+    domain: dom-claims
+    valueStreams: [vs-claims, vs-customer]
+    information: [io-claim]
+  - id: cap-claim-settlement
+    name: Claim settlement
+    domain: sub-settlement
+    valueStreams: [vs-claims]
+    information: [io-claim, io-product, io-policy]
+  - id: cap-fraud-detection
+    name: Fraud detection
+    domain: sub-settlement
+    valueStreams: [vs-claims]
+    information: [io-claim, io-policy]
   - id: cap-customer-profile
     name: Customer profile and consent
     domain: sub-consent
-    valueStreams: [vs-customer-experience, vs-digital-commerce]
+    valueStreams: [vs-customer, vs-digital-sales]
     information: [io-customer]
-  - id: cap-loyalty
-    name: Loyalty
-    domain: sub-loyalty
-    valueStreams: [vs-customer-experience, vs-store-sales]
+  - id: cap-benefits
+    name: Customer benefits
+    domain: sub-benefits
+    valueStreams: [vs-customer, vs-advised-sales]
     information: [io-customer]
   - id: cap-campaigns
     name: Campaign management
     domain: dom-customer
-    valueStreams: [vs-customer-experience]
+    valueStreams: [vs-customer]
     information: [io-customer, io-product]
   - id: cap-insight
-    name: Commercial insight
+    name: Portfolio and claims insight
     domain: dom-platform
-    valueStreams: [vs-assortment, vs-supply-chain]
-    information: [io-product, io-price, io-inventory, io-order]
+    valueStreams: [vs-product, vs-claims]
+    information: [io-product, io-rate, io-claim, io-policy]
 `,"architecture/classifications.yaml":`InformationClassification:
   - { id: cls-public, name: Public, rank: 0, description: Can be shown to anyone. }
   - { id: cls-internal, name: Internal, rank: 1, description: For staff and contracted partners., platformCapabilities: [plat-identity] }
   - { id: cls-confidential, name: Confidential, rank: 2, description: Personal data or commercially sensitive., requires: [nfr-encryption-transit, nfr-encryption-rest], platformCapabilities: [plat-identity, plat-kms, plat-audit-log] }
   - { id: cls-restricted, name: Restricted, rank: 3, description: Health data or other special category data., requires: [nfr-encryption-transit, nfr-encryption-rest, nfr-field-encryption], platformCapabilities: [plat-identity, plat-kms, plat-audit-log, plat-confidential-compute] }
 `,"architecture/data-assets.yaml":`DataAsset:
-  - { id: da-erp-supplier, name: ERP supplier table, application: app-erp, type: table, information: [io-supplier], owner: team-erp, dataset: { namespace: granit, name: purchasing.supplier } }
-  - { id: da-erp-order, name: ERP sales orders, application: app-erp, type: table, information: [io-order, io-customer], owner: team-erp, dataset: { namespace: granit, name: sales.order_header } }
-  - { id: da-pim-product, name: PIM product master, application: app-pim, type: table, information: [io-product], owner: team-assortment, dataset: { namespace: katalog, name: master.product } }
-  - { id: da-pim-assortment, name: PIM assortment, application: app-pim, type: table, information: [io-assortment], owner: team-assortment, dataset: { namespace: katalog, name: master.assortment } }
-  - { id: da-price-list, name: Price list, application: app-pricing, type: table, information: [io-price], owner: team-assortment, dataset: { namespace: price-engine, name: public.price } }
-  - { id: da-wms-stock, name: Stock balance, application: app-wms, type: table, information: [io-inventory], owner: team-supply, dataset: { namespace: lager, name: stock.balance } }
-  - { id: da-ecom-catalogue, name: Online catalogue projection, application: app-ecom, type: table, information: [io-product, io-price, io-inventory], owner: team-commerce, dataset: { namespace: online, name: catalogue.item } }
-  - { id: da-ecom-order, name: Online orders, application: app-ecom, type: table, information: [io-order, io-customer], owner: team-commerce, dataset: { namespace: online, name: checkout.order } }
-  - { id: da-pos-articles, name: Till article cache, application: app-pos, type: table, information: [io-product, io-price], owner: team-store, dataset: { namespace: disk, name: till.article } }
-  - { id: da-pos-sales, name: Store receipts, application: app-pos, type: table, information: [io-order], owner: team-store, dataset: { namespace: disk, name: till.receipt } }
+  - { id: da-policy-partner, name: Claims partner register, application: app-policy-admin, type: table, information: [io-partner], owner: team-policy, dataset: { namespace: granit, name: agreements.partner } }
+  - { id: da-policy-policy, name: Policy register, application: app-policy-admin, type: table, information: [io-policy, io-customer], owner: team-policy, dataset: { namespace: granit, name: policy.policy_header } }
+  - { id: da-catalogue-product, name: Product master, application: app-catalogue, type: table, information: [io-product], owner: team-product, dataset: { namespace: villkor, name: master.product } }
+  - { id: da-catalogue-offering, name: Channel offering, application: app-catalogue, type: table, information: [io-offering], owner: team-product, dataset: { namespace: villkor, name: master.offering } }
+  - { id: da-rate-table, name: Premium rate table, application: app-rating, type: table, information: [io-rate], owner: team-product, dataset: { namespace: rating-engine, name: public.rate } }
+  - { id: da-claims-claim, name: Claims register, application: app-claims, type: table, information: [io-claim], owner: team-claims, dataset: { namespace: skada, name: claims.claim } }
+  - { id: da-claims-intake, name: Claims intake queue, application: app-claims, type: table, information: [io-claim, io-customer], owner: team-claims, dataset: { namespace: skada, name: intake.report } }
+  - { id: da-online-catalogue, name: Online product projection, application: app-online, type: table, information: [io-product, io-rate], owner: team-online, dataset: { namespace: online, name: catalogue.item } }
+  - { id: da-online-purchase, name: Online purchases, application: app-online, type: table, information: [io-policy, io-customer], owner: team-online, dataset: { namespace: online, name: purchase.application } }
+  - { id: da-online-report, name: Online claim reports, application: app-online, type: table, information: [io-claim, io-customer], owner: team-online, dataset: { namespace: online, name: claims.report } }
+  - { id: da-online-claims, name: My claims, application: app-online, type: table, information: [io-claim], owner: team-online, dataset: { namespace: online, name: account.claim } }
+  - { id: da-adviser-products, name: Adviser product cache, application: app-adviser, type: table, information: [io-product, io-rate], owner: team-advice, dataset: { namespace: dialog, name: desk.product } }
+  - { id: da-adviser-sales, name: Adviser sales, application: app-adviser, type: table, information: [io-policy], owner: team-advice, dataset: { namespace: dialog, name: desk.sale } }
   - { id: da-crm-customer, name: Customer profiles, application: app-crm, type: table, information: [io-customer], owner: team-customer, dataset: { namespace: relation, name: profile.customer } }
   - { id: da-marketing-audience, name: Campaign audiences, application: app-marketing, type: table, information: [io-product], owner: team-customer, dataset: { namespace: brevduva, name: audience.member } }
-  - { id: da-search-index, name: Search index, application: app-search, type: index, information: [io-product, io-price], owner: team-commerce, dataset: { namespace: hitta, name: products } }
-  - { id: da-dp-product-360, name: Product 360 table, application: app-data-platform, type: view, information: [io-product, io-price, io-inventory], owner: team-data, dataset: { namespace: dataplatform, name: gold.product_360 } }
-  - { id: da-dp-sales, name: Sales mart, application: app-data-platform, type: view, information: [io-order], owner: team-data, dataset: { namespace: dataplatform, name: gold.sales } }
-`,"architecture/data-contracts/inventory.yaml":`kind: DataContract
+  - { id: da-calculator-index, name: Quote calculator data, application: app-calculator, type: index, information: [io-product, io-rate], owner: team-online, dataset: { namespace: kalkyl, name: products } }
+  - { id: da-dp-product-performance, name: Product performance table, application: app-data-platform, type: view, information: [io-product, io-rate, io-claim], owner: team-data, dataset: { namespace: dataplatform, name: gold.product_performance } }
+  - { id: da-dp-sales, name: Sales mart, application: app-data-platform, type: view, information: [io-policy], owner: team-data, dataset: { namespace: dataplatform, name: gold.sales } }
+`,"architecture/data-contracts/claim-report.yaml":`# No extract is collected for this one yet, so its runtime checks report Unknown.
+kind: DataContract
 apiVersion: troi.se/v1
-id: dc-inventory
-name: Inventory
-description: Stock balance per product and location.
+id: dc-claim-report
+name: Claim report
+description: What a customer tells us when something has happened.
+version: 1.1.0
+status: active
+owner: team-online
+producer: app-online
+consumers:
+  - { application: app-claims, purpose: Opening a claim, uses: [report_id, policy_id, loss_date, loss_type, description], acceptsMajor: 1 }
+informationObjects: [io-claim, io-customer]
+dataAssets: [da-online-report]
+semantics: One row per report, in the customer's own words. It becomes a claim when the claims system has accepted it.
+classification: cls-confidential
+schema:
+  - { name: report_id, type: string, required: true, unique: true }
+  - { name: policy_id, type: string, required: true }
+  - { name: loss_date, type: date, required: true }
+  - { name: loss_type, type: string, required: true, enum: [theft, fire, water, collision, injury, illness, other] }
+  - { name: description, type: string, required: true }
+  - { name: reported_at, type: timestamp, required: true }
+serviceLevels:
+  - { property: latency, target: Received by claims within 1 min }
+compatibility: { mode: backward, noticePeriodDays: 30 }
+nfrs: [nfr-encryption-transit, nfr-encryption-rest]
+`,"architecture/data-contracts/claim.yaml":`kind: DataContract
+apiVersion: troi.se/v1
+id: dc-claim
+name: Claim
+description: Status, reserve and payments per claim.
 version: 1.0.2
 status: active
-owner: team-supply
-producer: app-wms
+owner: team-claims
+producer: app-claims
 consumers:
-  - { application: app-ecom, purpose: Availability promise, uses: [product_id, location_id, on_hand, reserved], acceptsMajor: 1 }
-  - { application: app-erp, purpose: Replenishment, uses: [product_id, location_id, on_hand], acceptsMajor: 1 }
-  - { application: app-data-platform, purpose: Product 360, uses: [product_id, location_id, on_hand, updated_at], acceptsMajor: 1 }
-informationObjects: [io-inventory]
-dataAssets: [da-wms-stock]
-semantics: On hand is what is physically there. Reserved is promised to an order and still on the shelf.
-classification: cls-internal
+  - { application: app-online, purpose: Letting the customer follow the claim, uses: [claim_id, policy_id, status, paid], acceptsMajor: 1 }
+  - { application: app-policy-admin, purpose: Renewal, uses: [claim_id, policy_id, paid], acceptsMajor: 1 }
+  - { application: app-data-platform, purpose: Product performance, uses: [claim_id, product_id, reserve, paid, updated_at], acceptsMajor: 1 }
+informationObjects: [io-claim]
+dataAssets: [da-claims-claim]
+semantics: The reserve is the expected total cost of the claim, including what has been paid. The time says when the claims system last confirmed the row.
+classification: cls-confidential
 schema:
+  - { name: claim_id, type: string, required: true, unique: true, pattern: '^C\\d{6}$' }
+  - { name: policy_id, type: string, required: true }
   - { name: product_id, type: string, required: true, pattern: '^P\\d{5}$' }
-  - { name: location_id, type: string, required: true }
-  - { name: on_hand, type: integer, required: true, minimum: 0 }
-  - { name: reserved, type: integer, required: true, minimum: 0 }
+  - { name: status, type: string, required: true, enum: [reported, assessing, settled] }
+  - { name: reserve, type: integer, required: true, minimum: 0, description: In SEK. }
+  - { name: paid, type: integer, required: true, minimum: 0, description: In SEK. }
   - { name: updated_at, type: timestamp, required: true }
 quality:
-  - { rule: qr-stock-nonnegative, minimum: 99 }
-  - { rule: qr-stock-reserved, minimum: 99 }
-  - { rule: qr-stock-fresh, minimum: 95 }
-  - { rule: qr-stock-product, minimum: 100 }
+  - { rule: qr-claim-reserve, minimum: 99 }
+  - { rule: qr-claim-paid, minimum: 99 }
+  - { rule: qr-claim-fresh, minimum: 95 }
+  - { rule: qr-claim-product, minimum: 100 }
 serviceLevels:
-  - { property: freshness, target: Balance no older than 24 h }
+  - { property: freshness, target: Confirmed within 24 h }
 compatibility: { mode: backward, noticePeriodDays: 30 }
-nfrs: [nfr-encryption-transit]
-`,"architecture/data-contracts/price.yaml":`kind: DataContract
+nfrs: [nfr-encryption-transit, nfr-encryption-rest]
+`,"architecture/data-contracts/premium-rate.yaml":`kind: DataContract
 apiVersion: troi.se/v1
-id: dc-price
-name: Price
-description: Valid price per product and channel.
+id: dc-rate
+name: Premium rate
+description: Valid base premium per product and channel.
 version: 1.3.0
 status: active
-owner: team-assortment
-producer: app-pricing
+owner: team-product
+producer: app-rating
 consumers:
-  - { application: app-ecom, purpose: Display and checkout, uses: [product_id, channel, amount, currency, regular_amount], acceptsMajor: 1 }
-  - { application: app-pos, purpose: Charging the customer, uses: [product_id, channel, amount, currency], acceptsMajor: 1 }
-  - { application: app-data-platform, purpose: Margin analysis, uses: [product_id, channel, amount, regular_amount, updated_at], acceptsMajor: 1 }
-informationObjects: [io-price]
-dataAssets: [da-price-list]
-semantics: The amount is what the customer pays including VAT. The regular amount is the price before any campaign.
+  - { application: app-online, purpose: Quote and purchase, uses: [product_id, channel, premium, currency, list_premium], acceptsMajor: 1 }
+  - { application: app-adviser, purpose: Offers by phone, uses: [product_id, channel, premium, currency], acceptsMajor: 1 }
+  - { application: app-data-platform, purpose: Loss ratio analysis, uses: [product_id, channel, premium, list_premium, updated_at], acceptsMajor: 1 }
+informationObjects: [io-rate]
+dataAssets: [da-rate-table]
+semantics: The premium is per month, before the customer's own risk is added. The list premium is the premium before any discount.
 classification: cls-internal
 schema:
-  - { name: price_id, type: string, required: true, unique: true }
+  - { name: rate_id, type: string, required: true, unique: true }
   - { name: product_id, type: string, required: true, pattern: '^P\\d{5}$' }
-  - { name: channel, type: string, required: true, enum: [online, store] }
-  - { name: amount, type: number, required: true, minimum: 0.01, description: Including VAT. }
+  - { name: channel, type: string, required: true, enum: [online, adviser] }
+  - { name: premium, type: number, required: true, minimum: 0.01, description: Per month. }
   - { name: currency, type: string, required: true, enum: [SEK] }
-  - { name: regular_amount, type: number, required: true }
+  - { name: list_premium, type: number, required: true }
   - { name: updated_at, type: timestamp, required: true }
 quality:
-  - { rule: qr-price-amount, minimum: 99.5 }
-  - { rule: qr-price-range, minimum: 99.5 }
-  - { rule: qr-price-consistent, minimum: 99 }
-  - { rule: qr-price-product, minimum: 100 }
-  - { rule: qr-price-fresh, minimum: 98 }
+  - { rule: qr-rate-premium, minimum: 99.5 }
+  - { rule: qr-rate-range, minimum: 99.5 }
+  - { rule: qr-rate-consistent, minimum: 99 }
+  - { rule: qr-rate-product, minimum: 100 }
+  - { rule: qr-rate-fresh, minimum: 98 }
 serviceLevels:
   - { property: latency, target: p95 < 5 s from change to event }
 compatibility: { mode: backward, noticePeriodDays: 60 }
@@ -972,87 +1033,91 @@ nfrs: [nfr-encryption-transit, nfr-event-latency]
 # see architecture/adrs/0005-contracts-inspired-by-odcs.md for what differs.
 #
 # This is the file to edit in the live demo. Try:
-#   - remove the \`ean\` attribute
+#   - remove the \`coverage_code\` attribute
 #   - raise the minimum for qr-product-description to 99
-#   - make \`brand\` required
+#   - make \`ipid_ref\` required
 kind: DataContract
 apiVersion: troi.se/v1
 id: dc-product
 name: Product
-description: Product master data as every channel receives it.
+description: Insurance products as every channel and the claims system receive them.
 version: 2.1.0
 status: active
-owner: team-assortment
-producer: app-pim
+owner: team-product
+producer: app-catalogue
 consumers:
-  - { application: app-ecom, purpose: Product pages and search, uses: [product_id, ean, name, description, category, status], acceptsMajor: 2 }
-  - { application: app-pos, purpose: Scanning and receipts, uses: [product_id, ean, name, vat_rate, status], acceptsMajor: 2 }
-  - { application: app-wms, purpose: Goods receipt, uses: [product_id, ean, pack_size], acceptsMajor: 2 }
-  - { application: app-pricing, purpose: Price calculation, uses: [product_id, category, vat_rate], acceptsMajor: 2 }
-  - { application: app-data-platform, purpose: Product 360, uses: [product_id, name, category, supplier_id, updated_at], acceptsMajor: 2 }
-  - { application: app-marketplace, purpose: Partner catalogue, uses: [product_id, name, description], acceptsMajor: 2 }
+  - { application: app-online, purpose: Product pages and purchase, uses: [product_id, coverage_code, name, description, category, status], acceptsMajor: 2 }
+  - { application: app-adviser, purpose: Advice and offers, uses: [product_id, coverage_code, name, standard_excess, status], acceptsMajor: 2 }
+  - { application: app-claims, purpose: Checking what is covered, uses: [product_id, coverage_code, max_sum_insured], acceptsMajor: 2 }
+  - { application: app-policy-admin, purpose: Issuing and renewing policies, uses: [product_id, standard_excess, status], acceptsMajor: 2 }
+  - { application: app-rating, purpose: Premium calculation, uses: [product_id, category, standard_excess], acceptsMajor: 2 }
+  - { application: app-data-platform, purpose: Product performance, uses: [product_id, name, category, partner_id, updated_at], acceptsMajor: 2 }
+  - { application: app-comparison, purpose: Comparing insurance, uses: [product_id, name, description], acceptsMajor: 2 }
 informationObjects: [io-product]
-dataAssets: [da-pim-product]
-semantics: One row per sellable article. A product is the article a customer can buy, not the substance in it.
+dataAssets: [da-catalogue-product]
+semantics: One row per product a customer can buy. The same cover at two levels is two products.
 classification: cls-public
 schema:
   - { name: product_id, type: string, required: true, unique: true, pattern: '^P\\d{5}$', description: Stable internal identity. }
-  - { name: ean, type: string, required: true, unique: true, pattern: '^\\d{13}$', description: GTIN-13 used for scanning. }
+  - { name: coverage_code, type: string, required: true, unique: true, pattern: '^[A-Z]{3}-\\d{4}$', description: Points at the terms. Claims are settled against it. }
   - { name: name, type: string, required: true, description: Customer-facing name. }
   - { name: description, type: string, description: Customer-facing text. }
-  - { name: brand, type: string }
-  - { name: category, type: string, required: true, enum: [self-care, skin-care, vitamins, oral-care, otc-medicine] }
-  - { name: vat_rate, type: number, required: true, minimum: 0, maximum: 25 }
-  - { name: pack_size, type: integer, minimum: 1 }
-  - { name: status, type: string, required: true, enum: [active, discontinued] }
-  - { name: supplier_id, type: string, description: Reference to Supplier. }
+  - { name: ipid_ref, type: string, description: Insurance Product Information Document for the product. }
+  - { name: category, type: string, required: true, enum: [home, vehicle, travel, accident, pet] }
+  - { name: standard_excess, type: number, required: true, minimum: 0, description: What the customer pays of a loss. In SEK. }
+  - { name: max_sum_insured, type: integer, minimum: 1, description: Highest payment for one loss. In SEK. }
+  - { name: status, type: string, required: true, enum: [active, closed], description: Closed means no new sales. Existing policies still apply. }
+  - { name: partner_id, type: string, description: The claims partner that assists first. }
   - { name: updated_at, type: timestamp, required: true }
 quality:
-  - { rule: qr-product-ean, minimum: 100 }
+  - { rule: qr-product-coverage, minimum: 100 }
   - { rule: qr-product-description, minimum: 95 }
-  - { rule: qr-product-ean-format, minimum: 100 }
-  - { rule: qr-product-supplier, minimum: 95 }
+  - { rule: qr-product-coverage-format, minimum: 100 }
+  - { rule: qr-product-partner, minimum: 95 }
 serviceLevels:
   - { property: latency, target: p95 < 5 s from change to event }
   - { property: availability, target: 99.5 % }
 compatibility: { mode: backward, noticePeriodDays: 60 }
 nfrs: [nfr-encryption-transit, nfr-event-latency]
 `,"architecture/data-products.yaml":`DataProduct:
-  - { id: dp-product-360, name: Product 360, owner: team-data, domain: dom-product, purpose: 'One trustworthy view of product, price and stock for analysis and replenishment.', assets: [da-dp-product-360], information: [io-product, io-price, io-inventory], consumers: [app-erp], capabilities: [cap-insight], contract: dc-product }
+  - { id: dp-product-performance, name: Product performance, owner: team-data, domain: dom-product, purpose: 'One trustworthy view of products, premium rates and claims cost, for pricing and renewal.', assets: [da-dp-product-performance], information: [io-product, io-rate, io-claim], consumers: [app-policy-admin], capabilities: [cap-insight], contract: dc-product }
   # Deliberate gap: no contract for the sales data product.
-  - { id: dp-sales-insight, name: Sales insight, owner: team-data, domain: dom-commerce, purpose: Sales by product and channel with no customer identity., assets: [da-dp-sales], information: [io-order], consumers: [app-pricing], capabilities: [cap-insight] }
+  - { id: dp-sales-insight, name: Sales insight, owner: team-data, domain: dom-online, purpose: Policies sold by product and channel with no customer identity., assets: [da-dp-sales], information: [io-policy], consumers: [app-rating], capabilities: [cap-insight] }
 `,"architecture/declared-lineage.yaml":`# Intended information flow between data assets. Compared against
 # runtime/lineage-events, which holds what collectors actually saw.
 DeclaredLineage:
-  - { id: lin-product-ecom, name: Product master to online catalogue, from: da-pim-product, to: da-ecom-catalogue, information: [io-product], integration: int-product-events, transformation: copy, attributes: [{ from: product_id, to: product_id }, { from: name, to: title }, { from: ean, to: ean }, { from: category, to: category }] }
-  - { id: lin-product-pos, name: Product master to tills, from: da-pim-product, to: da-pos-articles, information: [io-product], integration: int-product-events, transformation: filter, attributes: [{ from: product_id, to: article_no }, { from: ean, to: barcode }] }
-  - { id: lin-product-360, name: Product master to Product 360, from: da-pim-product, to: da-dp-product-360, information: [io-product], integration: int-product-events, transformation: enrich }
-  - { id: lin-price-ecom, name: Prices to online catalogue, from: da-price-list, to: da-ecom-catalogue, information: [io-price], integration: int-price-events, transformation: copy, attributes: [{ from: amount, to: price }] }
-  - { id: lin-price-pos, name: Prices to tills, from: da-price-list, to: da-pos-articles, information: [io-price], integration: int-price-events, transformation: copy, attributes: [{ from: amount, to: price }] }
-  - { id: lin-price-360, name: Prices to Product 360, from: da-price-list, to: da-dp-product-360, information: [io-price], integration: int-price-events, transformation: enrich }
-  - { id: lin-stock-ecom, name: Stock to online catalogue, from: da-wms-stock, to: da-ecom-catalogue, information: [io-inventory], integration: int-inventory-events, transformation: aggregate }
-  - { id: lin-stock-360, name: Stock to Product 360, from: da-wms-stock, to: da-dp-product-360, information: [io-inventory], integration: int-inventory-events, transformation: aggregate }
-  - { id: lin-search, name: Online catalogue to search index, from: da-ecom-catalogue, to: da-search-index, information: [io-product, io-price], integration: int-search-index, transformation: filter }
-  - { id: lin-order-erp, name: Online orders to ERP, from: da-ecom-order, to: da-erp-order, information: [io-order, io-customer], integration: int-online-orders, transformation: copy }
-  - { id: lin-customer-crm, name: Online customers to CRM, from: da-ecom-order, to: da-crm-customer, information: [io-customer], integration: int-online-customers, transformation: filter }
-  - { id: lin-store-sales, name: Receipts to sales mart, from: da-pos-sales, to: da-dp-sales, information: [io-order], integration: int-store-sales, transformation: mask }
-  - { id: lin-supplier-pim, name: Supplier items to product master, from: da-erp-supplier, to: da-pim-product, information: [io-supplier], integration: int-supplier-items, transformation: enrich }
-  - { id: lin-assortment-pos, name: Assortment to tills, from: da-pim-assortment, to: da-pos-articles, information: [io-assortment], integration: int-assortment-files, transformation: filter }
-  - { id: lin-loyalty, name: Member status to tills, from: da-crm-customer, to: da-pos-sales, information: [io-customer], integration: int-loyalty-lookup, transformation: filter }
+  - { id: lin-product-online, name: Product master to online, from: da-catalogue-product, to: da-online-catalogue, information: [io-product], integration: int-product-events, transformation: copy, attributes: [{ from: product_id, to: product_id }, { from: name, to: title }, { from: coverage_code, to: coverage_code }, { from: category, to: category }] }
+  - { id: lin-product-adviser, name: Product master to advisers, from: da-catalogue-product, to: da-adviser-products, information: [io-product], integration: int-product-events, transformation: filter, attributes: [{ from: product_id, to: product_no }, { from: coverage_code, to: terms_code }] }
+  - { id: lin-product-performance, name: Product master to Product performance, from: da-catalogue-product, to: da-dp-product-performance, information: [io-product], integration: int-product-events, transformation: enrich }
+  - { id: lin-rate-online, name: Rates to online, from: da-rate-table, to: da-online-catalogue, information: [io-rate], integration: int-rate-events, transformation: copy, attributes: [{ from: premium, to: from_premium }] }
+  - { id: lin-rate-adviser, name: Rates to advisers, from: da-rate-table, to: da-adviser-products, information: [io-rate], integration: int-rate-events, transformation: copy, attributes: [{ from: premium, to: from_premium }] }
+  - { id: lin-rate-performance, name: Rates to Product performance, from: da-rate-table, to: da-dp-product-performance, information: [io-rate], integration: int-rate-events, transformation: enrich }
+  - { id: lin-claim-online, name: Claims to My claims, from: da-claims-claim, to: da-online-claims, information: [io-claim], integration: int-claim-events, transformation: filter }
+  - { id: lin-claim-performance, name: Claims to Product performance, from: da-claims-claim, to: da-dp-product-performance, information: [io-claim], integration: int-claim-events, transformation: aggregate }
+  - { id: lin-claim-report, name: Online reports to claims intake, from: da-online-report, to: da-claims-intake, information: [io-claim, io-customer], integration: int-claim-reports, transformation: copy }
+  - { id: lin-calculator, name: Online products to quote calculator, from: da-online-catalogue, to: da-calculator-index, information: [io-product, io-rate], integration: int-calculator, transformation: filter }
+  - { id: lin-purchase-policy, name: Online purchases to policy register, from: da-online-purchase, to: da-policy-policy, information: [io-policy, io-customer], integration: int-online-purchases, transformation: copy }
+  - { id: lin-customer-crm, name: Online customers to CRM, from: da-online-purchase, to: da-crm-customer, information: [io-customer], integration: int-online-customers, transformation: filter }
+  - { id: lin-adviser-sales, name: Adviser sales to sales mart, from: da-adviser-sales, to: da-dp-sales, information: [io-policy], integration: int-adviser-sales, transformation: mask }
+  - { id: lin-partner-catalogue, name: Claims partners to product master, from: da-policy-partner, to: da-catalogue-product, information: [io-partner], integration: int-partner-assignments, transformation: enrich }
+  - { id: lin-offering-adviser, name: Channel offering to advisers, from: da-catalogue-offering, to: da-adviser-products, information: [io-offering], integration: int-offering-files, transformation: filter }
+  - { id: lin-benefits, name: Benefit level to advisers, from: da-crm-customer, to: da-adviser-sales, information: [io-customer], integration: int-benefits-lookup, transformation: filter }
 `,"architecture/domains.yaml":`Domain:
-  - { id: dom-product, name: Product, type: core, owner: team-assortment, valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales] }
-  - { id: dom-commerce, name: Commerce, type: core, owner: team-commerce, valueStreams: [vs-digital-commerce] }
-  - { id: dom-store, name: Store, type: core, owner: team-store, valueStreams: [vs-store-sales, vs-customer-experience] }
-  - { id: dom-supply, name: Supply, type: supporting, owner: team-supply, valueStreams: [vs-supply-chain, vs-digital-commerce, vs-store-sales] }
-  - { id: dom-customer, name: Customer, type: core, owner: team-customer, valueStreams: [vs-customer-experience, vs-digital-commerce] }
+  - { id: dom-product, name: Product and pricing, type: core, owner: team-product, valueStreams: [vs-product, vs-digital-sales, vs-advised-sales, vs-claims] }
+  - { id: dom-online, name: Online, type: core, owner: team-online, valueStreams: [vs-digital-sales, vs-customer] }
+  - { id: dom-advice, name: Advice, type: core, owner: team-advice, valueStreams: [vs-advised-sales, vs-customer] }
+  - { id: dom-claims, name: Claims, type: core, owner: team-claims, valueStreams: [vs-claims, vs-customer] }
+  - { id: dom-policy, name: Policy administration, type: supporting, owner: team-policy, valueStreams: [vs-customer, vs-digital-sales, vs-advised-sales, vs-claims] }
+  - { id: dom-customer, name: Customer, type: core, owner: team-customer, valueStreams: [vs-customer, vs-digital-sales] }
   - { id: dom-platform, name: Platform, type: generic, owner: team-integration }
 Subdomain:
-  - { id: sub-catalogue, name: Catalogue, domain: dom-product, owner: team-assortment }
-  - { id: sub-pricing, name: Pricing, domain: dom-product, owner: team-assortment }
-  - { id: sub-assortment, name: Assortment, domain: dom-product, owner: team-assortment }
-  - { id: sub-checkout, name: Checkout and orders, domain: dom-commerce, owner: team-commerce }
-  - { id: sub-warehouse, name: Warehouse and stock, domain: dom-supply, owner: team-supply }
-  - { id: sub-loyalty, name: Loyalty, domain: dom-customer, owner: team-customer }
+  - { id: sub-terms, name: Cover and terms, domain: dom-product, owner: team-product }
+  - { id: sub-rating, name: Rating, domain: dom-product, owner: team-product }
+  - { id: sub-offering, name: Channel offering, domain: dom-product, owner: team-product }
+  - { id: sub-purchase, name: Quote and purchase, domain: dom-online, owner: team-online }
+  - { id: sub-settlement, name: Claims settlement, domain: dom-claims, owner: team-claims }
+  - { id: sub-partners, name: Claims partners, domain: dom-claims, owner: team-claims }
+  - { id: sub-benefits, name: Customer benefits, domain: dom-customer, owner: team-customer }
   - { id: sub-consent, name: Profile and consent, domain: dom-customer, owner: team-customer }
 `,"architecture/environments.yaml":`PlatformCapability:
   - { id: plat-container-runtime, name: Container runtime, status: available, owner: team-cloud, configuration: { replicas: 2, rollingUpdate: true } }
@@ -1081,7 +1146,7 @@ Environment:
 `,"architecture/exceptions.yaml":`Exception:
   - { id: exc-customer-contract, name: Customer flow without a contract, reason: CRM vendor delivers contract support in the spring release., owner: team-customer, expires: '2027-04-30', fitnessFunction: ff-critical-flow-contract, entities: [int-online-customers] }
   # Deliberate deviation: no owner, no expiry. An exception that lasts forever is a rule change.
-  - { id: exc-portal-lifecycle, name: Supplier Portal past end of life, reason: No replacement has been chosen., fitnessFunction: ff-lifecycle, entities: [app-supplier-portal] }
+  - { id: exc-portal-lifecycle, name: Claims Partner Portal past end of life, reason: No replacement has been chosen., fitnessFunction: ff-lifecycle, entities: [app-partner-portal] }
 `,"architecture/fitness-functions/design-time.yaml":"# Evaluated from the declared model alone. `mandatory` means a NEW failure stops\n# the pipeline; failures already in the baseline are debt and are reported.\nFitnessFunction:\n  - { id: ff-critical-app-owner, name: Critical applications have an owner, phase: design-time, mandatory: true, check: entity-has-owner, policy: pol-accountable-ownership, parameters: { kind: Application, field: criticality, equals: critical }, question: Who answers when this stops?, remedy: Set `owner` to the team that runs it. }\n  - { id: ff-critical-info-owner, name: Critical information has an owner, phase: design-time, mandatory: true, check: entity-has-owner, policy: pol-accountable-ownership, parameters: { kind: InformationObject, field: critical, equals: true }, question: Who decides what this means?, remedy: Set `owner` to an information owner. }\n  - { id: ff-information-classified, name: Information is classified, phase: design-time, mandatory: true, check: information-classified, policy: pol-classify-information, question: How sensitive is it?, remedy: Set `classification` on the information object. }\n  - { id: ff-critical-flow-contract, name: Critical flows have a contract, phase: design-time, mandatory: true, check: critical-flow-contract, policy: pol-contracts-for-critical-flows, question: What has been promised?, remedy: Add a data contract and reference it from the integration. }\n  - { id: ff-external-api-auth, name: External APIs declare authentication, phase: design-time, mandatory: true, check: external-api-auth, policy: pol-api-security, question: Who can call it?, remedy: Set `authentication` to a mechanism other than none. }\n  - { id: ff-api-specification, name: APIs reference a specification, phase: design-time, mandatory: false, check: api-specification, policy: pol-api-security, question: Can a machine read the interface?, remedy: Add an OpenAPI file and point `specification` at it. }\n  - { id: ff-sensitive-encryption, name: Sensitive flows require encryption, phase: design-time, mandatory: true, check: sensitive-encryption, policy: pol-protect-sensitive-flows, question: Is it protected at its classification?, remedy: Reference the NFRs that the classification requires. }\n  - { id: ff-clearance, name: Information stays within clearance, phase: design-time, mandatory: true, check: clearance, policy: pol-protect-sensitive-flows, question: Is the receiver approved to hold this?, remedy: 'Remove the sensitive information from the flow, or raise the clearance of the application.' }\n  - { id: ff-contract-compatible, name: Contract changes do not break consumers, phase: design-time, mandatory: true, check: contract-compatible, policy: pol-contracts-for-critical-flows, question: Who breaks if this ships?, remedy: 'Keep the attribute, or publish a new major version and get each consumer to accept it.' }\n  - { id: ff-contract-consistent, name: Contracts agree with their rules and lineage, phase: design-time, mandatory: true, check: contract-consistent, policy: pol-contracts-for-critical-flows, question: Does the contract still carry what others read from it?, remedy: Restore the attribute or update the rule / lineage / consumer that refers to it. }\n  - { id: ff-lifecycle, name: Applications are within lifecycle, phase: design-time, mandatory: false, check: lifecycle, policy: pol-lifecycle, question: Is it still supported?, remedy: 'Plan a replacement, or file an exception with an end date.', parameters: { warnWithinDays: 365 } }\n  - { id: ff-exceptions-bounded, name: Exceptions have an owner and an end date, phase: design-time, mandatory: true, check: exceptions-bounded, policy: pol-exceptions-expire, question: When does this stop being an exception?, remedy: Set `owner` and `expires`. }\n  - { id: ff-ai-accountable, name: 'AI systems have an owner, a risk class and oversight', phase: design-time, mandatory: true, check: ai-accountable, policy: pol-responsible-ai, question: Who answers for what it does?, remedy: 'Set `owner`, `riskClass` and `humanOversight` on the AI system.' }\n  - { id: ff-ai-model-clearance, name: AI models are cleared for what they receive, phase: design-time, mandatory: true, check: ai-model-clearance, policy: pol-responsible-ai, question: May this model see this information?, remedy: 'Use a model cleared for the classification, or remove the information.' }\n  - { id: ff-mcp-governed, name: MCP connectors are governed, phase: design-time, mandatory: true, check: mcp-governed, policy: pol-mcp-access, question: 'What can an agent do through it, and as whom?', remedy: 'Set owner and authentication, and require approval for write tools.' }\n  - { id: ff-processing-recorded, name: Personal data has a recorded processing activity, phase: design-time, mandatory: true, check: processing-recorded, policy: pol-lawful-processing, question: 'On what basis, and for how long?', remedy: 'Link a processing activity with legal basis, retention and DPIA status.' }\n","architecture/fitness-functions/runtime.yaml":`# Evaluated against runtime/. No evidence gives Unknown, never Pass.
 FitnessFunction:
   - { id: ff-quality-meets-contract, name: Data quality meets the contract, phase: runtime, mandatory: true, check: quality-meets-contract, policy: pol-contracts-for-critical-flows, question: Is the promise being kept?, remedy: 'Fix the data at source, or renegotiate the minimum with consumers.' }
@@ -1090,193 +1155,207 @@ FitnessFunction:
   - { id: ff-observed-clearance, name: Observed flows respect classification, phase: runtime, mandatory: true, check: observed-clearance, policy: pol-protect-sensitive-flows, question: Has sensitive information reached somewhere it should not?, remedy: 'Stop the flow, then assess what has already been shared.' }
   - { id: ff-ai-use-matches, name: Observed AI use matches the inventory, phase: runtime, mandatory: true, check: ai-use-matches, policy: pol-responsible-ai, question: 'Is AI using models, connectors and tools nobody declared?', remedy: 'Declare the use on the AI system, or remove the access.' }
 `,"architecture/information-objects.yaml":`InformationObject:
-  - { id: io-product, name: Product, definition: 'A sellable article with identity, description and regulatory category.', critical: true, owner: owner-product, domain: sub-catalogue, classification: cls-public, masteredIn: app-pim, policies: [pol-contracts-for-critical-flows] }
-  - { id: io-price, name: Price, definition: 'What a customer pays for a product in a channel during a period.', critical: true, owner: owner-price, domain: sub-pricing, classification: cls-internal, masteredIn: app-pricing, policies: [pol-contracts-for-critical-flows] }
+  - { id: io-product, name: Product, definition: 'An insurance product a customer can buy, with what it covers, its limits and its standard excess.', critical: true, owner: owner-product, domain: sub-terms, classification: cls-public, masteredIn: app-catalogue, policies: [pol-contracts-for-critical-flows] }
+  - { id: io-rate, name: Premium rate, definition: 'The base premium for a product in a channel, before the risk of the individual customer is added.', critical: true, owner: owner-rate, domain: sub-rating, classification: cls-internal, masteredIn: app-rating, policies: [pol-contracts-for-critical-flows] }
   # Deliberate deviation: no classification.
-  - { id: io-assortment, name: Assortment, definition: 'Which products a store or channel carries.', critical: false, owner: owner-product, domain: sub-assortment, masteredIn: app-pim }
-  - { id: io-inventory, name: Inventory, definition: 'Quantity of a product at a location at a point in time.', critical: true, owner: owner-inventory, domain: sub-warehouse, classification: cls-internal, masteredIn: app-wms, policies: [pol-contracts-for-critical-flows] }
-  - { id: io-customer, personalData: true, name: Customer, definition: 'A person with a relationship to the pharmacy, including consent.', critical: true, owner: owner-customer, domain: sub-consent, classification: cls-confidential, masteredIn: app-crm, policies: [pol-protect-sensitive-flows] }
-  - { id: io-order, personalData: true, name: Order, definition: 'A customer commitment to buy. In a pharmacy, what was bought can itself be sensitive.', critical: true, owner: owner-order, domain: sub-checkout, classification: cls-confidential, masteredIn: app-ecom, policies: [pol-protect-sensitive-flows] }
+  - { id: io-offering, name: Channel offering, definition: 'Which products each channel may sell.', critical: false, owner: owner-product, domain: sub-offering, masteredIn: app-catalogue }
+  - { id: io-claim, personalData: true, name: Claim, definition: 'A reported loss, with its status, reserve and payments. A personal injury claim also says something about health.', critical: true, owner: owner-claim, domain: sub-settlement, classification: cls-confidential, masteredIn: app-claims, policies: [pol-contracts-for-critical-flows, pol-protect-sensitive-flows] }
+  - { id: io-customer, personalData: true, name: Customer, definition: 'A person who has, has had or has asked for insurance with us, including consent.', critical: true, owner: owner-customer, domain: sub-consent, classification: cls-confidential, masteredIn: app-crm, policies: [pol-protect-sensitive-flows] }
+  # Called "Insurance policy" because the hub also has architecture policies.
+  - { id: io-policy, personalData: true, name: Insurance policy, definition: 'The agreement with a customer: what is insured, for whom, on what terms and for how long.', critical: true, owner: owner-policy, domain: dom-policy, classification: cls-confidential, masteredIn: app-policy-admin, policies: [pol-protect-sensitive-flows] }
   # Deliberate deviation: critical, and no information owner.
-  - { id: io-supplier, name: Supplier, definition: 'A company products are bought from.', critical: true, domain: dom-supply, classification: cls-internal, masteredIn: app-erp }
+  - { id: io-partner, name: Claims partner, definition: 'A company that repairs, replaces or assists on our behalf after a loss.', critical: true, domain: sub-partners, classification: cls-internal, masteredIn: app-policy-admin }
 `,"architecture/integrations.yaml":`Integration:
   - id: int-product-events
     name: Product changes to consumers
-    source: app-pim
-    targets: [app-ecom, app-pos, app-wms, app-data-platform]
+    source: app-catalogue
+    targets: [app-online, app-adviser, app-claims, app-policy-admin, app-data-platform]
     pattern: publish-subscribe
     mediatedBy: app-broker
     protocol: Kafka
     frequency: On change
     critical: true
-    owner: team-assortment
+    owner: team-product
     information: [io-product]
     event: evt-product-changed
     contract: dc-product
     nfrs: [nfr-encryption-transit, nfr-event-latency]
-  - id: int-price-events
-    name: Price changes to consumers
-    source: app-pricing
-    targets: [app-ecom, app-pos, app-data-platform]
+  - id: int-rate-events
+    name: Premium rates to consumers
+    source: app-rating
+    targets: [app-online, app-adviser, app-data-platform]
     pattern: publish-subscribe
     mediatedBy: app-broker
     protocol: Kafka
     frequency: On change
     critical: true
-    owner: team-assortment
-    information: [io-price]
-    event: evt-price-changed
-    contract: dc-price
+    owner: team-product
+    information: [io-rate]
+    event: evt-rate-changed
+    contract: dc-rate
     nfrs: [nfr-encryption-transit, nfr-event-latency]
-  - id: int-inventory-events
-    name: Stock adjustments to consumers
-    source: app-wms
-    targets: [app-ecom, app-erp, app-data-platform]
+  - id: int-claim-events
+    name: Claim updates to consumers
+    source: app-claims
+    targets: [app-online, app-policy-admin, app-data-platform]
     pattern: publish-subscribe
     mediatedBy: app-broker
     protocol: Kafka
     frequency: On change
     critical: true
-    owner: team-supply
-    information: [io-inventory]
-    event: evt-inventory-adjusted
-    contract: dc-inventory
-    nfrs: [nfr-encryption-transit, nfr-event-latency]
-  - id: int-product-to-pricing
-    name: Product basics to pricing
-    source: app-pim
-    targets: [app-pricing]
+    owner: team-claims
+    information: [io-claim]
+    event: evt-claim-updated
+    contract: dc-claim
+    nfrs: [nfr-encryption-transit, nfr-encryption-rest, nfr-event-latency]
+  - id: int-claim-reports
+    name: Online claim reports to claims
+    source: app-online
+    targets: [app-claims]
+    pattern: rest
+    mediatedBy: app-apim
+    protocol: HTTPS
+    frequency: On change
+    critical: true
+    owner: team-online
+    information: [io-claim, io-customer]
+    contract: dc-claim-report
+    nfrs: [nfr-encryption-transit, nfr-encryption-rest]
+  - id: int-product-to-rating
+    name: Product basics to rating
+    source: app-catalogue
+    targets: [app-rating]
     pattern: rest
     mediatedBy: app-apim
     protocol: HTTPS
     frequency: On demand
-    owner: team-assortment
+    owner: team-product
     information: [io-product]
     api: api-product
     contract: dc-product
     nfrs: [nfr-encryption-transit]
-  - id: int-supplier-items
-    name: Supplier items to PIM
-    source: app-erp
-    targets: [app-pim]
+  - id: int-partner-assignments
+    name: Claims partners to catalogue
+    source: app-policy-admin
+    targets: [app-catalogue]
     pattern: batch
     mediatedBy: app-integration
     protocol: SFTP
     frequency: Nightly
-    owner: team-erp
-    information: [io-supplier, io-product]
+    owner: team-policy
+    information: [io-partner, io-product]
     nfrs: [nfr-encryption-transit]
-  - id: int-assortment-files
-    name: Store assortment files
-    source: app-pim
-    targets: [app-pos]
+  - id: int-offering-files
+    name: Channel offering files
+    source: app-catalogue
+    targets: [app-adviser]
     pattern: batch
     mediatedBy: app-integration
     protocol: SFTP
     frequency: Weekly
-    owner: team-assortment
-    information: [io-assortment]
+    owner: team-product
+    information: [io-offering]
   # Deliberate deviation: critical flow, no data contract.
-  - id: int-online-orders
-    name: Online orders to ERP
-    source: app-ecom
-    targets: [app-erp]
+  - id: int-online-purchases
+    name: Online purchases to policy administration
+    source: app-online
+    targets: [app-policy-admin]
     pattern: rest
     mediatedBy: app-integration
     protocol: HTTPS
     frequency: On change
     critical: true
-    owner: team-commerce
-    information: [io-order, io-customer]
-    api: api-order
+    owner: team-online
+    information: [io-policy, io-customer]
+    api: api-policy
     nfrs: [nfr-encryption-transit, nfr-encryption-rest]
-  - id: int-fulfilment
-    name: Fulfilment requests to warehouse
-    source: app-erp
-    targets: [app-wms]
+  - id: int-cover-check
+    name: Policies to claims for cover check
+    source: app-policy-admin
+    targets: [app-claims]
     pattern: point-to-point
     protocol: Database link
     frequency: Every 5 minutes
-    owner: team-erp
-    information: [io-order]
+    owner: team-policy
+    information: [io-policy]
     nfrs: [nfr-encryption-transit]
   - id: int-online-customers
     name: Online profiles to CRM
-    source: app-ecom
+    source: app-online
     targets: [app-crm]
     pattern: rest
     mediatedBy: app-apim
     protocol: HTTPS
     frequency: On change
     critical: true
-    owner: team-commerce
+    owner: team-online
     information: [io-customer]
     api: api-customer
     nfrs: [nfr-encryption-transit, nfr-encryption-rest]
   # Deliberate deviation: confidential data, no encryption requirement referenced.
-  - id: int-loyalty-lookup
-    name: Loyalty lookup at the till
+  - id: int-benefits-lookup
+    name: Benefits lookup for advisers
     source: app-crm
-    targets: [app-pos]
+    targets: [app-adviser]
     pattern: rest
     mediatedBy: app-apim
     protocol: HTTPS
     frequency: On demand
-    owner: team-store
+    owner: team-advice
     information: [io-customer]
     api: api-customer
-  - id: int-store-sales
-    name: Store sales to data platform
-    source: app-pos
+  - id: int-adviser-sales
+    name: Adviser sales to data platform
+    source: app-adviser
     targets: [app-data-platform]
     pattern: batch
     mediatedBy: app-integration
     protocol: SFTP
     frequency: Hourly
-    owner: team-store
-    information: [io-order]
+    owner: team-advice
+    information: [io-policy]
     nfrs: [nfr-encryption-transit, nfr-encryption-rest]
-  - id: int-search-index
-    name: Catalogue to search
-    source: app-ecom
-    targets: [app-search]
+  - id: int-calculator
+    name: Products and rates to quote calculator
+    source: app-online
+    targets: [app-calculator]
     pattern: rest
     protocol: HTTPS
     frequency: Every 15 minutes
-    owner: team-commerce
-    information: [io-product, io-price]
+    owner: team-online
+    information: [io-product, io-rate]
     nfrs: [nfr-encryption-transit]
-  - id: int-supplier-upload
-    name: Supplier uploads to ERP
-    source: app-supplier-portal
-    targets: [app-erp]
+  - id: int-partner-upload
+    name: Partner uploads to policy administration
+    source: app-partner-portal
+    targets: [app-policy-admin]
     pattern: point-to-point
     protocol: FTP
     frequency: Nightly
-    information: [io-supplier]
-  - id: int-partner-catalogue
-    name: Public catalogue to partners
-    source: app-pim
-    targets: [app-marketplace]
+    information: [io-partner]
+  - id: int-comparison
+    name: Public products to comparison site
+    source: app-catalogue
+    targets: [app-comparison]
     pattern: rest
     mediatedBy: app-apim
     protocol: HTTPS
     frequency: On demand
-    owner: team-commerce
+    owner: team-online
     information: [io-product]
     api: api-product
     contract: dc-product
     nfrs: [nfr-encryption-transit]
 API:
-  - { id: api-product, name: Product API, provider: app-pim, exposure: external, authentication: oauth2-client-credentials, specification: architecture/api-specs/product.openapi.yaml, version: 2.1.0, owner: team-assortment, information: [io-product], contract: dc-product }
-  - { id: api-order, name: Order API, provider: app-erp, exposure: internal, authentication: mutual-tls, specification: architecture/api-specs/order.openapi.yaml, version: 1.4.0, owner: team-erp, information: [io-order, io-customer] }
+  - { id: api-product, name: Product API, provider: app-catalogue, exposure: external, authentication: oauth2-client-credentials, specification: architecture/api-specs/product.openapi.yaml, version: 2.1.0, owner: team-product, information: [io-product], contract: dc-product }
+  - { id: api-policy, name: Policy API, provider: app-policy-admin, exposure: internal, authentication: mutual-tls, specification: architecture/api-specs/policy.openapi.yaml, version: 1.4.0, owner: team-policy, information: [io-policy, io-customer] }
   - { id: api-customer, name: Customer API, provider: app-crm, exposure: internal, authentication: oauth2-authorization-code, specification: architecture/api-specs/customer.openapi.yaml, version: 3.0.0, owner: team-customer, information: [io-customer] }
   # Deliberate deviations: external with no authentication declared, and no specification.
-  - { id: api-stock, name: Store stock API, provider: app-wms, exposure: external, version: 0.9.0, owner: team-supply, information: [io-inventory], contract: dc-inventory }
+  - { id: api-claim-status, name: Claim status API for partners, provider: app-claims, exposure: external, version: 0.9.0, owner: team-claims, information: [io-claim], contract: dc-claim }
 Event:
-  - { id: evt-product-changed, name: ProductChanged, producer: app-pim, channel: product.changed.v2, owner: team-assortment, information: [io-product], contract: dc-product }
-  - { id: evt-price-changed, name: PriceChanged, producer: app-pricing, channel: price.changed.v1, owner: team-assortment, information: [io-price], contract: dc-price }
-  - { id: evt-inventory-adjusted, name: InventoryAdjusted, producer: app-wms, channel: inventory.adjusted.v1, owner: team-supply, information: [io-inventory], contract: dc-inventory }
+  - { id: evt-product-changed, name: ProductChanged, producer: app-catalogue, channel: product.changed.v2, owner: team-product, information: [io-product], contract: dc-product }
+  - { id: evt-rate-changed, name: PremiumRateChanged, producer: app-rating, channel: premium-rate.changed.v1, owner: team-product, information: [io-rate], contract: dc-rate }
+  - { id: evt-claim-updated, name: ClaimUpdated, producer: app-claims, channel: claim.updated.v1, owner: team-claims, information: [io-claim], contract: dc-claim }
 `,"architecture/non-functional-requirements.yaml":`NonFunctionalRequirement:
   - { id: nfr-encryption-transit, name: Encryption in transit, category: security, statement: All traffic uses TLS 1.2 or later., target: TLS >= 1.2, owner: team-cloud, platformCapabilities: [plat-service-mesh] }
   - { id: nfr-encryption-rest, name: Encryption at rest, category: security, statement: Stored data is encrypted with keys the company controls., target: AES-256 with managed keys, owner: team-cloud, platformCapabilities: [plat-kms] }
@@ -1286,7 +1365,7 @@ Event:
   - { id: nfr-availability-999, name: Availability 99.9 %, category: availability, statement: Available around the clock across zones., target: 99.9 %, owner: team-cloud, platformCapabilities: [plat-container-runtime, plat-multi-zone] }
   - { id: nfr-recovery-1h, name: Recovery within one hour, category: recoverability, statement: Service is restored within an hour and at most five minutes of data is lost., target: RTO 1 h / RPO 5 min, owner: team-cloud, platformCapabilities: [plat-backup] }
   # No target: the SAD reports it as missing rather than making one up.
-  - { id: nfr-peak-load, name: Campaign peak load, category: scalability, statement: Checkout keeps working during campaign peaks., owner: team-commerce, platformCapabilities: [plat-autoscaling] }
+  - { id: nfr-peak-load, name: Storm peak load, category: scalability, statement: Claim reporting keeps working when a storm makes everyone report at once., owner: team-online, platformCapabilities: [plat-autoscaling] }
 `,"architecture/policies/policies.yaml":`Policy:
   - { id: pol-accountable-ownership, name: Accountable ownership, category: governance, statement: Critical applications and information have a named owner., owner: team-architecture, principles: [prin-teams-own] }
   - { id: pol-classify-information, name: Classify information, category: information, statement: Every information object is classified so protection can be derived., owner: team-architecture, principles: [prin-least-data] }
@@ -1299,32 +1378,34 @@ Event:
   - { id: pol-responsible-ai, name: Accountable AI, category: governance, statement: 'Every AI system is in the inventory with an owner, a risk class and stated human oversight, and uses only models cleared for its information.', owner: team-architecture, principles: [prin-teams-own, prin-least-data] }
   - { id: pol-mcp-access, name: Governed agent access, category: security, statement: 'Agents reach systems through approved MCP connectors that authenticate. Tools that change something need a person to approve.', owner: team-integration, principles: [prin-least-data], platformCapabilities: [plat-identity, plat-audit-log] }
   - { id: pol-lawful-processing, name: Recorded processing, category: information, statement: 'Personal data is processed only under a recorded activity with purpose, legal basis and retention.', owner: team-customer, principles: [prin-least-data] }
-`,"architecture/processing-activities.yaml":`# Behandlingar: the record of processing activities.
+`,"architecture/processing-activities.yaml":`# Behandlingar: the record of processing activities. Fictional examples, not legal advice.
 ProcessingActivity:
-  - { id: proc-order-fulfilment, name: Order fulfilment, purpose: Deliver what the customer ordered., legalBasis: contract, dataSubjects: [Customers], information: [io-order, io-customer], applications: [app-ecom, app-erp, app-wms], owner: team-commerce, retention: 7 years for accounting records, recipients: [Delivery carriers], thirdCountryTransfer: false, dpia: completed }
-  - { id: proc-customer-service, name: Customer service, purpose: Answer questions about orders., legalBasis: legitimate-interests, dataSubjects: [Customers], information: [io-order, io-customer], applications: [app-ecom, app-crm], owner: team-commerce, retention: 12 months after the case is closed, thirdCountryTransfer: false, dpia: in-progress }
-  - { id: proc-loyalty, name: Loyalty programme, purpose: Recognise members and calculate rewards., legalBasis: consent, dataSubjects: [Members], information: [io-customer, io-order], applications: [app-crm, app-pos], owner: team-customer, retention: 24 months after last activity, thirdCountryTransfer: false, dpia: completed }
+  - { id: proc-policy-administration, name: Policy administration, purpose: 'Enter into, manage and renew insurance agreements.', legalBasis: contract, dataSubjects: [Customers, Insured persons], information: [io-policy, io-customer], applications: [app-online, app-policy-admin], owner: team-policy, retention: 10 years after the policy ends, recipients: [Reinsurers], thirdCountryTransfer: false, dpia: completed }
+  - { id: proc-claims-handling, name: Claims handling, purpose: 'Assess, settle and pay claims.', legalBasis: contract, dataSubjects: [Customers, Injured persons], information: [io-claim, io-policy, io-customer], applications: [app-online, app-claims], owner: team-claims, retention: 10 years after the claim is closed, recipients: [Claims partners], thirdCountryTransfer: false, dpia: in-progress }
+  - { id: proc-fraud-prevention, name: Fraud prevention, purpose: Find claims that need to be investigated., legalBasis: legitimate-interests, dataSubjects: [Customers], information: [io-claim, io-policy], applications: [app-claims], owner: team-claims, retention: 5 years after the investigation, thirdCountryTransfer: false, dpia: completed }
+  - { id: proc-benefits, name: Customer benefits, purpose: Recognise customers with several policies and give the right discount., legalBasis: consent, dataSubjects: [Customers], information: [io-customer, io-policy], applications: [app-crm, app-adviser], owner: team-customer, retention: 24 months after last activity, thirdCountryTransfer: false, dpia: completed }
+  - { id: proc-portfolio-analysis, name: Portfolio analysis, purpose: 'Set reserves and premiums from claims cost.', legalBasis: legitimate-interests, dataSubjects: [Customers], information: [io-claim], applications: [app-data-platform], owner: team-data, retention: 10 years in aggregated form, thirdCountryTransfer: false, dpia: completed }
   # Deliberate gap: no retention and no DPIA status.
-  - { id: proc-sales-analysis, name: Sales analysis, purpose: Understand sales by product and channel., legalBasis: legitimate-interests, dataSubjects: [Customers], information: [io-order], applications: [app-data-platform], owner: team-data, thirdCountryTransfer: false }
-`,"architecture/quality-rules/inventory-and-supplier.yaml":`QualityRule:
-  - { id: qr-stock-nonnegative, name: Stock is never negative, dataAsset: da-wms-stock, informationObject: io-inventory, contract: dc-inventory, dimension: validity, threshold: 99, severity: major, owner: team-supply, frequency: Hourly, check: { type: range, column: on_hand, min: 0 } }
-  - { id: qr-stock-reserved, name: Reserved never exceeds on hand, dataAsset: da-wms-stock, informationObject: io-inventory, contract: dc-inventory, dimension: consistency, threshold: 99, severity: major, owner: team-supply, frequency: Hourly, check: { type: compare, column: reserved, operator: '<=', otherColumn: on_hand } }
-  - { id: qr-stock-fresh, name: Balance updated within 24 hours, dataAsset: da-wms-stock, informationObject: io-inventory, contract: dc-inventory, dimension: freshness, threshold: 95, severity: major, owner: team-supply, frequency: Hourly, check: { type: max-age-hours, column: updated_at, hours: 24 } }
-  - { id: qr-stock-product, name: Stock belongs to a known product, dataAsset: da-wms-stock, informationObject: io-inventory, contract: dc-inventory, dimension: referential-integrity, threshold: 100, severity: major, owner: team-supply, frequency: Daily, check: { type: references, column: product_id, references: da-pim-product, referencesColumn: product_id } }
-  - { id: qr-supplier-country, name: Supplier country is known, dataAsset: da-erp-supplier, informationObject: io-supplier, dimension: completeness, threshold: 95, severity: minor, owner: team-erp, frequency: Weekly, check: { type: not-null, column: country } }
+  - { id: proc-sales-analysis, name: Sales analysis, purpose: Understand sales by product and channel., legalBasis: legitimate-interests, dataSubjects: [Customers], information: [io-policy], applications: [app-data-platform], owner: team-data, thirdCountryTransfer: false }
+`,"architecture/quality-rules/claim-partner-customer.yaml":`QualityRule:
+  - { id: qr-claim-reserve, name: Reserve is never negative, dataAsset: da-claims-claim, informationObject: io-claim, contract: dc-claim, dimension: validity, threshold: 99, severity: major, owner: team-claims, frequency: Hourly, check: { type: range, column: reserve, min: 0 } }
+  - { id: qr-claim-paid, name: Payments never exceed the reserve, dataAsset: da-claims-claim, informationObject: io-claim, contract: dc-claim, dimension: consistency, threshold: 99, severity: major, owner: team-claims, frequency: Hourly, check: { type: compare, column: paid, operator: '<=', otherColumn: reserve } }
+  - { id: qr-claim-fresh, name: Claim confirmed within 24 hours, dataAsset: da-claims-claim, informationObject: io-claim, contract: dc-claim, dimension: freshness, threshold: 95, severity: major, owner: team-claims, frequency: Hourly, check: { type: max-age-hours, column: updated_at, hours: 24 } }
+  - { id: qr-claim-product, name: Claim belongs to a known product, dataAsset: da-claims-claim, informationObject: io-claim, contract: dc-claim, dimension: referential-integrity, threshold: 100, severity: major, owner: team-claims, frequency: Daily, check: { type: references, column: product_id, references: da-catalogue-product, referencesColumn: product_id } }
+  - { id: qr-partner-country, name: Claims partner country is known, dataAsset: da-policy-partner, informationObject: io-partner, dimension: completeness, threshold: 95, severity: minor, owner: team-policy, frequency: Weekly, check: { type: not-null, column: country } }
   # No extract is collected for CRM, so this one reports Unknown and not Pass.
   - { id: qr-customer-consent, name: Consent is recorded for every customer, dataAsset: da-crm-customer, informationObject: io-customer, dimension: completeness, threshold: 100, severity: critical, owner: team-customer, frequency: Daily, check: { type: not-null, column: consent_at } }
-`,"architecture/quality-rules/price.yaml":`QualityRule:
-  - { id: qr-price-amount, name: Every price has an amount, dataAsset: da-price-list, informationObject: io-price, contract: dc-price, dimension: completeness, threshold: 99.5, severity: critical, owner: team-assortment, frequency: On change, check: { type: not-null, column: amount } }
-  - { id: qr-price-range, name: Amount is a plausible price, dataAsset: da-price-list, informationObject: io-price, contract: dc-price, dimension: validity, threshold: 99.5, severity: critical, owner: team-assortment, frequency: On change, check: { type: range, column: amount, min: 1, max: 5000 } }
-  - { id: qr-price-consistent, name: Price never exceeds the regular price, dataAsset: da-price-list, informationObject: io-price, contract: dc-price, dimension: consistency, threshold: 99, severity: critical, owner: team-assortment, frequency: On change, check: { type: compare, column: amount, operator: '<=', otherColumn: regular_amount } }
-  - { id: qr-price-product, name: Price belongs to a known product, dataAsset: da-price-list, informationObject: io-price, contract: dc-price, dimension: referential-integrity, threshold: 100, severity: major, owner: team-assortment, frequency: Daily, check: { type: references, column: product_id, references: da-pim-product, referencesColumn: product_id } }
-  - { id: qr-price-fresh, name: Prices reviewed within 90 days, dataAsset: da-price-list, informationObject: io-price, contract: dc-price, dimension: freshness, threshold: 98, severity: minor, owner: team-assortment, frequency: Daily, check: { type: max-age-hours, column: updated_at, hours: 2160 } }
+`,"architecture/quality-rules/premium-rate.yaml":`QualityRule:
+  - { id: qr-rate-premium, name: Every rate has a premium, dataAsset: da-rate-table, informationObject: io-rate, contract: dc-rate, dimension: completeness, threshold: 99.5, severity: critical, owner: team-product, frequency: On change, check: { type: not-null, column: premium } }
+  - { id: qr-rate-range, name: Premium is plausible, dataAsset: da-rate-table, informationObject: io-rate, contract: dc-rate, dimension: validity, threshold: 99.5, severity: critical, owner: team-product, frequency: On change, check: { type: range, column: premium, min: 1, max: 5000 } }
+  - { id: qr-rate-consistent, name: Premium never exceeds the list premium, dataAsset: da-rate-table, informationObject: io-rate, contract: dc-rate, dimension: consistency, threshold: 99, severity: critical, owner: team-product, frequency: On change, check: { type: compare, column: premium, operator: '<=', otherColumn: list_premium } }
+  - { id: qr-rate-product, name: Rate belongs to a known product, dataAsset: da-rate-table, informationObject: io-rate, contract: dc-rate, dimension: referential-integrity, threshold: 100, severity: major, owner: team-product, frequency: Daily, check: { type: references, column: product_id, references: da-catalogue-product, referencesColumn: product_id } }
+  - { id: qr-rate-fresh, name: Rates reviewed within 90 days, dataAsset: da-rate-table, informationObject: io-rate, contract: dc-rate, dimension: freshness, threshold: 98, severity: minor, owner: team-product, frequency: Daily, check: { type: max-age-hours, column: updated_at, hours: 2160 } }
 `,"architecture/quality-rules/product.yaml":`QualityRule:
-  - { id: qr-product-ean, name: Every product has a unique EAN, dataAsset: da-pim-product, informationObject: io-product, contract: dc-product, dimension: uniqueness, threshold: 100, severity: critical, owner: team-assortment, frequency: On change, check: { type: unique, column: ean } }
-  - { id: qr-product-ean-format, name: EAN has 13 digits, dataAsset: da-pim-product, informationObject: io-product, contract: dc-product, dimension: validity, threshold: 100, severity: critical, owner: team-assortment, frequency: On change, check: { type: pattern, column: ean, pattern: '^\\d{13}$' } }
-  - { id: qr-product-description, name: Products are described, dataAsset: da-pim-product, informationObject: io-product, contract: dc-product, dimension: completeness, threshold: 95, severity: major, owner: team-assortment, frequency: Daily, check: { type: not-null, column: description } }
-  - { id: qr-product-supplier, name: Product points at a known supplier, dataAsset: da-pim-product, informationObject: io-product, contract: dc-product, dimension: referential-integrity, threshold: 95, severity: major, owner: team-assortment, frequency: Daily, check: { type: references, column: supplier_id, references: da-erp-supplier, referencesColumn: supplier_id } }
+  - { id: qr-product-coverage, name: Every product has a unique coverage code, dataAsset: da-catalogue-product, informationObject: io-product, contract: dc-product, dimension: uniqueness, threshold: 100, severity: critical, owner: team-product, frequency: On change, check: { type: unique, column: coverage_code } }
+  - { id: qr-product-coverage-format, name: Coverage code has the right format, dataAsset: da-catalogue-product, informationObject: io-product, contract: dc-product, dimension: validity, threshold: 100, severity: critical, owner: team-product, frequency: On change, check: { type: pattern, column: coverage_code, pattern: '^[A-Z]{3}-\\d{4}$' } }
+  - { id: qr-product-description, name: Products are described, dataAsset: da-catalogue-product, informationObject: io-product, contract: dc-product, dimension: completeness, threshold: 95, severity: major, owner: team-product, frequency: Daily, check: { type: not-null, column: description } }
+  - { id: qr-product-partner, name: Product points at a known claims partner, dataAsset: da-catalogue-product, informationObject: io-product, contract: dc-product, dimension: referential-integrity, threshold: 95, severity: major, owner: team-product, frequency: Daily, check: { type: references, column: partner_id, references: da-policy-partner, referencesColumn: partner_id } }
 `,"architecture/reference-architectures.yaml":`ArchitecturePrinciple:
   - { id: prin-teams-own, name: Teams own their architecture, statement: 'The team that builds it owns its model, contracts and quality.', rationale: Decisions are best where the knowledge is. }
   - { id: prin-contracts, name: Contracts between teams, statement: Teams depend on published contracts and not on each other's databases., rationale: A contract lets both sides change without a meeting. }
@@ -1335,12 +1416,12 @@ ReferenceArchitecture:
   - { id: ref-event-distribution, name: Event-carried distribution, useWhen: One producer and several consumers need the same changes., principles: [prin-events-first, prin-contracts], patterns: [publish-subscribe], platformCapabilities: [plat-event-streaming, plat-observability] }
   - { id: ref-web-channel, name: Internet-facing channel, useWhen: Customers or partners reach the solution over the internet., principles: [prin-least-data], patterns: [rest, publish-subscribe], platformCapabilities: [plat-web-firewall, plat-identity, plat-observability, plat-autoscaling] }
 `,"architecture/risks.yaml":`Risk:
-  - { id: risk-pim-eol, name: PIM support ends before migration is done, likelihood: medium, impact: high, status: mitigating, owner: team-assortment, mitigation: Run Flora in parallel from Q1 2027., affects: [app-pim, sol-product-distribution] }
-  - { id: risk-wrong-price, name: Customers see different prices online and in store, likelihood: medium, impact: high, status: open, owner: team-assortment, mitigation: One price contract with a consistency rule., affects: [io-price, app-ecom, app-pos] }
+  - { id: risk-catalogue-eol, name: Catalogue support ends before migration is done, likelihood: medium, impact: high, status: mitigating, owner: team-product, mitigation: Run Klara in parallel from Q1 2027., affects: [app-catalogue, sol-product-distribution] }
+  - { id: risk-wrong-premium, name: Customers are quoted different premiums online and by an adviser, likelihood: medium, impact: high, status: open, owner: team-product, mitigation: One premium rate contract with a consistency rule., affects: [io-rate, app-online, app-adviser] }
   # Deliberate gap: open risk with no owner and no mitigation.
-  - { id: risk-supplier-ftp, name: Supplier files travel unencrypted, likelihood: high, impact: medium, status: open, affects: [int-supplier-upload, app-supplier-portal] }
-  - { id: risk-order-sensitivity, name: Order content reveals health information, likelihood: medium, impact: high, status: open, owner: team-commerce, mitigation: Assess raising Order to Restricted., affects: [io-order, sol-online-checkout] }
-  - { id: risk-agent-write, name: Service assistant changes an order nobody asked it to change, likelihood: medium, impact: high, status: open, owner: team-commerce, mitigation: Write tools require approval by the agent in customer service., affects: [ai-service-assistant, mcp-orders] }
+  - { id: risk-partner-ftp, name: Partner files travel unencrypted, likelihood: high, impact: medium, status: open, affects: [int-partner-upload, app-partner-portal] }
+  - { id: risk-claim-sensitivity, name: Claims reveal health information, likelihood: medium, impact: high, status: open, owner: team-claims, mitigation: Assess raising Claim to Restricted., affects: [io-claim, sol-digital-service] }
+  - { id: risk-agent-write, name: Claims assistant pays a claim nobody approved, likelihood: medium, impact: high, status: open, owner: team-claims, mitigation: Write tools require approval by a claims handler., affects: [ai-claims-assistant, mcp-claims] }
 `,"architecture/schemas/metamodel.yaml":`# The metamodel. One JSON Schema (2020-12) written as YAML.
 #
 # Every entity kind is a $def. A field that points at another entity carries an
@@ -1507,7 +1588,7 @@ $defs:
     x-prefix: app
     required: [type]
     properties:
-      type: { enum: [erp, pim, e-commerce, pos, wms, crm, api-management, integration-platform, event-broker, data-platform, pricing, search, marketing, portal, external] }
+      type: { enum: [policy-administration, claims, product-catalogue, rating, online-sales, adviser-desk, quote, crm, erp, api-management, integration-platform, event-broker, data-platform, marketing, portal, external] }
       criticality: { enum: [critical, high, medium, low] }
       owner: *owner
       domain: *domain
@@ -1996,28 +2077,28 @@ Solution:
     name: Product distribution
     state: current
     evolvesTo: sol-product-distribution-target
-    purpose: Every channel sells from the same correct product and price information.
-    businessContext: Product and price changes used to reach stores a day after they reached the website. This solution shares them as events under contract.
-    inScope: [Product master data, Price distribution, Store assortment]
-    outOfScope: [Supplier onboarding, Regulated prescription data]
-    businessOwner: Head of Assortment
+    purpose: Sales, advice and claims all work from the same products, terms and premium rates.
+    businessContext: New terms used to reach advisers and claims handlers a day after they reached the website. This solution shares them as events under contract.
+    inScope: [Product master data, Premium rates, Channel offering]
+    outOfScope: [Claims partner onboarding, Individual risk assessment]
+    businessOwner: Head of Products and Terms
     architect: Product domain architect
-    owner: team-assortment
-    valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales]
+    owner: team-product
+    valueStreams: [vs-product, vs-digital-sales, vs-advised-sales]
     domains: [dom-product]
-    capabilities: [cap-product-information, cap-pricing, cap-assortment-planning]
-    applications: [app-pim, app-pricing, app-broker, app-ecom, app-pos]
-    components: [cmp-pim-workbench, cmp-pim-publisher, cmp-ecom-catalogue]
-    information: [io-product, io-price, io-assortment]
-    dataProducts: [dp-product-360]
+    capabilities: [cap-product-terms, cap-rating, cap-offering]
+    applications: [app-catalogue, app-rating, app-broker, app-online, app-adviser]
+    components: [cmp-catalogue-workbench, cmp-catalogue-publisher, cmp-online-catalogue]
+    information: [io-product, io-rate, io-offering]
+    dataProducts: [dp-product-performance]
     apis: [api-product]
-    events: [evt-product-changed, evt-price-changed]
-    integrations: [int-product-events, int-price-events, int-product-to-pricing, int-assortment-files]
-    contracts: [dc-product, dc-price]
-    aiSystems: [ai-product-writer]
+    events: [evt-product-changed, evt-rate-changed]
+    integrations: [int-product-events, int-rate-events, int-product-to-rating, int-offering-files]
+    contracts: [dc-product, dc-rate]
+    aiSystems: [ai-terms-writer]
     functionalRequirements:
-      - { id: FR1, statement: A product change reaches every sales channel without manual work. }
-      - { id: FR2, statement: The same price applies online and in store unless a channel price is set. }
+      - { id: FR1, statement: A change to a product reaches every channel and the claims system without manual work. }
+      - { id: FR2, statement: The same base premium applies online and with an adviser unless a channel rate is set. }
       - { id: FR3, statement: A product with incomplete mandatory information is never published. }
     nfrs: [nfr-encryption-transit, nfr-event-latency, nfr-availability-995, nfr-recovery-1h]
     policies: [pol-contracts-for-critical-flows, pol-api-security]
@@ -2026,136 +2107,138 @@ Solution:
     platformCapabilities: [plat-event-streaming]
     deployment: { runtime: Containers, region: eu-north, exposure: partner }
   - id: sol-product-distribution-target
-    name: Product distribution on Flora
+    name: Product distribution on Klara
     state: target
-    purpose: The same flow, produced by a cloud PIM and with files gone.
-    owner: team-assortment
-    valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales]
+    purpose: The same flow, produced by a cloud catalogue and with files gone.
+    owner: team-product
+    valueStreams: [vs-product, vs-digital-sales, vs-advised-sales]
     domains: [dom-product]
-    capabilities: [cap-product-information, cap-pricing, cap-assortment-planning]
-    applications: [app-pim-next, app-pricing, app-broker, app-ecom, app-pos]
-    information: [io-product, io-price, io-assortment]
-    integrations: [int-price-events]
-    contracts: [dc-product, dc-price]
+    capabilities: [cap-product-terms, cap-rating, cap-offering]
+    applications: [app-catalogue-next, app-rating, app-broker, app-online, app-adviser]
+    information: [io-product, io-rate, io-offering]
+    integrations: [int-rate-events]
+    contracts: [dc-product, dc-rate]
     nfrs: [nfr-encryption-transit, nfr-event-latency, nfr-availability-999]
     referenceArchitecture: ref-event-distribution
-  - id: sol-online-checkout
-    name: Online checkout
+  - id: sol-digital-service
+    name: Online purchase and claims
     state: current
-    purpose: A customer completes an order online and the warehouse can ship it.
-    businessContext: Orders carry personal data, and what was bought can be sensitive in itself.
-    inScope: [Basket and checkout, Order hand-off, Customer profile update]
-    outOfScope: [Payment processing, Prescription handling]
-    businessOwner: Head of E-commerce
-    owner: team-commerce
-    valueStreams: [vs-digital-commerce, vs-customer-experience, vs-supply-chain]
-    domains: [dom-commerce]
-    capabilities: [cap-online-sales, cap-order-management, cap-customer-profile]
-    applications: [app-ecom, app-erp, app-crm, app-wms, app-apim]
-    components: [cmp-ecom-storefront, cmp-ecom-checkout]
-    information: [io-order, io-customer, io-inventory]
-    apis: [api-order, api-customer]
-    integrations: [int-online-orders, int-online-customers, int-fulfilment, int-inventory-events]
-    contracts: [dc-inventory]
-    aiSystems: [ai-service-assistant]
-    processingActivities: [proc-order-fulfilment, proc-customer-service]
+    purpose: A customer buys cover, reports a claim and follows it without having to call.
+    businessContext: Policies and claims carry personal data, and an injury claim can say something about a person's health.
+    inScope: [Quote and purchase, Claim reporting and tracking, Customer profile update]
+    outOfScope: [Payment processing, Medical assessment]
+    businessOwner: Head of Digital Service
+    owner: team-online
+    valueStreams: [vs-digital-sales, vs-claims, vs-customer]
+    domains: [dom-online, dom-claims]
+    capabilities: [cap-online-purchase, cap-claim-reporting, cap-customer-profile]
+    applications: [app-online, app-policy-admin, app-claims, app-crm, app-apim]
+    components: [cmp-online-web, cmp-online-purchase, cmp-online-report, cmp-claims-cover-check]
+    information: [io-policy, io-claim, io-customer]
+    apis: [api-policy, api-customer]
+    integrations: [int-online-purchases, int-claim-reports, int-claim-events, int-cover-check, int-online-customers]
+    contracts: [dc-claim, dc-claim-report]
+    aiSystems: [ai-claims-assistant]
+    processingActivities: [proc-policy-administration, proc-claims-handling]
     functionalRequirements:
-      - { id: FR1, statement: A customer cannot order a product that is out of stock. }
-      - { id: FR2, statement: Consent choices take effect before the next message is sent. }
+      - { id: FR1, statement: A customer cannot buy a product that is closed for new sales. }
+      - { id: FR2, statement: A reported claim is visible to the customer at once. }
+      - { id: FR3, statement: Consent choices take effect before the next message is sent. }
     nfrs: [nfr-encryption-transit, nfr-encryption-rest, nfr-availability-999, nfr-recovery-1h, nfr-peak-load]
     policies: [pol-protect-sensitive-flows, pol-api-security]
     referenceArchitecture: ref-web-channel
     environments: [env-test, env-prod-internet]
     platformCapabilities: [plat-autoscaling]
     deployment: { runtime: Containers, region: eu-north, exposure: internet }
-  - id: sol-loyalty
-    name: Loyalty in store
+  - id: sol-benefits
+    name: Benefits in the conversation
     state: proposed
-    purpose: Members are recognised and rewarded at the till.
-    owner: team-store
-    valueStreams: [vs-store-sales, vs-customer-experience]
-    domains: [dom-store, dom-customer]
-    capabilities: [cap-loyalty]
-    applications: [app-pos, app-crm, app-apim]
+    purpose: Advisers see which benefits a customer has earned, while they are talking.
+    owner: team-advice
+    valueStreams: [vs-advised-sales, vs-customer]
+    domains: [dom-advice, dom-customer]
+    capabilities: [cap-benefits]
+    applications: [app-adviser, app-crm, app-apim]
     information: [io-customer]
     apis: [api-customer]
-    integrations: [int-loyalty-lookup]
-    processingActivities: [proc-loyalty]
+    integrations: [int-benefits-lookup]
+    processingActivities: [proc-benefits]
     # Deliberately thin: no architect, NFRs, environment or requirements yet.
 `,"architecture/target-architectures.yaml":`# Goals carry an executable measure. Progress is computed from the model.
 TargetArchitecture:
   - id: tgt-2027
-    name: Contract-driven retail 2027
-    description: Product information on a cloud platform, shared as governed events, with no unmanaged side doors.
+    name: Contract-driven insurance 2027
+    description: Products and terms on a cloud platform, shared as governed events, with no unmanaged side doors.
     horizon: '2027-12-31'
     owner: team-architecture
     principles: [prin-contracts, prin-events-first, prin-teams-own]
     goals:
-      - { id: G1, statement: Katalog PIM is retired., measure: { type: application-status, application: app-pim, status: retired } }
-      - { id: G2, statement: Flora PIM is in use., measure: { type: application-status, application: app-pim-next, status: active } }
+      - { id: G1, statement: Villkor Catalogue is retired., measure: { type: application-status, application: app-catalogue, status: retired } }
+      - { id: G2, statement: Klara Catalogue is in use., measure: { type: application-status, application: app-catalogue-next, status: active } }
       - { id: G3, statement: No point-to-point integrations remain., measure: { type: no-pattern, pattern: point-to-point } }
       - { id: G4, statement: Every integration conforms to a data contract., measure: { type: contract-coverage } }
       - { id: G5, statement: Every application has an accountable team., measure: { type: ownership-coverage } }
       - { id: G6, statement: Every integration goes through a shared platform., measure: { type: mediated-by } }
 TransitionInitiative:
-  - { id: init-flora, name: Move to Flora PIM, target: tgt-2027, closes: [G1, G2], owner: team-assortment, due: '2027-06-30', affects: [app-pim, app-pim-next] }
-  - { id: init-order-events, name: Order events, target: tgt-2027, closes: [G3, G4], owner: team-commerce, due: '2027-09-30', affects: [int-online-orders, int-fulfilment] }
+  - { id: init-klara, name: Move to Klara Catalogue, target: tgt-2027, closes: [G1, G2], owner: team-product, due: '2027-06-30', affects: [app-catalogue, app-catalogue-next] }
+  - { id: init-policy-events, name: Policy events, target: tgt-2027, closes: [G3, G4], owner: team-policy, due: '2027-09-30', affects: [int-online-purchases, int-cover-check] }
   # G5 and G6 have no initiative on purpose. The gap analysis says so.
 `,"architecture/teams.yaml":`Team:
-  - { id: team-assortment, name: Assortment team, type: stream-aligned, domain: dom-product, contact: '#team-assortment', repository: fjallviol/assortment }
-  - { id: team-commerce, name: Commerce team, type: stream-aligned, domain: dom-commerce, contact: '#team-commerce', repository: fjallviol/commerce }
-  - { id: team-store, name: Store team, type: stream-aligned, domain: dom-store, contact: '#team-store', repository: fjallviol/store }
-  - { id: team-supply, name: Supply team, type: stream-aligned, domain: dom-supply, contact: '#team-supply', repository: fjallviol/supply }
-  - { id: team-customer, name: Customer team, type: stream-aligned, domain: dom-customer, contact: '#team-customer', repository: fjallviol/customer }
-  - { id: team-erp, name: ERP team, type: complicated-subsystem, domain: dom-supply, contact: '#team-erp' }
+  - { id: team-product, name: Product and pricing team, type: stream-aligned, domain: dom-product, contact: '#team-product', repository: nordvik/product }
+  - { id: team-online, name: Online team, type: stream-aligned, domain: dom-online, contact: '#team-online', repository: nordvik/online }
+  - { id: team-advice, name: Adviser team, type: stream-aligned, domain: dom-advice, contact: '#team-advice', repository: nordvik/advice }
+  - { id: team-claims, name: Claims team, type: stream-aligned, domain: dom-claims, contact: '#team-claims', repository: nordvik/claims }
+  - { id: team-customer, name: Customer team, type: stream-aligned, domain: dom-customer, contact: '#team-customer', repository: nordvik/customer }
+  - { id: team-policy, name: Policy administration team, type: complicated-subsystem, domain: dom-policy, contact: '#team-policy' }
   - { id: team-integration, name: Integration platform team, type: platform, domain: dom-platform, contact: '#platform-integration' }
   - { id: team-data, name: Data platform team, type: platform, domain: dom-platform, contact: '#platform-data' }
   - { id: team-cloud, name: Cloud platform team, type: platform, domain: dom-platform, contact: '#platform-cloud' }
   - { id: team-architecture, name: Architecture enablement, type: enabling, domain: dom-platform, contact: '#architecture' }
 InformationOwner:
-  - { id: owner-product, name: Head of Catalogue, role: Accountable for product meaning and quality, team: team-assortment }
-  - { id: owner-price, name: Pricing Manager, role: Accountable for prices and their validity, team: team-assortment }
-  - { id: owner-inventory, name: Stock Control Manager, role: Accountable for stock balances, team: team-supply }
+  - { id: owner-product, name: Head of Products and Terms, role: 'Accountable for what each product covers, and how it is described', team: team-product }
+  - { id: owner-rate, name: Chief Pricing Actuary, role: Accountable for premium rates and their validity, team: team-product }
+  - { id: owner-claim, name: Head of Claims, role: 'Accountable for claims, reserves and payments', team: team-claims }
   - { id: owner-customer, name: Head of Customer Data, role: Accountable for customer data and consent, team: team-customer }
-  - { id: owner-order, name: Order Flow Manager, role: Accountable for orders from basket to delivery, team: team-commerce }
-`,"architecture/value-streams.yaml":`# Fjällviol Pharmacy is fictional. So is every person, system and number in it.
+  - { id: owner-policy, name: Policy Operations Manager, role: Accountable for policies from purchase to expiry, team: team-policy }
+`,"architecture/value-streams.yaml":`# Nordvik Insurance is fictional. So is every person, system and number in it.
 ValueStream:
-  - id: vs-assortment
-    name: Product and Assortment Management
-    outcome: The right products, correctly described and priced, are available to sell.
-    owner: team-assortment
-    stages: [Source, Describe, Price, List, Retire]
-  - id: vs-digital-commerce
-    name: Digital Commerce
-    outcome: A customer finds, trusts and buys what they need online.
-    owner: team-commerce
-    stages: [Discover, Choose, Check out, Follow up]
-  - id: vs-store-sales
-    name: Physical Store Sales
-    outcome: A customer leaves the store with the right product and the right advice.
-    owner: team-store
-    stages: [Greet, Advise, Sell, Return]
-  - id: vs-supply-chain
-    name: Supply Chain and Logistics
-    outcome: Stock is where demand is, unbroken and in date.
-    owner: team-supply
-    stages: [Forecast, Order, Receive, Store, Deliver]
-  - id: vs-customer-experience
-    name: Customer Experience
-    outcome: Customers are recognised, respected and come back.
+  - id: vs-product
+    name: Product and Pricing
+    outcome: Cover that people need, described so they understand it and priced for the risk.
+    owner: team-product
+    stages: [Assess risk, Design cover, Price, Launch, Close]
+  - id: vs-digital-sales
+    name: Digital Sales
+    outcome: A customer finds, understands and buys the right cover online.
+    owner: team-online
+    stages: [Discover, Quote, Buy, Confirm]
+  - id: vs-advised-sales
+    name: Advised Sales
+    outcome: A customer gets advice that fits their life and the cover to match.
+    owner: team-advice
+    stages: [Listen, Advise, Offer, Sign]
+  - id: vs-claims
+    name: Claims
+    outcome: A customer who has had a loss gets the right help and the right payment, quickly.
+    owner: team-claims
+    stages: [Report, Check cover, Assess, Settle, Recover]
+  - id: vs-customer
+    name: Customer Relationship
+    outcome: Customers are recognised, keep the right cover and choose to renew.
     owner: team-customer
-    stages: [Recognise, Serve, Reward, Listen]
+    stages: [Welcome, Serve, Renew, Listen]
 `,"runtime/ai-usage.yaml":`# Synthetic evidence from a model gateway and MCP proxy logs, one row per
 # combination seen in the window. Content is never collected.
 window: { from: '2026-11-24T08:00:00Z', to: '2026-12-01T08:00:00Z' }
-coverage: [ai-product-writer, ai-service-assistant, ai-demand-forecast]
+coverage: [ai-terms-writer, ai-claims-assistant, ai-claims-forecast, ai-fraud-signals]
 usage:
-  - { system: ai-product-writer, model: model-text-cloud, connector: mcp-catalogue, tool: search_products, calls: 1840, lastSeen: '2026-12-01T07:31:00Z' }
-  - { system: ai-product-writer, model: model-text-cloud, connector: mcp-catalogue, tool: propose_description, calls: 212, lastSeen: '2026-12-01T07:12:00Z' }
-  - { system: ai-service-assistant, model: model-text-private, connector: mcp-orders, tool: get_order, calls: 655, lastSeen: '2026-12-01T07:50:00Z' }
-  # The assistant was declared with get_order and change_delivery only.
-  - { system: ai-service-assistant, model: model-text-private, connector: mcp-orders, tool: cancel_order, calls: 3, lastSeen: '2026-11-29T14:02:00Z' }
-  - { system: ai-demand-forecast, model: model-forecast, calls: 168, lastSeen: '2026-12-01T06:00:00Z' }
+  - { system: ai-terms-writer, model: model-text-cloud, connector: mcp-catalogue, tool: search_products, calls: 1840, lastSeen: '2026-12-01T07:31:00Z' }
+  - { system: ai-terms-writer, model: model-text-cloud, connector: mcp-catalogue, tool: propose_description, calls: 212, lastSeen: '2026-12-01T07:12:00Z' }
+  - { system: ai-claims-assistant, model: model-text-private, connector: mcp-claims, tool: get_claim, calls: 655, lastSeen: '2026-12-01T07:50:00Z' }
+  # The assistant was declared with get_claim and request_documents only.
+  - { system: ai-claims-assistant, model: model-text-private, connector: mcp-claims, tool: approve_payment, calls: 3, lastSeen: '2026-11-29T14:02:00Z' }
+  - { system: ai-claims-forecast, model: model-forecast, calls: 168, lastSeen: '2026-12-01T06:00:00Z' }
+  - { system: ai-fraud-signals, model: model-fraud, calls: 431, lastSeen: '2026-12-01T07:44:00Z' }
 `,"runtime/clock.yaml":`# The moment the synthetic evidence was captured. Freshness, lifecycle dates and
 # exception expiry are evaluated against this and not against today, so the demo
 # gives the same answer next month.
@@ -2165,13 +2248,13 @@ synthetic: true
 # means "it does not happen" (full) or "we would not know" (partial or absent).
 window: { from: '2026-11-24T08:00:00Z', to: '2026-12-01T08:00:00Z' }
 applications:
-  app-pim: full
-  app-pricing: full
-  app-ecom: full
-  app-search: full
+  app-catalogue: full
+  app-rating: full
+  app-online: full
+  app-calculator: full
   app-data-platform: full
-  app-wms: partial
-  app-pos: partial
+  app-claims: partial
+  app-adviser: partial
   app-crm: partial
 `,"runtime/deployments.yaml":`# Synthetic deployment evidence. Nothing here provisions anything.
 deployments:
@@ -2185,7 +2268,7 @@ deployments:
       plat-event-streaming: { schemaRegistry: true, replication: 2 }
       plat-identity: { provider: oidc }
       plat-observability: { openTelemetry: true }
-  - solution: sol-online-checkout
+  - solution: sol-digital-service
     environment: env-prod-internet
     observedAt: '2026-11-30T22:14:00Z'
     region: eu-north
@@ -2197,368 +2280,371 @@ deployments:
       plat-kms: { algorithm: AES-256, rotationDays: 365 }
       plat-web-firewall: { mode: block }
       plat-observability: { openTelemetry: true }
-`,"runtime/fixtures/inventory.csv":`product_id,location_id,on_hand,reserved,updated_at
-P10001,WH1,10,2,2026-12-01T04:00:00Z
-P10001,ST-UME,115,24,2026-11-29T15:00:00Z
-P10002,WH1,16,2,2026-11-30T17:00:00Z
-P10002,ST-UME,156,38,2026-11-30T15:00:00Z
-P10003,WH1,131,17,2026-12-01T01:00:00Z
-P10003,ST-UME,115,17,2026-11-30T15:00:00Z
-P10004,WH1,122,30,2026-11-30T15:00:00Z
-P10004,ST-UME,63,8,2026-11-30T15:00:00Z
-P10005,WH1,143,28,2026-12-01T01:00:00Z
-P10005,ST-UME,35,1,2026-11-30T18:00:00Z
-P10006,WH1,100,10,2026-11-30T17:00:00Z
-P10006,ST-UME,18,3,2026-11-29T01:00:00Z
-P10007,WH1,18,2,2026-12-01T01:00:00Z
-P10007,ST-UME,31,5,2026-12-01T03:00:00Z
-P10008,WH1,36,2,2026-11-30T23:00:00Z
-P10008,ST-UME,119,23,2026-12-01T00:00:00Z
-P10009,WH1,24,3,2026-11-30T19:00:00Z
-P10009,ST-UME,41,3,2026-11-30T10:00:00Z
-P10010,WH1,41,8,2026-11-30T18:00:00Z
-P10010,ST-UME,103,13,2026-11-30T21:00:00Z
-P10011,WH1,50,5,2026-11-30T20:00:00Z
-P10011,ST-UME,23,2,2026-11-29T15:00:00Z
-P10012,WH1,141,28,2026-11-30T17:00:00Z
-P10012,ST-UME,180,24,2026-12-01T07:00:00Z
-P10013,WH1,84,19,2026-11-30T15:00:00Z
-P10013,ST-UME,75,2,2026-11-30T15:00:00Z
-P10014,WH1,28,1,2026-12-01T00:00:00Z
-P10014,ST-UME,21,2,2026-11-30T23:00:00Z
-P10015,WH1,10,1,2026-12-01T02:00:00Z
-P10015,ST-UME,33,4,2026-11-30T18:00:00Z
-P10016,WH1,103,17,2026-12-01T03:00:00Z
-P10016,ST-UME,131,20,2026-11-28T09:00:00Z
-P10017,WH1,22,0,2026-11-30T23:00:00Z
-P10017,ST-UME,176,27,2026-12-01T02:00:00Z
-P10018,WH1,18,0,2026-11-30T23:00:00Z
-P10018,ST-UME,162,16,2026-12-01T05:00:00Z
-P10019,WH1,21,1,2026-11-30T12:00:00Z
-P10019,ST-UME,17,0,2026-11-30T23:00:00Z
-P10020,WH1,116,10,2026-12-01T07:00:00Z
-P10020,ST-UME,141,17,2026-11-30T18:00:00Z
-P10021,WH1,159,2,2026-12-01T03:00:00Z
-P10021,ST-UME,134,10,2026-11-29T09:00:00Z
-P10022,WH1,67,5,2026-12-01T06:00:00Z
-P10022,ST-UME,51,10,2026-11-30T22:00:00Z
-P10023,WH1,78,6,2026-11-30T15:00:00Z
-P10023,ST-UME,74,16,2026-11-30T17:00:00Z
-P10024,WH1,172,17,2026-12-01T02:00:00Z
-P10024,ST-UME,88,8,2026-12-01T07:00:00Z
-P10025,WH1,9,0,2026-12-01T07:00:00Z
-P10025,ST-UME,129,12,2026-11-30T14:00:00Z
-P10026,WH1,131,15,2026-11-30T16:00:00Z
-P10026,ST-UME,114,26,2026-11-27T22:00:00Z
-P10027,WH1,166,31,2026-11-30T18:00:00Z
-P10027,ST-UME,139,32,2026-11-30T19:00:00Z
-P10028,WH1,78,7,2026-12-01T01:00:00Z
-P10028,ST-UME,87,20,2026-12-01T01:00:00Z
-P10029,WH1,35,5,2026-11-30T19:00:00Z
-P10029,ST-UME,13,0,2026-12-01T03:00:00Z
-P10030,WH1,18,2,2026-11-30T11:00:00Z
-P10030,ST-UME,110,1,2026-12-01T02:00:00Z
-P10031,WH1,21,3,2026-11-30T10:00:00Z
-P10031,ST-UME,129,15,2026-11-28T22:00:00Z
-P10032,WH1,177,2,2026-11-30T22:00:00Z
-P10032,ST-UME,117,5,2026-12-01T02:00:00Z
-P10033,WH1,68,0,2026-11-30T17:00:00Z
-P10033,ST-UME,67,10,2026-11-30T20:00:00Z
-P10034,WH1,140,15,2026-11-30T21:00:00Z
-P10034,ST-UME,8,0,2026-11-30T22:00:00Z
-P10035,WH1,91,0,2026-12-01T02:00:00Z
-P10035,ST-UME,85,2,2026-11-30T19:00:00Z
-P10036,WH1,121,16,2026-11-30T23:00:00Z
-P10036,ST-UME,167,32,2026-11-29T01:00:00Z
-P10037,WH1,1,0,2026-12-01T05:00:00Z
-P10037,ST-UME,22,3,2026-12-01T03:00:00Z
-P10038,WH1,150,25,2026-12-01T06:00:00Z
-P10038,ST-UME,5,1,2026-11-30T22:00:00Z
-P10039,WH1,161,5,2026-12-01T00:00:00Z
-P10039,ST-UME,149,9,2026-11-30T15:00:00Z
-P10040,WH1,168,24,2026-11-30T12:00:00Z
-P10040,ST-UME,83,4,2026-11-30T16:00:00Z
-P10041,WH1,72,4,2026-11-30T12:00:00Z
-P10041,ST-UME,11,1,2026-11-28T00:00:00Z
-P10042,WH1,179,8,2026-11-30T15:00:00Z
-P10042,ST-UME,134,1,2026-11-30T15:00:00Z
-P10043,WH1,175,43,2026-11-30T13:00:00Z
-P10043,ST-UME,177,14,2026-11-30T11:00:00Z
-P10044,WH1,21,0,2026-12-01T07:00:00Z
-P10044,ST-UME,34,5,2026-11-30T11:00:00Z
-P10045,WH1,26,6,2026-11-30T19:00:00Z
-P10045,ST-UME,115,1,2026-11-30T14:00:00Z
-P10046,WH1,160,40,2026-12-01T07:00:00Z
-P10046,ST-UME,136,31,2026-11-29T01:00:00Z
-P10047,WH1,67,14,2026-12-01T07:00:00Z
-P10047,ST-UME,17,4,2026-11-30T15:00:00Z
-P10048,WH1,23,4,2026-11-30T10:00:00Z
-P10048,ST-UME,16,2,2026-11-30T16:00:00Z
-P10049,WH1,19,1,2026-11-30T23:00:00Z
-P10049,ST-UME,52,11,2026-12-01T00:00:00Z
-P10050,WH1,166,31,2026-11-30T17:00:00Z
-P10050,ST-UME,97,15,2026-12-01T05:00:00Z
-P10051,WH1,175,2,2026-11-30T22:00:00Z
-P10051,ST-UME,157,12,2026-11-27T23:00:00Z
-P10052,WH1,19,1,2026-11-30T12:00:00Z
-P10052,ST-UME,84,20,2026-11-30T23:00:00Z
-P10053,WH1,177,39,2026-11-30T22:00:00Z
-P10053,ST-UME,145,0,2026-12-01T03:00:00Z
-P10054,WH1,123,15,2026-12-01T06:00:00Z
-P10054,ST-UME,68,3,2026-11-30T10:00:00Z
-P10055,WH1,177,43,2026-12-01T01:00:00Z
-P10055,ST-UME,125,18,2026-11-30T22:00:00Z
-P10056,WH1,118,14,2026-11-30T17:00:00Z
-P10056,ST-UME,30,4,2026-11-29T04:00:00Z
-P10057,WH1,21,0,2026-11-30T16:00:00Z
-P10057,ST-UME,74,2,2026-11-30T17:00:00Z
-P10058,WH1,129,17,2026-11-30T17:00:00Z
-P10058,ST-UME,99,6,2026-12-01T01:00:00Z
-P10059,WH1,19,0,2026-11-30T13:00:00Z
-P10059,ST-UME,36,4,2026-11-30T15:00:00Z
-P10060,WH1,92,19,2026-12-01T03:00:00Z
-P10060,ST-UME,161,17,2026-11-30T15:00:00Z
+`,"runtime/fixtures/claim.csv":`claim_id,policy_id,product_id,status,reserve,paid,updated_at
+C260001,N7104000,P10001,assessing,2800,0,2026-12-01T04:00:00Z
+C260002,N7104037,P10001,settled,2900,2900,2026-11-29T15:00:00Z
+C260003,N7104074,P10002,settled,7100,7100,2026-11-30T17:00:00Z
+C260004,N7104111,P10002,assessing,5000,0,2026-11-30T15:00:00Z
+C260005,N7104148,P10003,settled,5600,5600,2026-12-01T01:00:00Z
+C260006,N7104185,P10003,settled,46800,46800,2026-11-30T15:00:00Z
+C260007,N7104222,P10004,assessing,21900,0,2026-11-30T15:00:00Z
+C260008,N7104259,P10004,assessing,13600,5400,2026-11-30T15:00:00Z
+C260009,N7104296,P10005,reported,14900,0,2026-12-01T01:00:00Z
+C260010,N7104333,P10005,assessing,11700,0,2026-11-30T18:00:00Z
+C260011,N7104370,P10006,settled,10800,10800,2026-11-30T17:00:00Z
+C260012,N7104407,P10006,settled,5900,5900,2026-11-29T01:00:00Z
+C260013,N7104444,P10007,assessing,7200,0,2026-12-01T01:00:00Z
+C260014,N7104481,P10007,reported,6400,0,2026-12-01T03:00:00Z
+C260015,N7104518,P10008,assessing,9100,0,2026-11-30T23:00:00Z
+C260016,N7104555,P10008,reported,6900,0,2026-12-01T00:00:00Z
+C260017,N7104592,P10009,reported,10800,0,2026-11-30T19:00:00Z
+C260018,N7104629,P10009,settled,25600,25600,2026-11-30T10:00:00Z
+C260019,N7104666,P10010,settled,4700,4700,2026-11-30T18:00:00Z
+C260020,N7104703,P10010,settled,13400,13400,2026-11-30T21:00:00Z
+C260021,N7104740,P10011,settled,34900,34900,2026-11-30T20:00:00Z
+C260022,N7104777,P10011,settled,20300,20300,2026-11-29T15:00:00Z
+C260023,N7104814,P10012,assessing,13900,2800,2026-11-30T17:00:00Z
+C260024,N7104851,P10012,assessing,14800,0,2026-12-01T07:00:00Z
+C260025,N7104888,P10013,settled,5600,5600,2026-11-30T15:00:00Z
+C260026,N7104925,P10013,assessing,9400,0,2026-11-30T15:00:00Z
+C260027,N7104962,P10014,settled,21900,21900,2026-12-01T00:00:00Z
+C260028,N7104999,P10014,assessing,2100,0,2026-11-30T23:00:00Z
+C260029,N7105036,P10015,reported,6100,0,2026-12-01T02:00:00Z
+C260030,N7105073,P10015,assessing,10400,2100,2026-11-30T18:00:00Z
+C260031,N7105110,P10016,assessing,3800,1500,2026-12-01T03:00:00Z
+C260032,N7105147,P10016,settled,11600,11600,2026-11-28T09:00:00Z
+C260033,N7105184,P10017,settled,21400,21400,2026-11-30T23:00:00Z
+C260034,N7105221,P10017,assessing,2500,0,2026-12-01T02:00:00Z
+C260035,N7105258,P10018,reported,35900,0,2026-11-30T23:00:00Z
+C260036,N7105295,P10018,reported,12800,0,2026-12-01T05:00:00Z
+C260037,N7105332,P10019,settled,29300,29300,2026-11-30T12:00:00Z
+C260038,N7105369,P10019,settled,5200,5200,2026-11-30T23:00:00Z
+C260039,N7105406,P10020,assessing,14300,0,2026-12-01T07:00:00Z
+C260040,N7105443,P10020,settled,10700,10700,2026-11-30T18:00:00Z
+C260041,N7105480,P10021,reported,8200,0,2026-12-01T03:00:00Z
+C260042,N7105517,P10021,settled,40600,40600,2026-11-29T09:00:00Z
+C260043,N7105554,P10022,reported,11600,0,2026-12-01T06:00:00Z
+C260044,N7105591,P10022,assessing,15700,3100,2026-11-30T22:00:00Z
+C260045,N7105628,P10023,settled,8500,8500,2026-11-30T15:00:00Z
+C260046,N7105665,P10023,assessing,11000,4400,2026-11-30T17:00:00Z
+C260047,N7105702,P10024,settled,16700,16700,2026-12-01T02:00:00Z
+C260048,N7105739,P10024,assessing,8900,0,2026-12-01T07:00:00Z
+C260049,N7105776,P10025,settled,10400,10400,2026-12-01T07:00:00Z
+C260050,N7105813,P10025,settled,3600,3600,2026-11-30T14:00:00Z
+C260051,N7105850,P10026,settled,10300,10300,2026-11-30T16:00:00Z
+C260052,N7105887,P10026,assessing,6000,2400,2026-11-27T22:00:00Z
+C260053,N7105924,P10027,reported,6400,0,2026-11-30T18:00:00Z
+C260054,N7105961,P10027,reported,28100,0,2026-11-30T19:00:00Z
+C260055,N7105998,P10028,settled,19300,19300,2026-12-01T01:00:00Z
+C260056,N7106035,P10028,settled,13800,13800,2026-12-01T01:00:00Z
+C260057,N7106072,P10029,settled,16000,16000,2026-11-30T19:00:00Z
+C260058,N7106109,P10029,assessing,11700,4700,2026-12-01T03:00:00Z
+C260059,N7106146,P10030,settled,19000,19000,2026-11-30T11:00:00Z
+C260060,N7106183,P10030,assessing,6400,1300,2026-12-01T02:00:00Z
+C260061,N7106220,P10031,assessing,18700,7500,2026-11-30T10:00:00Z
+C260062,N7106257,P10031,assessing,7600,3000,2026-11-28T22:00:00Z
+C260063,N7106294,P10032,settled,12500,12500,2026-11-30T22:00:00Z
+C260064,N7106331,P10032,settled,6000,6000,2026-12-01T02:00:00Z
+C260065,N7106368,P10033,assessing,21300,0,2026-11-30T17:00:00Z
+C260066,N7106405,P10033,reported,9600,0,2026-11-30T20:00:00Z
+C260067,N7106442,P10034,settled,6700,6700,2026-11-30T21:00:00Z
+C260068,N7106479,P10034,assessing,16900,6800,2026-11-30T22:00:00Z
+C260069,N7106516,P10035,reported,4000,0,2026-12-01T02:00:00Z
+C260070,N7106553,P10035,reported,13100,0,2026-11-30T19:00:00Z
+C260071,N7106590,P10036,assessing,11600,4600,2026-11-30T23:00:00Z
+C260072,N7106627,P10036,settled,100200,100200,2026-11-29T01:00:00Z
+C260073,N7106664,P10037,settled,5200,5200,2026-12-01T05:00:00Z
+C260074,N7106701,P10037,settled,18800,18800,2026-12-01T03:00:00Z
+C260075,N7106738,P10038,reported,10000,0,2026-12-01T06:00:00Z
+C260076,N7106775,P10038,assessing,2100,800,2026-11-30T22:00:00Z
+C260077,N7106812,P10039,assessing,7400,1500,2026-12-01T00:00:00Z
+C260078,N7106849,P10039,reported,30700,0,2026-11-30T15:00:00Z
+C260079,N7106886,P10040,assessing,4800,1900,2026-11-30T12:00:00Z
+C260080,N7106923,P10040,assessing,9200,0,2026-11-30T16:00:00Z
+C260081,N7106960,P10041,settled,10100,10100,2026-11-30T12:00:00Z
+C260082,N7106997,P10041,assessing,15500,0,2026-11-28T00:00:00Z
+C260083,N7107034,P10042,reported,23000,0,2026-11-30T15:00:00Z
+C260084,N7107071,P10042,settled,5000,5000,2026-11-30T15:00:00Z
+C260085,N7107108,P10043,settled,1800,1800,2026-11-30T13:00:00Z
+C260086,N7107145,P10043,settled,48100,48100,2026-11-30T11:00:00Z
+C260087,N7107182,P10044,settled,8300,8300,2026-12-01T07:00:00Z
+C260088,N7107219,P10044,assessing,10800,2200,2026-11-30T11:00:00Z
+C260089,N7107256,P10045,reported,17100,0,2026-11-30T19:00:00Z
+C260090,N7107293,P10045,reported,17200,0,2026-11-30T14:00:00Z
+C260091,N7107330,P10046,settled,9900,9900,2026-12-01T07:00:00Z
+C260092,N7107367,P10046,assessing,24300,0,2026-11-29T01:00:00Z
+C260093,N7107404,P10047,reported,26200,0,2026-12-01T07:00:00Z
+C260094,N7107441,P10047,reported,11500,0,2026-11-30T15:00:00Z
+C260095,N7107478,P10048,assessing,15100,0,2026-11-30T10:00:00Z
+C260096,N7107515,P10048,settled,15600,15600,2026-11-30T16:00:00Z
+C260097,N7107552,P10049,assessing,5800,2300,2026-11-30T23:00:00Z
+C260098,N7107589,P10049,settled,9100,9100,2026-12-01T00:00:00Z
+C260099,N7107626,P10050,settled,8100,8100,2026-11-30T17:00:00Z
+C260100,N7107663,P10050,settled,30000,30000,2026-12-01T05:00:00Z
+C260101,N7107700,P10051,settled,23800,23800,2026-11-30T22:00:00Z
+C260102,N7107737,P10051,assessing,8800,0,2026-11-27T23:00:00Z
+C260103,N7107774,P10052,reported,45800,0,2026-11-30T12:00:00Z
+C260104,N7107811,P10052,assessing,7900,1600,2026-11-30T23:00:00Z
+C260105,N7107848,P10053,settled,14400,14400,2026-11-30T22:00:00Z
+C260106,N7107885,P10053,reported,8300,0,2026-12-01T03:00:00Z
+C260107,N7107922,P10054,settled,8500,8500,2026-12-01T06:00:00Z
+C260108,N7107959,P10054,settled,6800,6800,2026-11-30T10:00:00Z
+C260109,N7107996,P10055,assessing,5000,2000,2026-12-01T01:00:00Z
+C260110,N7108033,P10055,reported,11000,0,2026-11-30T22:00:00Z
+C260111,N7108070,P10056,assessing,4300,0,2026-11-30T17:00:00Z
+C260112,N7108107,P10056,assessing,5200,0,2026-11-29T04:00:00Z
+C260113,N7108144,P10057,settled,12800,12800,2026-11-30T16:00:00Z
+C260114,N7108181,P10057,settled,8700,8700,2026-11-30T17:00:00Z
+C260115,N7108218,P10058,settled,1900,1900,2026-11-30T17:00:00Z
+C260116,N7108255,P10058,settled,46300,46300,2026-12-01T01:00:00Z
+C260117,N7108292,P10059,settled,18000,18000,2026-11-30T13:00:00Z
+C260118,N7108329,P10059,assessing,11300,0,2026-11-30T15:00:00Z
+C260119,N7108366,P10060,settled,32100,32100,2026-12-01T03:00:00Z
+C260120,N7108403,P10060,settled,15400,15400,2026-11-30T15:00:00Z
+`,"runtime/fixtures/claims-partner.csv":`partner_id,name,country
+K100,Björkdal Workshops AB,SE
+K101,Nordhav Assistance AB,SE
+K102,Lyngen Roadside AS,NO
+K103,Aalto Repairs Oy,FI
+K104,Kornblom Glass ApS,DK
+K105,Ekskog Restoration AB,
+K106,Silverå Veterinary AB,SE
+K107,Tallmo Building AB,
 `,"runtime/fixtures/manifest.yaml":`# Which collected extract belongs to which declared data asset.
 # Kept out of architecture/ because it is evidence and not intent.
 extracts:
-  - { asset: da-pim-product, file: runtime/fixtures/product.csv, extractedAt: '2026-12-01T08:00:00Z' }
-  - { asset: da-price-list, file: runtime/fixtures/price.csv, extractedAt: '2026-12-01T08:00:00Z' }
-  - { asset: da-wms-stock, file: runtime/fixtures/inventory.csv, extractedAt: '2026-12-01T08:00:00Z' }
-  - { asset: da-erp-supplier, file: runtime/fixtures/supplier.csv, extractedAt: '2026-12-01T08:00:00Z' }
-`,"runtime/fixtures/price.csv":`price_id,product_id,channel,amount,currency,regular_amount,updated_at
-PR0001,P10001,online,49,SEK,49,2026-10-09T12:00:00Z
-PR0002,P10001,store,49,SEK,49,2026-10-04T06:00:00Z
-PR0003,P10002,online,149,SEK,149,2026-10-22T14:00:00Z
-PR0004,P10002,store,149,SEK,149,2026-10-23T15:00:00Z
-PR0005,P10003,online,129,SEK,129,2026-09-24T13:00:00Z
-PR0006,P10003,store,129,SEK,129,2026-09-25T18:00:00Z
-PR0007,P10004,online,63.2,SEK,79,2026-11-05T17:00:00Z
-PR0008,P10004,store,79,SEK,79,2026-09-17T15:00:00Z
-PR0009,P10005,online,129,SEK,129,2026-11-06T18:00:00Z
-PR0010,P10005,store,129,SEK,129,2026-11-25T02:00:00Z
-PR0011,P10006,online,49,SEK,49,2026-11-17T06:00:00Z
-PR0012,P10006,store,49,SEK,49,2026-11-18T08:00:00Z
-PR0013,P10007,online,199,SEK,199,2026-09-10T05:00:00Z
-PR0014,P10007,store,199,SEK,199,2026-09-27T02:00:00Z
-PR0015,P10008,online,129,SEK,129,2026-11-01T10:00:00Z
-PR0016,P10008,store,129,SEK,129,2026-10-12T20:00:00Z
-PR0017,P10009,online,159.2,SEK,199,2026-11-23T08:00:00Z
-PR0018,P10009,store,199,SEK,199,2026-10-21T21:00:00Z
-PR0019,P10010,online,39.2,SEK,49,2026-10-02T11:00:00Z
-PR0020,P10010,store,49,SEK,49,2026-10-13T00:00:00Z
-PR0021,P10011,online,199,SEK,199,2026-10-29T09:00:00Z
-PR0022,P10011,store,199,SEK,199,2026-11-01T17:00:00Z
-PR0023,P10012,online,39,SEK,39,2026-11-01T00:00:00Z
-PR0024,P10012,store,39,SEK,39,2026-11-21T08:00:00Z
-PR0025,P10013,online,159.2,SEK,199,2026-09-26T18:00:00Z
-PR0026,P10013,store,199,SEK,199,2026-09-29T07:00:00Z
-PR0027,P10014,online,79,SEK,79,2026-09-14T02:00:00Z
-PR0028,P10014,store,79,SEK,79,2026-11-24T10:00:00Z
-PR0029,P10015,online,59,SEK,59,2026-10-15T10:00:00Z
-PR0030,P10015,store,59,SEK,59,2026-11-19T15:00:00Z
-PR0031,P10016,online,149,SEK,149,2026-11-07T13:00:00Z
-PR0032,P10016,store,149,SEK,149,2026-10-31T17:00:00Z
-PR0033,P10017,online,149,SEK,149,2026-11-18T10:00:00Z
-PR0034,P10017,store,119.2,SEK,149,2026-11-18T10:00:00Z
-PR0035,P10018,online,79,SEK,79,2026-11-30T07:00:00Z
-PR0036,P10018,store,79,SEK,79,2026-10-12T01:00:00Z
-PR0037,P10019,online,59,SEK,59,2026-11-30T23:00:00Z
-PR0038,P10019,store,47.2,SEK,59,2026-10-16T17:00:00Z
-PR0039,P10020,online,129,SEK,129,2026-11-04T03:00:00Z
-PR0040,P10020,store,129,SEK,129,2026-10-03T09:00:00Z
-PR0041,P10021,online,39,SEK,39,2026-09-18T00:00:00Z
-PR0042,P10021,store,39,SEK,39,2026-09-17T16:00:00Z
-PR0043,P10022,online,149,SEK,149,2026-10-28T16:00:00Z
-PR0044,P10022,store,119.2,SEK,149,2026-10-08T04:00:00Z
-PR0045,P10023,online,119.2,SEK,149,2026-11-25T14:00:00Z
-PR0046,P10023,store,149,SEK,149,2026-10-24T17:00:00Z
-PR0047,P10024,online,47.2,SEK,59,2026-10-11T01:00:00Z
-PR0048,P10024,store,47.2,SEK,59,2026-12-01T07:00:00Z
-PR0049,P10025,online,59,SEK,59,2026-09-11T08:00:00Z
-PR0050,P10025,store,59,SEK,59,2026-11-29T03:00:00Z
-PR0051,P10026,online,49,SEK,49,2026-10-09T22:00:00Z
-PR0052,P10026,store,49,SEK,49,2026-10-08T04:00:00Z
-PR0053,P10027,online,99,SEK,99,2026-10-10T22:00:00Z
-PR0054,P10027,store,99,SEK,99,2026-11-20T20:00:00Z
-PR0055,P10028,online,49,SEK,49,2026-10-22T13:00:00Z
-PR0056,P10028,store,49,SEK,49,2026-11-04T17:00:00Z
-PR0057,P10029,online,39.2,SEK,49,2026-09-28T08:00:00Z
-PR0058,P10029,store,49,SEK,49,2026-11-08T17:00:00Z
-PR0059,P10030,online,199,SEK,199,2026-11-17T13:00:00Z
-PR0060,P10030,store,199,SEK,199,2026-11-13T19:00:00Z
-PR0061,P10031,online,103.2,SEK,129,2026-10-15T23:00:00Z
-PR0062,P10031,store,129,SEK,129,2026-09-27T15:00:00Z
-PR0063,P10032,online,99,SEK,99,2026-09-18T15:00:00Z
-PR0064,P10032,store,79.2,SEK,99,2026-09-20T04:00:00Z
-PR0065,P10033,online,99,SEK,99,2026-09-14T19:00:00Z
-PR0066,P10033,store,99,SEK,99,2026-09-26T11:00:00Z
-PR0067,P10034,online,79,SEK,79,2026-09-25T20:00:00Z
-PR0068,P10034,store,79,SEK,79,2026-10-08T00:00:00Z
-PR0069,P10035,online,79,SEK,79,2026-09-25T01:00:00Z
-PR0070,P10035,store,79,SEK,79,2026-09-19T13:00:00Z
-PR0071,P10036,online,79,SEK,79,2026-09-22T12:00:00Z
-PR0072,P10036,store,79,SEK,79,2026-09-23T18:00:00Z
-PR0073,P10037,online,79,SEK,79,2026-10-20T06:00:00Z
-PR0074,P10037,store,79,SEK,79,2026-11-28T20:00:00Z
-PR0075,P10038,online,39,SEK,39,2026-10-22T00:00:00Z
-PR0076,P10038,store,39,SEK,39,2026-10-03T05:00:00Z
-PR0077,P10039,online,129,SEK,129,2026-09-12T08:00:00Z
-PR0078,P10039,store,129,SEK,129,2026-11-01T12:00:00Z
-PR0079,P10040,online,103.2,SEK,129,2026-11-22T14:00:00Z
-PR0080,P10040,store,129,SEK,129,2026-11-14T13:00:00Z
-PR0081,P10041,online,129,SEK,129,2026-10-09T01:00:00Z
-PR0082,P10041,store,129,SEK,129,2026-10-10T06:00:00Z
-PR0083,P10042,online,39,SEK,39,2026-10-06T14:00:00Z
-PR0084,P10042,store,39,SEK,39,2026-10-07T10:00:00Z
-PR0085,P10043,online,49,SEK,49,2026-11-21T02:00:00Z
-PR0086,P10043,store,49,SEK,49,2026-09-25T13:00:00Z
-PR0087,P10044,online,79,SEK,79,2026-11-16T02:00:00Z
-PR0088,P10044,store,79,SEK,79,2026-10-08T01:00:00Z
-PR0089,P10045,online,103.2,SEK,129,2026-09-11T14:00:00Z
-PR0090,P10045,store,129,SEK,129,2026-10-28T13:00:00Z
-PR0091,P10046,online,199,SEK,199,2026-09-11T12:00:00Z
-PR0092,P10046,store,159.2,SEK,199,2026-11-17T18:00:00Z
-PR0093,P10047,online,59,SEK,59,2026-11-28T23:00:00Z
-PR0094,P10047,store,59,SEK,59,2026-09-15T02:00:00Z
-PR0095,P10048,online,199,SEK,199,2026-11-18T20:00:00Z
-PR0096,P10048,store,199,SEK,199,2026-10-11T11:00:00Z
-PR0097,P10049,online,199,SEK,199,2026-11-01T10:00:00Z
-PR0098,P10049,store,199,SEK,199,2026-10-15T13:00:00Z
-PR0099,P10050,online,47.2,SEK,59,2026-09-24T02:00:00Z
-PR0100,P10050,store,59,SEK,59,2026-10-06T21:00:00Z
-PR0101,P10051,online,49,SEK,49,2026-09-12T15:00:00Z
-PR0102,P10051,store,39.2,SEK,49,2026-09-17T22:00:00Z
-PR0103,P10052,online,79,SEK,79,2026-11-13T07:00:00Z
-PR0104,P10052,store,63.2,SEK,79,2026-11-13T04:00:00Z
-PR0105,P10053,online,99,SEK,99,2026-09-27T03:00:00Z
-PR0106,P10053,store,99,SEK,99,2026-11-09T04:00:00Z
-PR0107,P10054,online,149,SEK,149,2026-11-26T03:00:00Z
-PR0108,P10054,store,149,SEK,149,2026-11-01T03:00:00Z
-PR0109,P10055,online,199,SEK,199,2026-09-22T18:00:00Z
-PR0110,P10055,store,199,SEK,199,2026-10-26T10:00:00Z
-PR0111,P10056,online,59,SEK,59,2026-10-17T15:00:00Z
-PR0112,P10056,store,59,SEK,59,2026-09-17T20:00:00Z
-PR0113,P10057,online,199,SEK,199,2026-10-10T09:00:00Z
-PR0114,P10057,store,159.2,SEK,199,2026-09-24T03:00:00Z
-PR0115,P10058,online,59,SEK,59,2026-10-21T22:00:00Z
-PR0116,P10058,store,59,SEK,59,2026-11-21T01:00:00Z
-PR0117,P10059,online,39,SEK,39,2026-10-18T02:00:00Z
-PR0118,P10059,store,39,SEK,39,2026-10-21T03:00:00Z
-PR0119,P10060,online,49,SEK,49,2026-11-26T11:00:00Z
-PR0120,P10060,store,49,SEK,49,2026-11-07T16:00:00Z
-`,"runtime/fixtures/product.csv":`product_id,ean,name,description,brand,category,vat_rate,pack_size,status,supplier_id,updated_at
-P10001,7350000000009,Havsbris nasal spray 20,Nasal spray in a pack of 20.,,self-care,25,20,active,S100,2026-11-17T12:00:00Z
-P10002,7350000079197,Mjuk hand cream 20,Hand cream in a pack of 20.,Mjuk,skin-care,25,20,active,S101,2026-11-24T21:00:00Z
-P10003,7350000158380,Vinterljus vitamin D 20,Vitamin d in a pack of 20.,Vinterljus,vitamins,12,20,active,S102,2026-11-14T11:00:00Z
-P10004,7350000237573,Klart toothpaste 20,Toothpaste in a pack of 20.,Klart,oral-care,25,20,active,S103,2026-11-03T13:00:00Z
-P10005,7350000316766,Lindra pain relief 20,Pain relief in a pack of 20.,Lindra,otc-medicine,25,20,active,S104,2026-11-29T06:00:00Z
-P10006,7350000395952,Solkyss SPF 30 20,Spf 30 in a pack of 20.,Solkyss,skin-care,25,20,discontinued,S105,2026-11-28T05:00:00Z
-P10007,7350000475142,Morgon multivitamin 20,Multivitamin in a pack of 20.,Morgon,vitamins,12,20,active,S106,2026-10-27T07:00:00Z
-P10008,7350000554335,Rena mouthwash 20,Mouthwash in a pack of 20.,Rena,oral-care,25,20,active,S107,2026-11-08T11:00:00Z
-P10009,7350000633528,Stilla cough syrup 20,Cough syrup in a pack of 20.,Stilla,otc-medicine,25,20,active,S100,2026-11-27T07:00:00Z
-P10010,7350000712711,Vila sleep tea 20,Sleep tea in a pack of 20.,,self-care,12,20,active,S101,2026-11-15T17:00:00Z
-P10011,7350000791907,Havsbris nasal spray 50,Nasal spray in a pack of 50.,Havsbris,self-care,25,50,active,S102,2026-11-06T11:00:00Z
-P10012,7350000871098,Mjuk hand cream 50,Hand cream in a pack of 50.,Mjuk,skin-care,25,50,active,S103,2026-11-28T20:00:00Z
-P10013,7350000950281,Vinterljus vitamin D 50,Vitamin d in a pack of 50.,Vinterljus,vitamins,12,50,active,S104,2026-11-09T16:00:00Z
-P10014,7350001029474,Klart toothpaste 50,,Klart,oral-care,25,50,active,S105,2026-11-22T04:00:00Z
-P10015,7350001108667,Lindra pain relief 50,Pain relief in a pack of 50.,Lindra,otc-medicine,25,50,active,S106,2026-11-29T17:00:00Z
-P10016,7350001187853,Solkyss SPF 30 50,Spf 30 in a pack of 50.,Solkyss,skin-care,25,50,active,S107,2026-11-27T15:00:00Z
-P10017,7350001267043,Morgon multivitamin 50,Multivitamin in a pack of 50.,Morgon,vitamins,12,50,active,S100,2026-11-12T19:00:00Z
-P10018,7350001346236,Rena mouthwash 50,Mouthwash in a pack of 50.,Rena,oral-care,25,50,active,S101,2026-11-13T11:00:00Z
-P10019,7350001425429,Stilla cough syrup 50,Cough syrup in a pack of 50.,,otc-medicine,25,50,active,S102,2026-11-28T08:00:00Z
-P10020,7350001504612,Vila sleep tea 50,Sleep tea in a pack of 50.,Vila,self-care,12,50,active,S103,2026-11-21T01:00:00Z
-P10021,7350001583808,Havsbris nasal spray 100,Nasal spray in a pack of 100.,Havsbris,self-care,25,100,active,S104,2026-11-27T11:00:00Z
-P10022,7350001662992,Mjuk hand cream 100,Hand cream in a pack of 100.,Mjuk,skin-care,25,100,active,S105,2026-11-07T19:00:00Z
-P10023,7350001742182,Vinterljus vitamin D 100,Vitamin d in a pack of 100.,Vinterljus,vitamins,12,100,active,S999,2026-11-13T05:00:00Z
-P10024,7350001821375,Klart toothpaste 100,Toothpaste in a pack of 100.,Klart,oral-care,25,100,active,S107,2026-11-28T19:00:00Z
-P10025,7350001900568,Lindra pain relief 100,Pain relief in a pack of 100.,Lindra,otc-medicine,25,100,active,S100,2026-10-27T01:00:00Z
-P10026,7350001979755,Solkyss SPF 30 100,Spf 30 in a pack of 100.,Solkyss,skin-care,25,100,active,S101,2026-11-07T04:00:00Z
-P10027,7350002058947,Morgon multivitamin 100,Multivitamin in a pack of 100.,Morgon,vitamins,12,100,active,S102,2026-11-26T01:00:00Z
-P10028,7350002138137,Rena mouthwash 100,Mouthwash in a pack of 100.,,oral-care,25,100,active,S103,2026-11-21T19:00:00Z
-P10029,7350002217320,Stilla cough syrup 100,Cough syrup in a pack of 100.,Stilla,otc-medicine,25,100,active,S104,2026-11-04T10:00:00Z
-P10030,7350002296516,Vila sleep tea 100,Sleep tea in a pack of 100.,Vila,self-care,12,100,active,S105,2026-11-04T13:00:00Z
-P10031,7350002375709,Havsbris nasal spray 30,Nasal spray in a pack of 30.,Havsbris,self-care,25,30,active,S106,2026-11-06T11:00:00Z
-P10032,7350002454893,Mjuk hand cream 30,Hand cream in a pack of 30.,Mjuk,skin-care,25,30,active,S107,2026-11-28T16:00:00Z
-P10033,7350002534083,Vinterljus vitamin D 30,Vitamin d in a pack of 30.,Vinterljus,vitamins,12,30,active,S100,2026-11-06T17:00:00Z
-P10034,7350002613276,Klart toothpaste 30,Toothpaste in a pack of 30.,Klart,oral-care,25,30,active,S101,2026-11-06T08:00:00Z
-P10035,7350002692462,Lindra pain relief 30,Pain relief in a pack of 30.,Lindra,otc-medicine,25,30,active,S102,2026-11-14T09:00:00Z
-P10036,7350002771655,Solkyss SPF 30 30,Spf 30 in a pack of 30.,Solkyss,skin-care,25,30,active,S103,2026-11-29T05:00:00Z
-P10037,7350002850848,Morgon multivitamin 30,Multivitamin in a pack of 30.,,vitamins,12,30,active,S104,2026-11-21T21:00:00Z
-P10038,7350002930038,Rena mouthwash 30,Mouthwash in a pack of 30.,Rena,oral-care,25,30,discontinued,S105,2026-11-29T08:00:00Z
-P10039,7350003009221,Stilla cough syrup 30,Cough syrup in a pack of 30.,Stilla,otc-medicine,25,30,active,S106,2026-11-07T13:00:00Z
-P10040,7350003088417,Vila sleep tea 30,Sleep tea in a pack of 30.,Vila,self-care,12,30,active,S107,2026-10-25T16:00:00Z
-P10041,7350003167600,Havsbris nasal spray 60,Nasal spray in a pack of 60.,Havsbris,self-care,25,60,active,S100,2026-11-25T15:00:00Z
-P10042,7350003246794,Mjuk hand cream 60,,Mjuk,skin-care,25,60,active,S101,2026-11-18T23:00:00Z
-P10043,7350003325987,Vinterljus vitamin D 60,Vitamin d in a pack of 60.,Vinterljus,vitamins,12,60,active,S102,2026-11-13T10:00:00Z
-P10044,7350003405177,Klart toothpaste 60,Toothpaste in a pack of 60.,Klart,oral-care,25,60,active,S103,2026-11-25T04:00:00Z
-P10045,7350003484363,Lindra pain relief 60,Pain relief in a pack of 60.,Lindra,otc-medicine,25,60,active,S104,2026-11-08T06:00:00Z
-P10046,7350003563556,Solkyss SPF 30 60,Spf 30 in a pack of 60.,,skin-care,25,60,active,S105,2026-11-26T07:00:00Z
-P10047,7350003642749,Morgon multivitamin 60,Multivitamin in a pack of 60.,Morgon,vitamins,12,60,active,S106,2026-11-06T23:00:00Z
-P10048,7350003721932,Rena mouthwash 60,Mouthwash in a pack of 60.,Rena,oral-care,25,60,active,S107,2026-11-18T04:00:00Z
-P10049,7350003801122,Stilla cough syrup 60,Cough syrup in a pack of 60.,Stilla,otc-medicine,25,60,active,S100,2026-11-07T10:00:00Z
-P10050,7350003880318,Vila sleep tea 60,Sleep tea in a pack of 60.,Vila,self-care,12,60,active,S101,2026-10-27T12:00:00Z
-P10051,7350003959502,Havsbris nasal spray 120,Nasal spray in a pack of 120.,Havsbris,self-care,25,120,active,S102,2026-11-02T05:00:00Z
-P10052,7350004038695,Mjuk hand cream 120,Hand cream in a pack of 120.,Mjuk,skin-care,25,120,active,S103,2026-11-23T14:00:00Z
-P10053,7350004117888,Vinterljus vitamin D 120,Vitamin d in a pack of 120.,Vinterljus,vitamins,12,120,active,S104,2026-11-26T22:00:00Z
-P10054,7350004197071,Klart toothpaste 120,Toothpaste in a pack of 120.,Klart,oral-care,25,120,active,S105,2026-11-06T12:00:00Z
-P10055,7350004276264,Lindra pain relief 120,Pain relief in a pack of 120.,,otc-medicine,25,120,active,S106,2026-11-06T23:00:00Z
-P10056,7350004355457,Solkyss SPF 30 120,Spf 30 in a pack of 120.,Solkyss,skin-care,25,120,active,S107,2026-11-04T01:00:00Z
-P10057,7350004434640,Morgon multivitamin 120,Multivitamin in a pack of 120.,Morgon,vitamins,12,120,active,S100,2026-11-23T07:00:00Z
-P10058,7350004513833,Rena mouthwash 120,Mouthwash in a pack of 120.,Rena,oral-care,25,120,active,S101,2026-11-15T10:00:00Z
-P10059,7350004593026,Stilla cough syrup 120,Cough syrup in a pack of 120.,Stilla,otc-medicine,25,120,active,S102,2026-11-27T04:00:00Z
-P10060,7350004672219,Vila sleep tea 120,Sleep tea in a pack of 120.,Vila,self-care,12,120,active,S103,2026-11-07T23:00:00Z
-`,"runtime/fixtures/supplier.csv":`supplier_id,name,country
-S100,Björkdal Supplies AB,SE
-S101,Nordhav Health AB,SE
-S102,Lyngen Pharma AB,NO
-S103,Aalto Wellness AB,FI
-S104,Kornblom Care AB,DK
-S105,Ekskog Trading AB,
-S106,Silverå Labs AB,SE
-S107,Tallmo Import AB,
-`,"runtime/lineage-events/2026-11-30.ndjson":`{"eventType":"COMPLETE","eventTime":"2026-11-28T08:56:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000021"},"job":{"namespace":"fjallviol","name":"stock-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"aggregate"}}},"inputs":[{"namespace":"lager","name":"stock.balance"}],"outputs":[{"namespace":"online","name":"catalogue.item"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T09:25:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000036"},"job":{"namespace":"fjallviol","name":"supplier-item-import","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"granit","name":"purchasing.supplier"}],"outputs":[{"namespace":"katalog","name":"master.product"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T10:40:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000030"},"job":{"namespace":"fjallviol","name":"profile-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"checkout.order"}],"outputs":[{"namespace":"relation","name":"profile.customer"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T11:03:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000003"},"job":{"namespace":"fjallviol","name":"catalogue-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_id":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"product_id"}]},"title":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"name"}]},"ean":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"ean"}]},"category":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"category"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T13:04:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000033"},"job":{"namespace":"fjallviol","name":"sales-mart-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"disk","name":"till.receipt"}],"outputs":[{"namespace":"dataplatform","name":"gold.sales"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T14:53:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000015"},"job":{"namespace":"fjallviol","name":"till-price-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"disk","name":"till.article","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T17:00:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000012"},"job":{"namespace":"fjallviol","name":"price-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T17:20:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000027"},"job":{"namespace":"fjallviol","name":"order-handoff","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"checkout.order"}],"outputs":[{"namespace":"granit","name":"sales.order_header"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T17:44:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000018"},"job":{"namespace":"fjallviol","name":"product-360-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_360"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T18:06:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000024"},"job":{"namespace":"fjallviol","name":"search-indexer","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"catalogue.item"}],"outputs":[{"namespace":"hitta","name":"products"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T22:34:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000009"},"job":{"namespace":"fjallviol","name":"product-360-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_360"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T02:29:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000006"},"job":{"namespace":"fjallviol","name":"till-article-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"disk","name":"till.article","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"article_no":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"product_id"}]},"barcode":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"ean"}]},"label":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"brand"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T15:12:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000023"},"job":{"namespace":"fjallviol","name":"search-indexer","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"catalogue.item"}],"outputs":[{"namespace":"hitta","name":"products"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T15:32:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000039"},"job":{"namespace":"fjallviol","name":"price-fast-path","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"hitta","name":"products","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T16:02:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000035"},"job":{"namespace":"fjallviol","name":"supplier-item-import","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"granit","name":"purchasing.supplier"}],"outputs":[{"namespace":"katalog","name":"master.product"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T16:36:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000020"},"job":{"namespace":"fjallviol","name":"stock-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"aggregate"}}},"inputs":[{"namespace":"lager","name":"stock.balance"}],"outputs":[{"namespace":"online","name":"catalogue.item"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T17:10:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000032"},"job":{"namespace":"fjallviol","name":"sales-mart-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"disk","name":"till.receipt"}],"outputs":[{"namespace":"dataplatform","name":"gold.sales"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T17:46:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000002"},"job":{"namespace":"fjallviol","name":"catalogue-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_id":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"product_id"}]},"title":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"name"}]},"ean":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"ean"}]},"category":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"category"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T18:07:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000014"},"job":{"namespace":"fjallviol","name":"till-price-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"disk","name":"till.article","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T18:53:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000011"},"job":{"namespace":"fjallviol","name":"price-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T19:14:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000008"},"job":{"namespace":"fjallviol","name":"product-360-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_360"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T20:33:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000029"},"job":{"namespace":"fjallviol","name":"profile-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"checkout.order"}],"outputs":[{"namespace":"relation","name":"profile.customer"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T01:57:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000026"},"job":{"namespace":"fjallviol","name":"order-handoff","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"checkout.order"}],"outputs":[{"namespace":"granit","name":"sales.order_header"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T04:03:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000017"},"job":{"namespace":"fjallviol","name":"product-360-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_360"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T04:50:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000005"},"job":{"namespace":"fjallviol","name":"till-article-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"disk","name":"till.article","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"article_no":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"product_id"}]},"barcode":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"ean"}]},"label":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"brand"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T15:35:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000004"},"job":{"namespace":"fjallviol","name":"till-article-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"disk","name":"till.article","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"article_no":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"product_id"}]},"barcode":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"ean"}]},"label":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"brand"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T16:35:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000007"},"job":{"namespace":"fjallviol","name":"product-360-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_360"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T19:01:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000022"},"job":{"namespace":"fjallviol","name":"search-indexer","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"catalogue.item"}],"outputs":[{"namespace":"hitta","name":"products"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T19:36:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000010"},"job":{"namespace":"fjallviol","name":"price-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T19:56:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000019"},"job":{"namespace":"fjallviol","name":"stock-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"aggregate"}}},"inputs":[{"namespace":"lager","name":"stock.balance"}],"outputs":[{"namespace":"online","name":"catalogue.item"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T20:12:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000013"},"job":{"namespace":"fjallviol","name":"till-price-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"disk","name":"till.article","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T00:11:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000031"},"job":{"namespace":"fjallviol","name":"sales-mart-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"disk","name":"till.receipt"}],"outputs":[{"namespace":"dataplatform","name":"gold.sales"}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T00:14:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000037"},"job":{"namespace":"fjallviol","name":"assortment-file-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"katalog","name":"master.assortment"}],"outputs":[{"namespace":"disk","name":"till.article"}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T00:15:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000016"},"job":{"namespace":"fjallviol","name":"product-360-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_360"}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T02:45:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000028"},"job":{"namespace":"fjallviol","name":"profile-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"checkout.order"}],"outputs":[{"namespace":"relation","name":"profile.customer"}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T03:15:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000001"},"job":{"namespace":"fjallviol","name":"catalogue-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_id":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"product_id"}]},"title":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"name"}]},"ean":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"ean"}]},"category":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"category"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T04:57:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000038"},"job":{"namespace":"fjallviol","name":"price-fast-path","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"hitta","name":"products","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T05:43:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000025"},"job":{"namespace":"fjallviol","name":"order-handoff","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"checkout.order"}],"outputs":[{"namespace":"granit","name":"sales.order_header"}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T06:09:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000034"},"job":{"namespace":"fjallviol","name":"supplier-item-import","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"granit","name":"purchasing.supplier"}],"outputs":[{"namespace":"katalog","name":"master.product"}]}
+  - { asset: da-catalogue-product, file: runtime/fixtures/product.csv, extractedAt: '2026-12-01T08:00:00Z' }
+  - { asset: da-rate-table, file: runtime/fixtures/premium-rate.csv, extractedAt: '2026-12-01T08:00:00Z' }
+  - { asset: da-claims-claim, file: runtime/fixtures/claim.csv, extractedAt: '2026-12-01T08:00:00Z' }
+  - { asset: da-policy-partner, file: runtime/fixtures/claims-partner.csv, extractedAt: '2026-12-01T08:00:00Z' }
+`,"runtime/fixtures/premium-rate.csv":`rate_id,product_id,channel,premium,currency,list_premium,updated_at
+RT0001,P10001,online,83,SEK,83,2026-10-09T12:00:00Z
+RT0002,P10001,adviser,83,SEK,83,2026-10-04T06:00:00Z
+RT0003,P10002,online,230,SEK,230,2026-10-22T14:00:00Z
+RT0004,P10002,adviser,230,SEK,230,2026-10-23T15:00:00Z
+RT0005,P10003,online,132,SEK,132,2026-09-24T13:00:00Z
+RT0006,P10003,adviser,132,SEK,132,2026-09-25T18:00:00Z
+RT0007,P10004,online,161.6,SEK,202,2026-11-05T17:00:00Z
+RT0008,P10004,adviser,202,SEK,202,2026-09-17T15:00:00Z
+RT0009,P10005,online,111,SEK,111,2026-11-06T18:00:00Z
+RT0010,P10005,adviser,111,SEK,111,2026-11-25T02:00:00Z
+RT0011,P10006,online,69,SEK,69,2026-11-17T06:00:00Z
+RT0012,P10006,adviser,69,SEK,69,2026-11-18T08:00:00Z
+RT0013,P10007,online,41,SEK,41,2026-09-10T05:00:00Z
+RT0014,P10007,adviser,41,SEK,41,2026-09-27T02:00:00Z
+RT0015,P10008,online,62,SEK,62,2026-11-01T10:00:00Z
+RT0016,P10008,adviser,62,SEK,62,2026-10-12T20:00:00Z
+RT0017,P10009,online,83.2,SEK,104,2026-11-23T08:00:00Z
+RT0018,P10009,adviser,104,SEK,104,2026-10-21T21:00:00Z
+RT0019,P10010,online,133.6,SEK,167,2026-10-02T11:00:00Z
+RT0020,P10010,adviser,167,SEK,167,2026-10-13T00:00:00Z
+RT0021,P10011,online,90,SEK,90,2026-10-29T09:00:00Z
+RT0022,P10011,adviser,90,SEK,90,2026-11-01T17:00:00Z
+RT0023,P10012,online,76,SEK,76,2026-11-01T00:00:00Z
+RT0024,P10012,adviser,76,SEK,76,2026-11-21T08:00:00Z
+RT0025,P10013,online,95.2,SEK,119,2026-09-26T18:00:00Z
+RT0026,P10013,adviser,119,SEK,119,2026-09-29T07:00:00Z
+RT0027,P10014,online,329,SEK,329,2026-09-14T02:00:00Z
+RT0028,P10014,adviser,329,SEK,329,2026-11-24T10:00:00Z
+RT0029,P10015,online,189,SEK,189,2026-10-15T10:00:00Z
+RT0030,P10015,adviser,189,SEK,189,2026-11-19T15:00:00Z
+RT0031,P10016,online,289,SEK,289,2026-11-07T13:00:00Z
+RT0032,P10016,adviser,289,SEK,289,2026-10-31T17:00:00Z
+RT0033,P10017,online,159,SEK,159,2026-11-18T10:00:00Z
+RT0034,P10017,adviser,127.2,SEK,159,2026-11-18T10:00:00Z
+RT0035,P10018,online,99,SEK,99,2026-11-30T07:00:00Z
+RT0036,P10018,adviser,99,SEK,99,2026-10-12T01:00:00Z
+RT0037,P10019,online,59,SEK,59,2026-11-30T23:00:00Z
+RT0038,P10019,adviser,47.2,SEK,59,2026-10-16T17:00:00Z
+RT0039,P10020,online,89,SEK,89,2026-11-04T03:00:00Z
+RT0040,P10020,adviser,89,SEK,89,2026-10-03T09:00:00Z
+RT0041,P10021,online,149,SEK,149,2026-09-18T00:00:00Z
+RT0042,P10021,adviser,149,SEK,149,2026-09-17T16:00:00Z
+RT0043,P10022,online,239,SEK,239,2026-10-28T16:00:00Z
+RT0044,P10022,adviser,191.2,SEK,239,2026-10-08T04:00:00Z
+RT0045,P10023,online,103.2,SEK,129,2026-11-25T14:00:00Z
+RT0046,P10023,adviser,129,SEK,129,2026-10-24T17:00:00Z
+RT0047,P10024,online,87.2,SEK,109,2026-10-11T01:00:00Z
+RT0048,P10024,adviser,87.2,SEK,109,2026-12-01T07:00:00Z
+RT0049,P10025,online,149,SEK,149,2026-09-11T08:00:00Z
+RT0050,P10025,adviser,149,SEK,149,2026-11-29T03:00:00Z
+RT0051,P10026,online,411,SEK,411,2026-10-09T22:00:00Z
+RT0052,P10026,adviser,411,SEK,411,2026-10-08T04:00:00Z
+RT0053,P10027,online,236,SEK,236,2026-10-10T22:00:00Z
+RT0054,P10027,adviser,236,SEK,236,2026-11-20T20:00:00Z
+RT0055,P10028,online,361,SEK,361,2026-10-22T13:00:00Z
+RT0056,P10028,adviser,361,SEK,361,2026-11-04T17:00:00Z
+RT0057,P10029,online,159.2,SEK,199,2026-09-28T08:00:00Z
+RT0058,P10029,adviser,199,SEK,199,2026-11-08T17:00:00Z
+RT0059,P10030,online,124,SEK,124,2026-11-17T13:00:00Z
+RT0060,P10030,adviser,124,SEK,124,2026-11-13T19:00:00Z
+RT0061,P10031,online,59.2,SEK,74,2026-10-15T23:00:00Z
+RT0062,P10031,adviser,74,SEK,74,2026-09-27T15:00:00Z
+RT0063,P10032,online,111,SEK,111,2026-09-18T15:00:00Z
+RT0064,P10032,adviser,88.8,SEK,111,2026-09-20T04:00:00Z
+RT0065,P10033,online,186,SEK,186,2026-09-14T19:00:00Z
+RT0066,P10033,adviser,186,SEK,186,2026-09-26T11:00:00Z
+RT0067,P10034,online,299,SEK,299,2026-09-25T20:00:00Z
+RT0068,P10034,adviser,299,SEK,299,2026-10-08T00:00:00Z
+RT0069,P10035,online,161,SEK,161,2026-09-25T01:00:00Z
+RT0070,P10035,adviser,161,SEK,161,2026-09-19T13:00:00Z
+RT0071,P10036,online,136,SEK,136,2026-09-22T12:00:00Z
+RT0072,P10036,adviser,136,SEK,136,2026-09-23T18:00:00Z
+RT0073,P10037,online,190,SEK,190,2026-10-20T06:00:00Z
+RT0074,P10037,adviser,190,SEK,190,2026-11-28T20:00:00Z
+RT0075,P10038,online,526,SEK,526,2026-10-22T00:00:00Z
+RT0076,P10038,adviser,526,SEK,526,2026-10-03T05:00:00Z
+RT0077,P10039,online,302,SEK,302,2026-09-12T08:00:00Z
+RT0078,P10039,adviser,302,SEK,302,2026-11-01T12:00:00Z
+RT0079,P10040,online,369.6,SEK,462,2026-11-22T14:00:00Z
+RT0080,P10040,adviser,462,SEK,462,2026-11-14T13:00:00Z
+RT0081,P10041,online,254,SEK,254,2026-10-09T01:00:00Z
+RT0082,P10041,adviser,254,SEK,254,2026-10-10T06:00:00Z
+RT0083,P10042,online,158,SEK,158,2026-10-06T14:00:00Z
+RT0084,P10042,adviser,158,SEK,158,2026-10-07T10:00:00Z
+RT0085,P10043,online,94,SEK,94,2026-11-21T02:00:00Z
+RT0086,P10043,adviser,94,SEK,94,2026-09-25T13:00:00Z
+RT0087,P10044,online,142,SEK,142,2026-11-16T02:00:00Z
+RT0088,P10044,adviser,142,SEK,142,2026-10-08T01:00:00Z
+RT0089,P10045,online,190.4,SEK,238,2026-09-11T14:00:00Z
+RT0090,P10045,adviser,238,SEK,238,2026-10-28T13:00:00Z
+RT0091,P10046,online,382,SEK,382,2026-09-11T12:00:00Z
+RT0092,P10046,adviser,305.6,SEK,382,2026-11-17T18:00:00Z
+RT0093,P10047,online,206,SEK,206,2026-11-28T23:00:00Z
+RT0094,P10047,adviser,206,SEK,206,2026-09-15T02:00:00Z
+RT0095,P10048,online,174,SEK,174,2026-11-18T20:00:00Z
+RT0096,P10048,adviser,174,SEK,174,2026-10-11T11:00:00Z
+RT0097,P10049,online,238,SEK,238,2026-11-01T10:00:00Z
+RT0098,P10049,adviser,238,SEK,238,2026-10-15T13:00:00Z
+RT0099,P10050,online,526.4,SEK,658,2026-09-24T02:00:00Z
+RT0100,P10050,adviser,658,SEK,658,2026-10-06T21:00:00Z
+RT0101,P10051,online,378,SEK,378,2026-09-12T15:00:00Z
+RT0102,P10051,adviser,302.4,SEK,378,2026-09-17T22:00:00Z
+RT0103,P10052,online,578,SEK,578,2026-11-13T07:00:00Z
+RT0104,P10052,adviser,462.4,SEK,578,2026-11-13T04:00:00Z
+RT0105,P10053,online,318,SEK,318,2026-09-27T03:00:00Z
+RT0106,P10053,adviser,318,SEK,318,2026-11-09T04:00:00Z
+RT0107,P10054,online,198,SEK,198,2026-11-26T03:00:00Z
+RT0108,P10054,adviser,198,SEK,198,2026-11-01T03:00:00Z
+RT0109,P10055,online,118,SEK,118,2026-09-22T18:00:00Z
+RT0110,P10055,adviser,118,SEK,118,2026-10-26T10:00:00Z
+RT0111,P10056,online,178,SEK,178,2026-10-17T15:00:00Z
+RT0112,P10056,adviser,178,SEK,178,2026-09-17T20:00:00Z
+RT0113,P10057,online,298,SEK,298,2026-10-10T09:00:00Z
+RT0114,P10057,adviser,238.4,SEK,298,2026-09-24T03:00:00Z
+RT0115,P10058,online,478,SEK,478,2026-10-21T22:00:00Z
+RT0116,P10058,adviser,478,SEK,478,2026-11-21T01:00:00Z
+RT0117,P10059,online,258,SEK,258,2026-10-18T02:00:00Z
+RT0118,P10059,adviser,258,SEK,258,2026-10-21T03:00:00Z
+RT0119,P10060,online,218,SEK,218,2026-11-26T11:00:00Z
+RT0120,P10060,adviser,218,SEK,218,2026-11-07T16:00:00Z
+`,"runtime/fixtures/product.csv":`product_id,coverage_code,name,description,ipid_ref,category,standard_excess,max_sum_insured,status,partner_id,updated_at
+P10001,HOM-2601,Home contents Basic,Covers your belongings at home and away. Level: basic.,,home,1500,700000,active,K105,2026-11-17T12:00:00Z
+P10002,HSE-2601,House Basic,"Covers the building, the plot and fixed fittings. Level: basic.",IPID-HSE-2601,home,3000,5600000,active,K107,2026-11-24T21:00:00Z
+P10003,HOL-2601,Holiday home Basic,Covers a second home and what is in it. Level: basic.,IPID-HOL-2601,home,3000,2800000,active,K105,2026-11-14T11:00:00Z
+P10004,CAR-2601,Car Basic,Covers damage to the car and liability in traffic. Level: basic.,IPID-CAR-2601,vehicle,3000,420000,active,K100,2026-11-03T13:00:00Z
+P10005,MCY-2601,Motorcycle Basic,Covers damage to the motorcycle and liability in traffic. Level: basic.,IPID-MCY-2601,vehicle,4000,175000,active,K102,2026-11-29T06:00:00Z
+P10006,BOT-2601,Boat Basic,"Covers the boat, its engine and equipment. Level: basic.",IPID-BOT-2601,vehicle,2500,350000,closed,K103,2026-11-28T05:00:00Z
+P10007,TRV-2601,Travel Basic,"Covers illness, delay and lost luggage when travelling. Level: basic.",IPID-TRV-2601,travel,1000,1400000,active,K101,2026-10-27T07:00:00Z
+P10008,ACC-2601,Accident Basic,Covers lasting injury after an accident. Level: basic.,IPID-ACC-2601,accident,0,1050000,active,K101,2026-11-08T11:00:00Z
+P10009,CHD-2601,Child Basic,Covers illness and accidents for children. Level: basic.,IPID-CHD-2601,accident,0,1750000,active,K101,2026-11-27T07:00:00Z
+P10010,DOG-2601,Dog Basic,Covers veterinary care for dogs. Level: basic.,,pet,1800,84000,active,K106,2026-11-15T17:00:00Z
+P10011,CAT-2601,Cat Basic,Covers veterinary care for cats. Level: basic.,IPID-CAT-2601,pet,1500,56000,active,K106,2026-11-06T11:00:00Z
+P10012,CVN-2601,Caravan Basic,Covers the caravan and what is in it. Level: basic.,IPID-CVN-2601,vehicle,2000,280000,active,K104,2026-11-28T20:00:00Z
+P10013,HOM-2602,Home contents Standard,Covers your belongings at home and away. Level: standard.,IPID-HOM-2602,home,1500,1000000,active,K105,2026-11-09T16:00:00Z
+P10014,HSE-2602,House Standard,,IPID-HSE-2602,home,3000,8000000,active,K107,2026-11-22T04:00:00Z
+P10015,HOL-2602,Holiday home Standard,Covers a second home and what is in it. Level: standard.,IPID-HOL-2602,home,3000,4000000,active,K105,2026-11-29T17:00:00Z
+P10016,CAR-2602,Car Standard,Covers damage to the car and liability in traffic. Level: standard.,IPID-CAR-2602,vehicle,3000,600000,active,K100,2026-11-27T15:00:00Z
+P10017,MCY-2602,Motorcycle Standard,Covers damage to the motorcycle and liability in traffic. Level: standard.,IPID-MCY-2602,vehicle,4000,250000,active,K102,2026-11-12T19:00:00Z
+P10018,BOT-2602,Boat Standard,"Covers the boat, its engine and equipment. Level: standard.",IPID-BOT-2602,vehicle,2500,500000,active,K103,2026-11-13T11:00:00Z
+P10019,TRV-2602,Travel Standard,"Covers illness, delay and lost luggage when travelling. Level: standard.",,travel,1000,2000000,active,K101,2026-11-28T08:00:00Z
+P10020,ACC-2602,Accident Standard,Covers lasting injury after an accident. Level: standard.,IPID-ACC-2602,accident,0,1500000,active,K101,2026-11-21T01:00:00Z
+P10021,CHD-2602,Child Standard,Covers illness and accidents for children. Level: standard.,IPID-CHD-2602,accident,0,2500000,active,K101,2026-11-27T11:00:00Z
+P10022,DOG-2602,Dog Standard,Covers veterinary care for dogs. Level: standard.,IPID-DOG-2602,pet,1800,120000,active,K106,2026-11-07T19:00:00Z
+P10023,CAT-2602,Cat Standard,Covers veterinary care for cats. Level: standard.,IPID-CAT-2602,pet,1500,80000,active,K999,2026-11-13T05:00:00Z
+P10024,CVN-2602,Caravan Standard,Covers the caravan and what is in it. Level: standard.,IPID-CVN-2602,vehicle,2000,400000,active,K104,2026-11-28T19:00:00Z
+P10025,HOM-2603,Home contents Extra,Covers your belongings at home and away. Level: extra.,IPID-HOM-2603,home,1500,1250000,active,K105,2026-10-27T01:00:00Z
+P10026,HSE-2603,House Extra,"Covers the building, the plot and fixed fittings. Level: extra.",IPID-HSE-2603,home,3000,10000000,active,K107,2026-11-07T04:00:00Z
+P10027,HOL-2603,Holiday home Extra,Covers a second home and what is in it. Level: extra.,IPID-HOL-2603,home,3000,5000000,active,K105,2026-11-26T01:00:00Z
+P10028,CAR-2603,Car Extra,Covers damage to the car and liability in traffic. Level: extra.,,vehicle,3000,750000,active,K100,2026-11-21T19:00:00Z
+P10029,MCY-2603,Motorcycle Extra,Covers damage to the motorcycle and liability in traffic. Level: extra.,IPID-MCY-2603,vehicle,4000,312500,active,K102,2026-11-04T10:00:00Z
+P10030,BOT-2603,Boat Extra,"Covers the boat, its engine and equipment. Level: extra.",IPID-BOT-2603,vehicle,2500,625000,active,K103,2026-11-04T13:00:00Z
+P10031,TRV-2603,Travel Extra,"Covers illness, delay and lost luggage when travelling. Level: extra.",IPID-TRV-2603,travel,1000,2500000,active,K101,2026-11-06T11:00:00Z
+P10032,ACC-2603,Accident Extra,Covers lasting injury after an accident. Level: extra.,IPID-ACC-2603,accident,0,1875000,active,K101,2026-11-28T16:00:00Z
+P10033,CHD-2603,Child Extra,Covers illness and accidents for children. Level: extra.,IPID-CHD-2603,accident,0,3125000,active,K101,2026-11-06T17:00:00Z
+P10034,DOG-2603,Dog Extra,Covers veterinary care for dogs. Level: extra.,IPID-DOG-2603,pet,1800,150000,active,K106,2026-11-06T08:00:00Z
+P10035,CAT-2603,Cat Extra,Covers veterinary care for cats. Level: extra.,IPID-CAT-2603,pet,1500,100000,active,K106,2026-11-14T09:00:00Z
+P10036,CVN-2603,Caravan Extra,Covers the caravan and what is in it. Level: extra.,IPID-CVN-2603,vehicle,2000,500000,active,K104,2026-11-29T05:00:00Z
+P10037,HOM-2604,Home contents Large,Covers your belongings at home and away. Level: large.,,home,1500,1600000,active,K105,2026-11-21T21:00:00Z
+P10038,HSE-2604,House Large,"Covers the building, the plot and fixed fittings. Level: large.",IPID-HSE-2604,home,3000,12800000,closed,K107,2026-11-29T08:00:00Z
+P10039,HOL-2604,Holiday home Large,Covers a second home and what is in it. Level: large.,IPID-HOL-2604,home,3000,6400000,active,K105,2026-11-07T13:00:00Z
+P10040,CAR-2604,Car Large,Covers damage to the car and liability in traffic. Level: large.,IPID-CAR-2604,vehicle,3000,960000,active,K100,2026-10-25T16:00:00Z
+P10041,MCY-2604,Motorcycle Large,Covers damage to the motorcycle and liability in traffic. Level: large.,IPID-MCY-2604,vehicle,4000,400000,active,K102,2026-11-25T15:00:00Z
+P10042,BOT-2604,Boat Large,,IPID-BOT-2604,vehicle,2500,800000,active,K103,2026-11-18T23:00:00Z
+P10043,TRV-2604,Travel Large,"Covers illness, delay and lost luggage when travelling. Level: large.",IPID-TRV-2604,travel,1000,3200000,active,K101,2026-11-13T10:00:00Z
+P10044,ACC-2604,Accident Large,Covers lasting injury after an accident. Level: large.,IPID-ACC-2604,accident,0,2400000,active,K101,2026-11-25T04:00:00Z
+P10045,CHD-2604,Child Large,Covers illness and accidents for children. Level: large.,IPID-CHD-2604,accident,0,4000000,active,K101,2026-11-08T06:00:00Z
+P10046,DOG-2604,Dog Large,Covers veterinary care for dogs. Level: large.,,pet,1800,192000,active,K106,2026-11-26T07:00:00Z
+P10047,CAT-2604,Cat Large,Covers veterinary care for cats. Level: large.,IPID-CAT-2604,pet,1500,128000,active,K106,2026-11-06T23:00:00Z
+P10048,CVN-2604,Caravan Large,Covers the caravan and what is in it. Level: large.,IPID-CVN-2604,vehicle,2000,640000,active,K104,2026-11-18T04:00:00Z
+P10049,HOM-2605,Home contents Complete,Covers your belongings at home and away. Level: complete.,IPID-HOM-2605,home,1500,2000000,active,K105,2026-11-07T10:00:00Z
+P10050,HSE-2605,House Complete,"Covers the building, the plot and fixed fittings. Level: complete.",IPID-HSE-2605,home,3000,16000000,active,K107,2026-10-27T12:00:00Z
+P10051,HOL-2605,Holiday home Complete,Covers a second home and what is in it. Level: complete.,IPID-HOL-2605,home,3000,8000000,active,K105,2026-11-02T05:00:00Z
+P10052,CAR-2605,Car Complete,Covers damage to the car and liability in traffic. Level: complete.,IPID-CAR-2605,vehicle,3000,1200000,active,K100,2026-11-23T14:00:00Z
+P10053,MCY-2605,Motorcycle Complete,Covers damage to the motorcycle and liability in traffic. Level: complete.,IPID-MCY-2605,vehicle,4000,500000,active,K102,2026-11-26T22:00:00Z
+P10054,BOT-2605,Boat Complete,"Covers the boat, its engine and equipment. Level: complete.",IPID-BOT-2605,vehicle,2500,1000000,active,K103,2026-11-06T12:00:00Z
+P10055,TRV-2605,Travel Complete,"Covers illness, delay and lost luggage when travelling. Level: complete.",,travel,1000,4000000,active,K101,2026-11-06T23:00:00Z
+P10056,ACC-2605,Accident Complete,Covers lasting injury after an accident. Level: complete.,IPID-ACC-2605,accident,0,3000000,active,K101,2026-11-04T01:00:00Z
+P10057,CHD-2605,Child Complete,Covers illness and accidents for children. Level: complete.,IPID-CHD-2605,accident,0,5000000,active,K101,2026-11-23T07:00:00Z
+P10058,DOG-2605,Dog Complete,Covers veterinary care for dogs. Level: complete.,IPID-DOG-2605,pet,1800,240000,active,K106,2026-11-15T10:00:00Z
+P10059,CAT-2605,Cat Complete,Covers veterinary care for cats. Level: complete.,IPID-CAT-2605,pet,1500,160000,active,K106,2026-11-27T04:00:00Z
+P10060,CVN-2605,Caravan Complete,Covers the caravan and what is in it. Level: complete.,IPID-CVN-2605,vehicle,2000,800000,active,K104,2026-11-07T23:00:00Z
+`,"runtime/lineage-events/2026-11-30.ndjson":`{"eventType":"COMPLETE","eventTime":"2026-11-28T08:56:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000a21"},"job":{"namespace":"nordvik","name":"claim-intake","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"claims.report"}],"outputs":[{"namespace":"skada","name":"intake.report"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T08:56:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000021"},"job":{"namespace":"nordvik","name":"claim-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"skada","name":"claims.claim"}],"outputs":[{"namespace":"online","name":"account.claim"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T09:25:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000036"},"job":{"namespace":"nordvik","name":"partner-assignment-import","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"granit","name":"agreements.partner"}],"outputs":[{"namespace":"villkor","name":"master.product"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T10:40:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000030"},"job":{"namespace":"nordvik","name":"profile-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"purchase.application"}],"outputs":[{"namespace":"relation","name":"profile.customer"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T11:03:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000003"},"job":{"namespace":"nordvik","name":"product-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_id":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"product_id"}]},"title":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"name"}]},"coverage_code":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"coverage_code"}]},"category":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"category"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T13:04:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000033"},"job":{"namespace":"nordvik","name":"sales-mart-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"dialog","name":"desk.sale"}],"outputs":[{"namespace":"dataplatform","name":"gold.sales"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T14:53:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000015"},"job":{"namespace":"nordvik","name":"adviser-rate-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"dialog","name":"desk.product","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T17:00:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000012"},"job":{"namespace":"nordvik","name":"rate-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T17:20:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000027"},"job":{"namespace":"nordvik","name":"purchase-handoff","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"purchase.application"}],"outputs":[{"namespace":"granit","name":"policy.policy_header"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T17:44:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000018"},"job":{"namespace":"nordvik","name":"product-performance-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_performance"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T18:06:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000024"},"job":{"namespace":"nordvik","name":"calculator-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"catalogue.item"}],"outputs":[{"namespace":"kalkyl","name":"products"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T22:34:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000009"},"job":{"namespace":"nordvik","name":"product-performance-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_performance"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T02:29:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000006"},"job":{"namespace":"nordvik","name":"adviser-product-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"dialog","name":"desk.product","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_no":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"product_id"}]},"terms_code":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"coverage_code"}]},"document":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"ipid_ref"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T15:12:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000023"},"job":{"namespace":"nordvik","name":"calculator-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"catalogue.item"}],"outputs":[{"namespace":"kalkyl","name":"products"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T15:32:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000039"},"job":{"namespace":"nordvik","name":"rate-fast-path","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"kalkyl","name":"products","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T16:02:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000035"},"job":{"namespace":"nordvik","name":"partner-assignment-import","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"granit","name":"agreements.partner"}],"outputs":[{"namespace":"villkor","name":"master.product"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T16:36:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000a20"},"job":{"namespace":"nordvik","name":"claim-intake","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"claims.report"}],"outputs":[{"namespace":"skada","name":"intake.report"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T16:36:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000020"},"job":{"namespace":"nordvik","name":"claim-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"skada","name":"claims.claim"}],"outputs":[{"namespace":"online","name":"account.claim"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T17:10:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000032"},"job":{"namespace":"nordvik","name":"sales-mart-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"dialog","name":"desk.sale"}],"outputs":[{"namespace":"dataplatform","name":"gold.sales"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T17:46:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000002"},"job":{"namespace":"nordvik","name":"product-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_id":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"product_id"}]},"title":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"name"}]},"coverage_code":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"coverage_code"}]},"category":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"category"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T18:07:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000014"},"job":{"namespace":"nordvik","name":"adviser-rate-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"dialog","name":"desk.product","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T18:53:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000011"},"job":{"namespace":"nordvik","name":"rate-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T19:14:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000008"},"job":{"namespace":"nordvik","name":"product-performance-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_performance"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T20:33:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000029"},"job":{"namespace":"nordvik","name":"profile-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"purchase.application"}],"outputs":[{"namespace":"relation","name":"profile.customer"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T01:57:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000026"},"job":{"namespace":"nordvik","name":"purchase-handoff","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"purchase.application"}],"outputs":[{"namespace":"granit","name":"policy.policy_header"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T04:03:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000017"},"job":{"namespace":"nordvik","name":"product-performance-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_performance"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T04:50:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000005"},"job":{"namespace":"nordvik","name":"adviser-product-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"dialog","name":"desk.product","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_no":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"product_id"}]},"terms_code":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"coverage_code"}]},"document":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"ipid_ref"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T15:35:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000004"},"job":{"namespace":"nordvik","name":"adviser-product-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"dialog","name":"desk.product","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_no":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"product_id"}]},"terms_code":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"coverage_code"}]},"document":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"ipid_ref"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T16:35:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000007"},"job":{"namespace":"nordvik","name":"product-performance-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_performance"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T19:01:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000022"},"job":{"namespace":"nordvik","name":"calculator-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"catalogue.item"}],"outputs":[{"namespace":"kalkyl","name":"products"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T19:36:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000010"},"job":{"namespace":"nordvik","name":"rate-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T19:56:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000a19"},"job":{"namespace":"nordvik","name":"claim-intake","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"claims.report"}],"outputs":[{"namespace":"skada","name":"intake.report"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T19:56:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000019"},"job":{"namespace":"nordvik","name":"claim-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"skada","name":"claims.claim"}],"outputs":[{"namespace":"online","name":"account.claim"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T20:12:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000013"},"job":{"namespace":"nordvik","name":"adviser-rate-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"dialog","name":"desk.product","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T00:11:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000031"},"job":{"namespace":"nordvik","name":"sales-mart-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"dialog","name":"desk.sale"}],"outputs":[{"namespace":"dataplatform","name":"gold.sales"}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T00:14:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000037"},"job":{"namespace":"nordvik","name":"offering-file-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"villkor","name":"master.offering"}],"outputs":[{"namespace":"dialog","name":"desk.product"}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T00:15:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000016"},"job":{"namespace":"nordvik","name":"product-performance-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_performance"}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T02:45:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000028"},"job":{"namespace":"nordvik","name":"profile-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"purchase.application"}],"outputs":[{"namespace":"relation","name":"profile.customer"}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T03:15:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000001"},"job":{"namespace":"nordvik","name":"product-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_id":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"product_id"}]},"title":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"name"}]},"coverage_code":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"coverage_code"}]},"category":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"category"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T04:57:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000038"},"job":{"namespace":"nordvik","name":"rate-fast-path","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"kalkyl","name":"products","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T05:43:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000025"},"job":{"namespace":"nordvik","name":"purchase-handoff","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"purchase.application"}],"outputs":[{"namespace":"granit","name":"policy.policy_header"}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T06:09:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000034"},"job":{"namespace":"nordvik","name":"partner-assignment-import","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"granit","name":"agreements.partner"}],"outputs":[{"namespace":"villkor","name":"master.product"}]}
 `,"runtime/quality-results/README.md":"Quality results are computed from `runtime/fixtures` every time the engine runs, so there is nothing stored here to go stale.\n`npm run arch:views` writes the latest computed results to `views/generated/quality-results.json`. Results from an external quality tool would be placed in this folder. That importer is in the backlog.\n","pipelines/scenarios/a-healthy.yaml":`id: healthy
 letter: A
 name: Healthy architecture
-summary: Product information flows from the PIM to every channel as declared. The contract is kept, the data passes its rules and the events were seen.
+summary: Product information flows from the catalogue to online, advisers and analysis as declared. The contract is kept, the data passes its rules and the events were seen.
 view: /lineage?info=io-product
 look:
   - The Product flows are marked as declared and observed.
@@ -2568,15 +2654,15 @@ ops: []
 `,"pipelines/scenarios/b-quality.yaml":`id: quality-degradation
 letter: B
 name: Data quality degradation
-summary: A price import goes wrong. Some prices are empty and some are a hundred times too high. The rules find it in the data, and the graph shows who is affected.
+summary: A rate import goes wrong. Some premiums are empty and some are far too high. The rules find it in the data, and the graph shows who is affected.
 view: /change
 look:
-  - Three price rules fail. Open Data quality to see the rows.
-  - The data no longer matches the Price contract, because the amount is required.
-  - Impact follows the price from the price list to the channels and value streams.
+  - Three premium rate rules fail. Open Data quality to see the rows.
+  - The data no longer matches the Premium rate contract, because the premium is required.
+  - Impact follows the rate from the rate table to the channels and value streams.
 ops:
-  - { op: csv-set, file: runtime/fixtures/price.csv, where: { column: product_id, in: [P10004, P10011, P10018, P10025, P10032, P10039, P10046, P10053, P10060] }, column: amount, value: '' }
-  - { op: csv-set, file: runtime/fixtures/price.csv, where: { column: product_id, in: [P10006, P10017, P10028, P10039, P10050] }, column: amount, value: '9900' }
+  - { op: csv-set, file: runtime/fixtures/premium-rate.csv, where: { column: product_id, in: [P10004, P10011, P10018, P10025, P10032, P10039, P10046, P10053, P10060] }, column: premium, value: '' }
+  - { op: csv-set, file: runtime/fixtures/premium-rate.csv, where: { column: product_id, in: [P10006, P10017, P10028, P10039, P10050] }, column: premium, value: '9900' }
 `,"pipelines/scenarios/c-drift.yaml":`id: architecture-drift
 letter: C
 name: Architecture drift
@@ -2595,40 +2681,40 @@ ops:
       producer: https://example.invalid/synthetic-collector
       schemaURL: https://openlineage.io/spec/2-0-2/OpenLineage.json
       run: { runId: 00000000-0000-4000-8000-0000000000c1 }
-      job: { namespace: fjallviol, name: audience-export, facets: { troi_transformation: { _producer: https://example.invalid/synthetic-collector, _schemaURL: https://troi.se/schemas/architecture-hub/transformation-facet, type: copy } } }
+      job: { namespace: nordvik, name: audience-export, facets: { troi_transformation: { _producer: https://example.invalid/synthetic-collector, _schemaURL: https://troi.se/schemas/architecture-hub/transformation-facet, type: copy } } }
       inputs: [{ namespace: relation, name: profile.customer }]
       outputs: [{ namespace: brevduva, name: audience.member }]
 `,"pipelines/scenarios/d-breaking-contract.yaml":`id: breaking-contract
 letter: D
 name: Breaking contract change
-summary: Someone proposes to remove the EAN from the Product contract. Consumers that use it are named before anything is deployed.
+summary: Someone proposes to remove the coverage code from the Product contract. Claims are settled against it. Consumers that use it are named before anything is deployed.
 view: /change
 look:
-  - Online, tills and warehouse use the attribute. The other three consumers do not.
+  - Online, advisers and claims use the attribute. The other four consumers do not.
   - Two quality rules measure a field the contract no longer carries.
   - The generated SAD for Product distribution changes by itself.
   - Put the attribute back in the editor and the verdict clears.
 ops:
-  - { op: remove, entity: dc-product, path: 'schema[ean]' }
+  - { op: remove, entity: dc-product, path: 'schema[coverage_code]' }
 `,"pipelines/scenarios/e-replace-application.yaml":`id: application-replacement
 letter: E
 name: Application replacement
-summary: Flora takes over from Katalog PIM. Every reference moves, and the assessment shows who has to be involved and what is still open.
+summary: Klara takes over from Villkor Catalogue. Every reference moves, and the assessment shows who has to be involved and what is still open.
 view: /change
 look:
   - Two target goals are reached. See Architecture direction.
   - Consumers stay on the same contract, so the change is risky and not breaking.
-  - The solution Product distribution still lists the old PIM. Its document shows that as the next thing to update.
+  - The solution Product distribution still lists the old catalogue. Its document shows that as the next thing to update.
 ops:
-  - { op: replace-references, from: app-pim, to: app-pim-next, except: [target-architectures, risks, exceptions, solutions.yaml] }
-  - { op: set, entity: app-pim, path: lifecycle.status, value: retired }
-  - { op: set, entity: app-pim-next, path: lifecycle.status, value: active }
+  - { op: replace-references, from: app-catalogue, to: app-catalogue-next, except: [target-architectures, risks, exceptions, solutions.yaml] }
+  - { op: set, entity: app-catalogue, path: lifecycle.status, value: retired }
+  - { op: set, entity: app-catalogue-next, path: lifecycle.status, value: active }
 `,"pipelines/scenarios/f-solution-documents.yaml":`id: solution-documents
 letter: F
 name: Solution architecture generation
-summary: A complete Solution Architecture Document and Environment Build View for Online checkout, generated from the model.
-view: /solutions/sol-online-checkout?tab=sad
-solution: sol-online-checkout
+summary: A complete Solution Architecture Document and Environment Build View for Online purchase and claims, generated from the model.
+view: /solutions/sol-digital-service?tab=sad
+solution: sol-digital-service
 look:
   - Eighteen sections, and section 18 lists what the model does not say.
   - The environment is derived from classification, requirements, policies and reference architecture.
@@ -2637,107 +2723,107 @@ ops: []
 `,"pipelines/scenarios/g-ai-model-swap.yaml":`id: ai-model-swap
 letter: G
 name: New model for an AI system
-summary: The customer service assistant is moved to a cheaper hosted model, and is allowed to cancel orders by itself.
+summary: The claims assistant is moved to a cheaper hosted model, and is allowed to approve payments by itself.
 view: /change
 look:
-  - The hosted model is cleared for Internal. Orders and customers are Confidential.
-  - A write tool on the order connector would run with no approval.
-  - The undeclared use of cancel_order disappears, because it is now declared. One check improves while two get worse.
+  - The hosted model is cleared for Internal. Claims and customers are Confidential.
+  - A write tool on the claims connector would run with no approval.
+  - The undeclared use of approve_payment disappears, because it is now declared. One check improves while two get worse.
 ops:
-  - { op: set, entity: ai-service-assistant, path: models, value: [model-text-cloud] }
-  - { op: append, entity: ai-service-assistant, path: 'connectors[mcp-orders].tools', value: cancel_order }
-  - { op: set, entity: ai-service-assistant, path: autonomy, value: acts-alone }
+  - { op: set, entity: ai-claims-assistant, path: models, value: [model-text-cloud] }
+  - { op: append, entity: ai-claims-assistant, path: 'connectors[mcp-claims].tools', value: approve_payment }
+  - { op: set, entity: ai-claims-assistant, path: autonomy, value: acts-alone }
 `,"pipelines/scenarios/h-raise-classification.yaml":`id: raise-classification
 letter: H
 name: Higher classification
-summary: Order is raised to Restricted, since what a person buys at a pharmacy can reveal their health.
+summary: Claim is raised to Restricted, since a claim for an injury can reveal a person's health.
 view: /change
 look:
-  - Every application, AI model and integration that handles orders is tested against the new level.
+  - Every application, AI model and integration that handles claims is tested against the new level.
   - No standard environment profile allows Restricted information.
 ops:
-  - { op: set, entity: io-order, path: classification, value: cls-restricted }
+  - { op: set, entity: io-claim, path: classification, value: cls-restricted }
 `,"pipelines/scenarios/i-remove-integration.yaml":`id: remove-integration
 letter: I
 name: Remove an integration
-summary: The stock events are removed. References to the integration break, and that stops the change at validation.
+summary: The claim updates are removed. References to the integration break, and that stops the change at validation.
 view: /change
 look:
   - Validation names each place that still refers to the integration.
   - Impact is calculated on the baseline, where the integration still exists.
 ops:
-  - { op: remove-entity, entity: int-inventory-events }
+  - { op: remove-entity, entity: int-claim-events }
 `,"pipelines/scenarios/j-new-consumer.yaml":`id: new-consumer
 letter: J
 name: A new consumer
-summary: Search starts to read prices straight from the price events. The flow that was found at runtime gets declared.
+summary: The quote calculator starts to read premiums straight from the rate events. The flow that was found at runtime gets declared.
 view: /change
 look:
-  - The undeclared flow from Price Engine to Search is resolved.
+  - The undeclared flow from the rate table to the quote calculator is resolved.
   - Nothing breaks, and the new consumer is in the contract.
 ops:
-  - { op: append, entity: int-price-events, path: targets, value: app-search }
-  - { op: append, entity: dc-price, path: consumers, value: { application: app-search, purpose: Prices in search results, uses: [product_id, channel, amount], acceptsMajor: 1 } }
-  - { op: add-entity, file: architecture/declared-lineage.yaml, kind: DeclaredLineage, value: { id: lin-price-search, name: Prices to search index, from: da-price-list, to: da-search-index, information: [io-price], integration: int-price-events, transformation: copy, attributes: [{ from: amount, to: price }] } }
+  - { op: append, entity: int-rate-events, path: targets, value: app-calculator }
+  - { op: append, entity: dc-rate, path: consumers, value: { application: app-calculator, purpose: Quick premium estimate, uses: [product_id, channel, premium], acceptsMajor: 1 } }
+  - { op: add-entity, file: architecture/declared-lineage.yaml, kind: DeclaredLineage, value: { id: lin-rate-calculator, name: Rates to quote calculator, from: da-rate-table, to: da-calculator-index, information: [io-rate], integration: int-rate-events, transformation: copy, attributes: [{ from: premium, to: from_premium }] } }
 `},baseline:{"architecture/adrs/0001-events-for-product.md":`---
 id: adr-0001-events-for-product
 name: Distribute product information as events
 status: accepted
 date: '2025-03-14'
-owner: team-assortment
-relatesTo: [int-product-events, evt-product-changed, io-product, app-pim, sol-product-distribution]
+owner: team-product
+relatesTo: [int-product-events, evt-product-changed, io-product, app-catalogue, sol-product-distribution]
 ---
 ## Context
-Stores received product changes a day after the website. Each consumer had its own file.
+Advisers and claims handlers received new terms a day after the website. Each consumer had its own file.
 
 ## Decision
 Product changes are published once, as events through the broker, under the Product contract.
 
 ## Alternatives
 - **Keep the nightly files.** Cheap, and the delay stays.
-- **Let consumers call the Product API.** Simple, but every consumer then depends on the PIM being up.
+- **Let consumers call the Product API.** Simple, but a claim could then not be checked while the catalogue is down.
 
 ## Consequences
-Consumers can be added without touching the PIM. Each consumer has to keep its own copy current.
-`,"architecture/adrs/0002-price-separate.md":`---
-id: adr-0002-price-separate
-name: Price is its own information object
+Consumers can be added without touching the catalogue. Each consumer has to keep its own copy current.
+`,"architecture/adrs/0002-rate-separate.md":`---
+id: adr-0002-rate-separate
+name: Premium rate is its own information object
 status: accepted
 date: '2025-05-02'
-owner: team-assortment
-relatesTo: [io-price, dc-price, app-pricing, int-price-events]
+owner: team-product
+relatesTo: [io-rate, dc-rate, app-rating, int-rate-events]
 ---
 ## Context
-Price was an attribute of product. It changes far more often and has another owner.
+The premium was an attribute of the product. It changes far more often than the terms and has another owner.
 
 ## Decision
-Price has its own owner, contract and event.
+Premium rates have their own owner, contract and event.
 
 ## Alternatives
-- **Keep price in the product event.** One event fewer, and every price change republishes the product.
+- **Keep the premium in the product event.** One event fewer, and every rate change republishes the terms.
 
 ## Consequences
-Consumers combine two streams. A price can arrive before its product, so referential integrity is measured.
-`,"architecture/adrs/0003-replace-katalog.md":`---
-id: adr-0003-replace-katalog
-name: Replace Katalog PIM with Flora
+Consumers combine two streams. A rate can arrive before its product, so referential integrity is measured.
+`,"architecture/adrs/0003-replace-villkor.md":`---
+id: adr-0003-replace-villkor
+name: Replace Villkor Catalogue with Klara
 status: proposed
 date: '2026-10-20'
-owner: team-assortment
-relatesTo: [app-pim, app-pim-next, init-flora, sol-product-distribution-target]
+owner: team-product
+relatesTo: [app-catalogue, app-catalogue-next, init-klara, sol-product-distribution-target]
 ---
 ## Context
-Support for Katalog PIM ends on 30 June 2027.
+Support for Villkor Catalogue ends on 30 June 2027.
 
 ## Decision
-Flora PIM takes over as producer of the Product contract. The contract stays the same so consumers do not have to change at the same time.
+Klara Catalogue takes over as producer of the Product contract. The contract stays the same so consumers do not have to change at the same time.
 
 ## Alternatives
 - **Extend support.** Available for one year, at a price, with no fixes.
-- **Move product data into the ERP.** Removes a system and puts catalogue work in a tool built for finance.
+- **Move products into policy administration.** Removes a system and ties every new product to the release calendar of the oldest one.
 
 ## Consequences
-The two systems run in parallel for a period, and only one of them may produce at a time.
+The two systems run in parallel for a period, and only one of them may produce at a time. Terms for closed products have to move too, because old policies still lead to claims.
 `,"architecture/adrs/0004-schema-is-metamodel.md":`---
 id: adr-0004-schema-is-metamodel
 name: One schema drives validation and the graph
@@ -2764,7 +2850,7 @@ name: Contracts are inspired by ODCS, not compliant with it
 status: accepted
 date: '2026-12-06'
 owner: team-architecture
-relatesTo: [dc-product, dc-price, dc-inventory]
+relatesTo: [dc-product, dc-rate, dc-claim, dc-claim-report]
 ---
 ## Context
 The Open Data Contract Standard is the obvious open format. The demo also needs things it does not centre on: which attributes each consumer uses, and which major version it accepts.
@@ -2856,52 +2942,67 @@ AI systems, models, MCP connectors and processing activities are ordinary entiti
 Raising a classification shows at once which models may no longer see the information. The AI Act risk class and the legal basis are recorded judgements by the owner. The hub checks that they exist and does not decide whether they are right.
 `,"architecture/ai-inventory.yaml":`# The AI inventory: systems, models and MCP connectors.
 AISystem:
-  - id: ai-product-writer
+  - id: ai-terms-writer
     name: Product text assistant
-    purpose: Drafts product descriptions for editors to review.
+    purpose: Drafts plain-language product descriptions from the terms, for editors to review.
     status: in-use
-    owner: team-assortment
-    application: app-pim
-    capabilities: [cap-product-information]
+    owner: team-product
+    application: app-catalogue
+    capabilities: [cap-product-terms]
     models: [model-text-cloud]
     connectors: [{ connector: mcp-catalogue, tools: [search_products, propose_description] }]
     information: [io-product]
     autonomy: suggests
-    humanOversight: An editor approves every text before it is published.
+    humanOversight: A product manager approves every text before it is published.
     riskClass: limited
     riskRationale: Generates text for customers and makes no decision about a person.
-  - id: ai-service-assistant
-    name: Customer service assistant
-    purpose: Finds orders and proposes answers to customer service staff.
+  - id: ai-claims-assistant
+    name: Claims assistant
+    purpose: Summarises claims and proposes the next step to claims handlers.
     status: pilot
-    owner: team-commerce
-    application: app-ecom
-    capabilities: [cap-order-management]
+    owner: team-claims
+    application: app-claims
+    capabilities: [cap-claim-settlement]
     models: [model-text-private]
-    connectors: [{ connector: mcp-orders, tools: [get_order, change_delivery] }]
-    information: [io-order, io-customer]
-    processingActivities: [proc-customer-service]
+    connectors: [{ connector: mcp-claims, tools: [get_claim, request_documents] }]
+    information: [io-claim, io-customer]
+    processingActivities: [proc-claims-handling]
     autonomy: acts-with-approval
-    humanOversight: Staff approve every change to an order.
+    humanOversight: A claims handler approves every change and makes every decision on cover.
     riskClass: limited
-    riskRationale: Supports staff. Assessed again if it starts answering customers directly.
-  - id: ai-demand-forecast
-    name: Demand forecast
-    purpose: Forecasts demand per product and location for replenishment.
+    riskRationale: Supports staff and decides nothing. Assessed again if it starts to decide on payments.
+  - id: ai-claims-forecast
+    name: Claims cost forecast
+    purpose: Forecasts claims cost per product, for reserves and pricing.
     status: in-use
-    owner: team-supply
+    owner: team-data
     application: app-data-platform
     capabilities: [cap-insight]
     models: [model-forecast]
-    information: [io-inventory, io-product]
+    information: [io-claim, io-product]
+    processingActivities: [proc-portfolio-analysis]
     autonomy: suggests
-    humanOversight: A planner confirms orders above a limit.
+    humanOversight: An actuary sets the reserves. The forecast is one of several inputs.
     riskClass: minimal
+  - id: ai-fraud-signals
+    name: Fraud signals
+    purpose: Points out claims that an investigator should look at.
+    status: in-use
+    owner: team-claims
+    application: app-claims
+    capabilities: [cap-fraud-detection]
+    models: [model-fraud]
+    information: [io-claim, io-policy]
+    processingActivities: [proc-fraud-prevention]
+    autonomy: suggests
+    humanOversight: An investigator looks at every signal. A signal alone never stops a payment.
+    riskClass: limited
+    riskRationale: The owner's judgement. Assessed again if a score starts to affect cover or premium.
   # Deliberate deviations: no owner, no risk class, no oversight, confidential
   # data in a model cleared for Internal, and no processing activity.
   - id: ai-campaign-targeting
     name: Campaign targeting
-    purpose: Selects which customers receive a campaign.
+    purpose: Selects which customers are offered more insurance.
     status: pilot
     application: app-marketing
     capabilities: [cap-campaigns]
@@ -2912,32 +3013,33 @@ AISystem:
 AIModel:
   - { id: model-text-cloud, name: Text model as a service, type: large-language-model, provider: Fictional provider A, version: '2026-09', hosting: saas, region: eu, trainsOnInput: false, clearance: cls-internal, owner: team-data, lifecycle: { status: active, endOfLife: '2027-09-30' } }
   - { id: model-text-private, name: Text model in own cloud, type: large-language-model, provider: Open weights, version: '3.1', hosting: own-cloud, region: eu-north, trainsOnInput: false, clearance: cls-confidential, owner: team-data, lifecycle: { status: active } }
-  - { id: model-forecast, name: Demand model, type: forecasting, provider: Built in-house, version: 4.2.0, hosting: own-cloud, region: eu-north, trainsOnInput: true, clearance: cls-internal, owner: team-data, lifecycle: { status: active } }
+  - { id: model-forecast, name: Claims cost model, type: forecasting, provider: Built in-house, version: 4.2.0, hosting: own-cloud, region: eu-north, trainsOnInput: true, clearance: cls-confidential, owner: team-data, lifecycle: { status: active } }
+  - { id: model-fraud, name: Fraud model, type: classifier, provider: Built in-house, version: 2.0.1, hosting: own-cloud, region: eu-north, trainsOnInput: true, clearance: cls-confidential, owner: team-data, lifecycle: { status: active } }
 MCPConnector:
   - id: mcp-catalogue
     name: Catalogue connector
-    application: app-pim
+    application: app-catalogue
     publisher: internal
     transport: streamable-http
     authentication: oauth2-client-credentials
-    owner: team-assortment
+    owner: team-product
     status: approved
     tools:
       - { name: search_products, access: read, information: [io-product] }
       - { name: propose_description, access: write, description: Saves a draft and never publishes., information: [io-product] }
-  - id: mcp-orders
-    name: Order connector
-    application: app-erp
+  - id: mcp-claims
+    name: Claims connector
+    application: app-claims
     publisher: internal
     transport: streamable-http
     authentication: oauth2-authorization-code
-    owner: team-erp
+    owner: team-claims
     status: approved
     tools:
-      - { name: get_order, access: read, information: [io-order, io-customer] }
-      - { name: change_delivery, access: write, information: [io-order] }
-      - { name: cancel_order, access: write, information: [io-order] }
-  # Deliberate deviation: community server, shared key, nobody owns it.
+      - { name: get_claim, access: read, information: [io-claim, io-customer] }
+      - { name: request_documents, access: write, description: Asks the customer for receipts or photos., information: [io-claim] }
+      - { name: approve_payment, access: write, description: Pays out on a claim., information: [io-claim] }
+  # Deliberate deviation: community server, no authentication, nobody owns it.
   - id: mcp-crm-community
     name: CRM community connector
     application: app-crm
@@ -2949,7 +3051,7 @@ MCPConnector:
       - { name: export_segment, access: read, information: [io-customer] }
       - { name: update_profile, access: write, information: [io-customer] }
 `,"architecture/api-specs/customer.openapi.yaml":`openapi: 3.1.0
-info: { title: Customer API, version: 3.0.0, description: Synthetic specification for the fictional Fjällviol Pharmacy. }
+info: { title: Customer API, version: 3.0.0, description: Synthetic specification for the fictional Nordvik Insurance. }
 paths:
   /customers/{customerId}:
     get:
@@ -2959,19 +3061,19 @@ paths:
       responses:
         '200': { description: Found }
         '404': { description: Not found }
-`,"architecture/api-specs/order.openapi.yaml":`openapi: 3.1.0
-info: { title: Order API, version: 1.4.0, description: Synthetic specification for the fictional Fjällviol Pharmacy. }
+`,"architecture/api-specs/policy.openapi.yaml":`openapi: 3.1.0
+info: { title: Policy API, version: 1.4.0, description: Synthetic specification for the fictional Nordvik Insurance. }
 paths:
-  /orders/{orderId}:
+  /policies/{policyId}:
     get:
-      operationId: getOrder
+      operationId: getPolicy
       parameters:
-        - { name: orderId, in: path, required: true, schema: { type: string } }
+        - { name: policyId, in: path, required: true, schema: { type: string } }
       responses:
         '200': { description: Found }
         '404': { description: Not found }
 `,"architecture/api-specs/product.openapi.yaml":`openapi: 3.1.0
-info: { title: Product API, version: 2.1.0, description: Synthetic specification for the fictional Fjällviol Pharmacy. }
+info: { title: Product API, version: 2.1.0, description: Synthetic specification for the fictional Nordvik Insurance. }
 paths:
   /products/{productId}:
     get:
@@ -2982,84 +3084,88 @@ paths:
         '200': { description: Found }
         '404': { description: Not found }
 `,"architecture/applications.yaml":`Application:
-  - id: app-erp
-    name: Granit ERP
-    type: erp
-    description: Finance, purchasing and supplier records. Receives orders for invoicing.
+  - id: app-policy-admin
+    name: Granit Policy Admin
+    type: policy-administration
+    description: Policies, renewals, invoicing and agreements with claims partners. The oldest system in the house.
     criticality: critical
-    owner: team-erp
-    domain: dom-supply
-    capabilities: [cap-supplier-management, cap-order-management]
-    valueStreams: [vs-supply-chain, vs-assortment, vs-digital-commerce]
+    owner: team-policy
+    domain: dom-policy
+    capabilities: [cap-policy-administration, cap-partner-management]
+    valueStreams: [vs-customer, vs-claims, vs-digital-sales, vs-advised-sales]
     hosting: on-premises
     lifecycle: { status: active, endOfLife: '2030-12-31' }
     clearance: cls-confidential
-  - id: app-pim
-    name: Katalog PIM
-    type: pim
-    description: Legacy product information management. Masters product descriptions and assortment.
+  - id: app-catalogue
+    name: Villkor Catalogue
+    type: product-catalogue
+    description: Legacy product catalogue. Masters products, terms and which channel may sell what.
     criticality: critical
-    owner: team-assortment
-    domain: sub-catalogue
-    capabilities: [cap-product-information, cap-assortment-planning]
-    valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales]
+    owner: team-product
+    domain: sub-terms
+    capabilities: [cap-product-terms, cap-offering]
+    valueStreams: [vs-product, vs-digital-sales, vs-advised-sales]
     hosting: on-premises
     lifecycle: { status: phase-out, endOfLife: '2027-06-30' }
     clearance: cls-internal
-  - id: app-pim-next
-    name: Flora PIM
-    type: pim
-    description: Planned cloud replacement for Katalog PIM.
+  - id: app-catalogue-next
+    name: Klara Catalogue
+    type: product-catalogue
+    description: Planned cloud replacement for Villkor Catalogue.
     criticality: high
-    owner: team-assortment
-    domain: sub-catalogue
-    capabilities: [cap-product-information, cap-assortment-planning]
-    valueStreams: [vs-assortment]
+    owner: team-product
+    domain: sub-terms
+    capabilities: [cap-product-terms, cap-offering]
+    valueStreams: [vs-product]
     hosting: saas
     lifecycle: { status: planned }
     clearance: cls-internal
-    replaces: app-pim
-  - id: app-pricing
-    name: Price Engine
-    type: pricing
+    replaces: app-catalogue
+  - id: app-rating
+    name: Rating Engine
+    type: rating
+    description: Calculates premiums. Masters the base rates.
     criticality: critical
-    owner: team-assortment
-    domain: sub-pricing
-    capabilities: [cap-pricing]
-    valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales]
+    owner: team-product
+    domain: sub-rating
+    capabilities: [cap-rating]
+    valueStreams: [vs-product, vs-digital-sales, vs-advised-sales]
     hosting: cloud
     lifecycle: { status: active }
     clearance: cls-internal
-  - id: app-ecom
-    name: Fjällviol Online
-    type: e-commerce
+  - id: app-online
+    name: Nordvik Online
+    type: online-sales
+    description: Where customers get a quote, buy, report a claim and follow it.
     criticality: critical
-    owner: team-commerce
-    domain: dom-commerce
-    capabilities: [cap-online-sales, cap-product-discovery, cap-order-management]
-    valueStreams: [vs-digital-commerce, vs-customer-experience]
+    owner: team-online
+    domain: dom-online
+    capabilities: [cap-online-purchase, cap-quotation, cap-claim-reporting]
+    valueStreams: [vs-digital-sales, vs-customer, vs-claims]
     hosting: cloud
     lifecycle: { status: active }
     clearance: cls-confidential
-  - id: app-pos
-    name: Disk POS
-    type: pos
+  - id: app-adviser
+    name: Dialog Adviser Desk
+    type: adviser-desk
+    description: What advisers use when they talk to a customer.
     criticality: critical
-    owner: team-store
-    domain: dom-store
-    capabilities: [cap-store-checkout, cap-loyalty]
-    valueStreams: [vs-store-sales, vs-customer-experience]
+    owner: team-advice
+    domain: dom-advice
+    capabilities: [cap-advised-sales, cap-benefits]
+    valueStreams: [vs-advised-sales, vs-customer]
     hosting: on-premises
     lifecycle: { status: active, endOfLife: '2029-12-31' }
     clearance: cls-confidential
-  - id: app-wms
-    name: Lager WMS
-    type: wms
+  - id: app-claims
+    name: Skada Claims
+    type: claims
+    description: Claims from first report to last payment.
     criticality: critical
-    owner: team-supply
-    domain: sub-warehouse
-    capabilities: [cap-warehousing, cap-inventory-visibility]
-    valueStreams: [vs-supply-chain]
+    owner: team-claims
+    domain: sub-settlement
+    capabilities: [cap-claim-settlement, cap-claim-reporting, cap-fraud-detection]
+    valueStreams: [vs-claims]
     hosting: on-premises
     lifecycle: { status: active, endOfLife: '2028-12-31' }
     clearance: cls-confidential
@@ -3069,8 +3175,8 @@ paths:
     criticality: high
     owner: team-customer
     domain: dom-customer
-    capabilities: [cap-customer-profile, cap-loyalty]
-    valueStreams: [vs-customer-experience, vs-store-sales, vs-digital-commerce]
+    capabilities: [cap-customer-profile, cap-benefits]
+    valueStreams: [vs-customer, vs-advised-sales, vs-digital-sales]
     hosting: saas
     lifecycle: { status: active }
     clearance: cls-confidential
@@ -3081,39 +3187,41 @@ paths:
     owner: team-customer
     domain: dom-customer
     capabilities: [cap-campaigns]
-    valueStreams: [vs-customer-experience]
+    valueStreams: [vs-customer]
     hosting: saas
     lifecycle: { status: active }
     clearance: cls-internal
-  - id: app-search
-    name: Hitta Search
-    type: search
+  - id: app-calculator
+    name: Kalkyl Quotes
+    type: quote
+    description: The quick premium estimate on the website, before the customer has said who they are.
     criticality: medium
-    owner: team-commerce
-    domain: dom-commerce
-    capabilities: [cap-product-discovery]
-    valueStreams: [vs-digital-commerce]
+    owner: team-online
+    domain: dom-online
+    capabilities: [cap-quotation]
+    valueStreams: [vs-digital-sales]
     hosting: saas
     lifecycle: { status: active }
     clearance: cls-internal
   # Deliberate deviation: critical, nobody owns it, and it is past end of life.
-  - id: app-supplier-portal
-    name: Supplier Portal
+  - id: app-partner-portal
+    name: Claims Partner Portal
     type: portal
+    description: Where workshops and tradespeople send their details and agreements.
     criticality: critical
-    domain: dom-supply
-    capabilities: [cap-supplier-management]
-    valueStreams: [vs-supply-chain]
+    domain: sub-partners
+    capabilities: [cap-partner-management]
+    valueStreams: [vs-claims]
     hosting: on-premises
     lifecycle: { status: active, endOfLife: '2026-03-31' }
     clearance: cls-internal
-  - id: app-marketplace
-    name: Partner marketplace
+  - id: app-comparison
+    name: Comparison site
     type: external
-    description: External reseller reading the public product API.
+    description: External site that compares insurance and reads the public product API.
     criticality: low
-    owner: team-commerce
-    domain: dom-commerce
+    owner: team-online
+    domain: dom-online
     hosting: external
     lifecycle: { status: active }
     clearance: cls-public
@@ -3151,172 +3259,211 @@ paths:
     owner: team-data
     domain: dom-platform
     capabilities: [cap-insight]
-    valueStreams: [vs-assortment, vs-supply-chain]
+    valueStreams: [vs-product, vs-claims]
     hosting: cloud
     lifecycle: { status: active }
     clearance: cls-confidential
 ApplicationComponent:
-  - { id: cmp-ecom-storefront, name: Storefront, application: app-ecom, technology: React, responsibility: Renders catalogue and product pages. }
-  - { id: cmp-ecom-checkout, name: Checkout service, application: app-ecom, technology: Node.js, responsibility: 'Basket, payment hand-off and order placement.' }
-  - { id: cmp-ecom-catalogue, name: Catalogue projection, application: app-ecom, technology: Node.js, responsibility: 'Local read model of product, price and stock built from events.' }
-  - { id: cmp-pim-workbench, name: Enrichment workbench, application: app-pim, technology: Java, responsibility: Where editors complete product descriptions. }
-  - { id: cmp-pim-publisher, name: Product publisher, application: app-pim, technology: Java, responsibility: Emits product change events. }
-  - { id: cmp-pos-terminal, name: Till client, application: app-pos, technology: .NET, responsibility: 'Sale, return and offline operation.' }
+  - { id: cmp-online-web, name: Website and My pages, application: app-online, technology: React, responsibility: 'Shows products, policies and claims.' }
+  - { id: cmp-online-purchase, name: Purchase service, application: app-online, technology: Node.js, responsibility: 'Quote, needs check, signing and purchase.' }
+  - { id: cmp-online-report, name: Claim report service, application: app-online, technology: Node.js, responsibility: Takes the customer's report and passes it to claims. }
+  - { id: cmp-online-catalogue, name: Product projection, application: app-online, technology: Node.js, responsibility: Local read model of products and rates built from events. }
+  - { id: cmp-catalogue-workbench, name: Terms workbench, application: app-catalogue, technology: Java, responsibility: Where product managers write cover and terms. }
+  - { id: cmp-catalogue-publisher, name: Product publisher, application: app-catalogue, technology: Java, responsibility: Emits product change events. }
+  - { id: cmp-claims-cover-check, name: Cover check, application: app-claims, technology: Java, responsibility: Compares the loss with the policy and the coverage code. }
+  - { id: cmp-adviser-client, name: Adviser client, application: app-adviser, technology: .NET, responsibility: 'Advice notes, offers and signing.' }
 `,"architecture/capabilities.yaml":`BusinessCapability:
-  - id: cap-product-information
-    name: Product information management
-    domain: sub-catalogue
-    valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales]
+  - id: cap-product-terms
+    name: Product and terms management
+    domain: sub-terms
+    valueStreams: [vs-product, vs-digital-sales, vs-advised-sales, vs-claims]
     information: [io-product]
-  - id: cap-pricing
-    name: Pricing
-    domain: sub-pricing
-    valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales]
-    information: [io-price, io-product]
-  - id: cap-assortment-planning
-    name: Assortment planning
-    domain: sub-assortment
-    valueStreams: [vs-assortment, vs-store-sales]
-    information: [io-assortment, io-product]
-  - id: cap-supplier-management
-    name: Supplier management
-    domain: dom-supply
-    valueStreams: [vs-supply-chain, vs-assortment]
-    information: [io-supplier]
-  - id: cap-online-sales
-    name: Online sales
-    domain: sub-checkout
-    valueStreams: [vs-digital-commerce]
-    information: [io-product, io-price, io-inventory, io-order]
-  - id: cap-product-discovery
-    name: Product discovery
-    domain: dom-commerce
-    valueStreams: [vs-digital-commerce]
-    information: [io-product, io-price]
-  - id: cap-order-management
-    name: Order management
-    domain: sub-checkout
-    valueStreams: [vs-digital-commerce, vs-supply-chain]
-    information: [io-order]
-  - id: cap-store-checkout
-    name: Store checkout
-    domain: dom-store
-    valueStreams: [vs-store-sales]
-    information: [io-product, io-price]
-  - id: cap-inventory-visibility
-    name: Inventory visibility
-    domain: sub-warehouse
-    valueStreams: [vs-supply-chain, vs-digital-commerce, vs-store-sales]
-    information: [io-inventory]
-  - id: cap-warehousing
-    name: Warehousing
-    domain: sub-warehouse
-    valueStreams: [vs-supply-chain]
-    information: [io-inventory, io-product, io-order]
+  - id: cap-rating
+    name: Rating
+    domain: sub-rating
+    valueStreams: [vs-product, vs-digital-sales, vs-advised-sales]
+    information: [io-rate, io-product]
+  - id: cap-offering
+    name: Channel offering management
+    domain: sub-offering
+    valueStreams: [vs-product, vs-advised-sales]
+    information: [io-offering, io-product]
+  - id: cap-partner-management
+    name: Claims partner management
+    domain: sub-partners
+    valueStreams: [vs-claims, vs-product]
+    information: [io-partner]
+  - id: cap-online-purchase
+    name: Online purchase
+    domain: sub-purchase
+    valueStreams: [vs-digital-sales]
+    information: [io-product, io-rate, io-policy]
+  - id: cap-quotation
+    name: Quotation
+    domain: sub-purchase
+    valueStreams: [vs-digital-sales]
+    information: [io-product, io-rate]
+  - id: cap-policy-administration
+    name: Policy servicing and renewal
+    domain: dom-policy
+    valueStreams: [vs-customer, vs-digital-sales, vs-advised-sales]
+    information: [io-policy]
+  - id: cap-advised-sales
+    name: Advice and sales by phone
+    domain: dom-advice
+    valueStreams: [vs-advised-sales]
+    information: [io-product, io-rate]
+  - id: cap-claim-reporting
+    name: Claim reporting and tracking
+    domain: dom-claims
+    valueStreams: [vs-claims, vs-customer]
+    information: [io-claim]
+  - id: cap-claim-settlement
+    name: Claim settlement
+    domain: sub-settlement
+    valueStreams: [vs-claims]
+    information: [io-claim, io-product, io-policy]
+  - id: cap-fraud-detection
+    name: Fraud detection
+    domain: sub-settlement
+    valueStreams: [vs-claims]
+    information: [io-claim, io-policy]
   - id: cap-customer-profile
     name: Customer profile and consent
     domain: sub-consent
-    valueStreams: [vs-customer-experience, vs-digital-commerce]
+    valueStreams: [vs-customer, vs-digital-sales]
     information: [io-customer]
-  - id: cap-loyalty
-    name: Loyalty
-    domain: sub-loyalty
-    valueStreams: [vs-customer-experience, vs-store-sales]
+  - id: cap-benefits
+    name: Customer benefits
+    domain: sub-benefits
+    valueStreams: [vs-customer, vs-advised-sales]
     information: [io-customer]
   - id: cap-campaigns
     name: Campaign management
     domain: dom-customer
-    valueStreams: [vs-customer-experience]
+    valueStreams: [vs-customer]
     information: [io-customer, io-product]
   - id: cap-insight
-    name: Commercial insight
+    name: Portfolio and claims insight
     domain: dom-platform
-    valueStreams: [vs-assortment, vs-supply-chain]
-    information: [io-product, io-price, io-inventory, io-order]
+    valueStreams: [vs-product, vs-claims]
+    information: [io-product, io-rate, io-claim, io-policy]
 `,"architecture/classifications.yaml":`InformationClassification:
   - { id: cls-public, name: Public, rank: 0, description: Can be shown to anyone. }
   - { id: cls-internal, name: Internal, rank: 1, description: For staff and contracted partners., platformCapabilities: [plat-identity] }
   - { id: cls-confidential, name: Confidential, rank: 2, description: Personal data or commercially sensitive., requires: [nfr-encryption-transit, nfr-encryption-rest], platformCapabilities: [plat-identity, plat-kms, plat-audit-log] }
   - { id: cls-restricted, name: Restricted, rank: 3, description: Health data or other special category data., requires: [nfr-encryption-transit, nfr-encryption-rest, nfr-field-encryption], platformCapabilities: [plat-identity, plat-kms, plat-audit-log, plat-confidential-compute] }
 `,"architecture/data-assets.yaml":`DataAsset:
-  - { id: da-erp-supplier, name: ERP supplier table, application: app-erp, type: table, information: [io-supplier], owner: team-erp, dataset: { namespace: granit, name: purchasing.supplier } }
-  - { id: da-erp-order, name: ERP sales orders, application: app-erp, type: table, information: [io-order, io-customer], owner: team-erp, dataset: { namespace: granit, name: sales.order_header } }
-  - { id: da-pim-product, name: PIM product master, application: app-pim, type: table, information: [io-product], owner: team-assortment, dataset: { namespace: katalog, name: master.product } }
-  - { id: da-pim-assortment, name: PIM assortment, application: app-pim, type: table, information: [io-assortment], owner: team-assortment, dataset: { namespace: katalog, name: master.assortment } }
-  - { id: da-price-list, name: Price list, application: app-pricing, type: table, information: [io-price], owner: team-assortment, dataset: { namespace: price-engine, name: public.price } }
-  - { id: da-wms-stock, name: Stock balance, application: app-wms, type: table, information: [io-inventory], owner: team-supply, dataset: { namespace: lager, name: stock.balance } }
-  - { id: da-ecom-catalogue, name: Online catalogue projection, application: app-ecom, type: table, information: [io-product, io-price, io-inventory], owner: team-commerce, dataset: { namespace: online, name: catalogue.item } }
-  - { id: da-ecom-order, name: Online orders, application: app-ecom, type: table, information: [io-order, io-customer], owner: team-commerce, dataset: { namespace: online, name: checkout.order } }
-  - { id: da-pos-articles, name: Till article cache, application: app-pos, type: table, information: [io-product, io-price], owner: team-store, dataset: { namespace: disk, name: till.article } }
-  - { id: da-pos-sales, name: Store receipts, application: app-pos, type: table, information: [io-order], owner: team-store, dataset: { namespace: disk, name: till.receipt } }
+  - { id: da-policy-partner, name: Claims partner register, application: app-policy-admin, type: table, information: [io-partner], owner: team-policy, dataset: { namespace: granit, name: agreements.partner } }
+  - { id: da-policy-policy, name: Policy register, application: app-policy-admin, type: table, information: [io-policy, io-customer], owner: team-policy, dataset: { namespace: granit, name: policy.policy_header } }
+  - { id: da-catalogue-product, name: Product master, application: app-catalogue, type: table, information: [io-product], owner: team-product, dataset: { namespace: villkor, name: master.product } }
+  - { id: da-catalogue-offering, name: Channel offering, application: app-catalogue, type: table, information: [io-offering], owner: team-product, dataset: { namespace: villkor, name: master.offering } }
+  - { id: da-rate-table, name: Premium rate table, application: app-rating, type: table, information: [io-rate], owner: team-product, dataset: { namespace: rating-engine, name: public.rate } }
+  - { id: da-claims-claim, name: Claims register, application: app-claims, type: table, information: [io-claim], owner: team-claims, dataset: { namespace: skada, name: claims.claim } }
+  - { id: da-claims-intake, name: Claims intake queue, application: app-claims, type: table, information: [io-claim, io-customer], owner: team-claims, dataset: { namespace: skada, name: intake.report } }
+  - { id: da-online-catalogue, name: Online product projection, application: app-online, type: table, information: [io-product, io-rate], owner: team-online, dataset: { namespace: online, name: catalogue.item } }
+  - { id: da-online-purchase, name: Online purchases, application: app-online, type: table, information: [io-policy, io-customer], owner: team-online, dataset: { namespace: online, name: purchase.application } }
+  - { id: da-online-report, name: Online claim reports, application: app-online, type: table, information: [io-claim, io-customer], owner: team-online, dataset: { namespace: online, name: claims.report } }
+  - { id: da-online-claims, name: My claims, application: app-online, type: table, information: [io-claim], owner: team-online, dataset: { namespace: online, name: account.claim } }
+  - { id: da-adviser-products, name: Adviser product cache, application: app-adviser, type: table, information: [io-product, io-rate], owner: team-advice, dataset: { namespace: dialog, name: desk.product } }
+  - { id: da-adviser-sales, name: Adviser sales, application: app-adviser, type: table, information: [io-policy], owner: team-advice, dataset: { namespace: dialog, name: desk.sale } }
   - { id: da-crm-customer, name: Customer profiles, application: app-crm, type: table, information: [io-customer], owner: team-customer, dataset: { namespace: relation, name: profile.customer } }
   - { id: da-marketing-audience, name: Campaign audiences, application: app-marketing, type: table, information: [io-product], owner: team-customer, dataset: { namespace: brevduva, name: audience.member } }
-  - { id: da-search-index, name: Search index, application: app-search, type: index, information: [io-product, io-price], owner: team-commerce, dataset: { namespace: hitta, name: products } }
-  - { id: da-dp-product-360, name: Product 360 table, application: app-data-platform, type: view, information: [io-product, io-price, io-inventory], owner: team-data, dataset: { namespace: dataplatform, name: gold.product_360 } }
-  - { id: da-dp-sales, name: Sales mart, application: app-data-platform, type: view, information: [io-order], owner: team-data, dataset: { namespace: dataplatform, name: gold.sales } }
-`,"architecture/data-contracts/inventory.yaml":`kind: DataContract
+  - { id: da-calculator-index, name: Quote calculator data, application: app-calculator, type: index, information: [io-product, io-rate], owner: team-online, dataset: { namespace: kalkyl, name: products } }
+  - { id: da-dp-product-performance, name: Product performance table, application: app-data-platform, type: view, information: [io-product, io-rate, io-claim], owner: team-data, dataset: { namespace: dataplatform, name: gold.product_performance } }
+  - { id: da-dp-sales, name: Sales mart, application: app-data-platform, type: view, information: [io-policy], owner: team-data, dataset: { namespace: dataplatform, name: gold.sales } }
+`,"architecture/data-contracts/claim-report.yaml":`# No extract is collected for this one yet, so its runtime checks report Unknown.
+kind: DataContract
 apiVersion: troi.se/v1
-id: dc-inventory
-name: Inventory
-description: Stock balance per product and location.
+id: dc-claim-report
+name: Claim report
+description: What a customer tells us when something has happened.
+version: 1.1.0
+status: active
+owner: team-online
+producer: app-online
+consumers:
+  - { application: app-claims, purpose: Opening a claim, uses: [report_id, policy_id, loss_date, loss_type, description], acceptsMajor: 1 }
+informationObjects: [io-claim, io-customer]
+dataAssets: [da-online-report]
+semantics: One row per report, in the customer's own words. It becomes a claim when the claims system has accepted it.
+classification: cls-confidential
+schema:
+  - { name: report_id, type: string, required: true, unique: true }
+  - { name: policy_id, type: string, required: true }
+  - { name: loss_date, type: date, required: true }
+  - { name: loss_type, type: string, required: true, enum: [theft, fire, water, collision, injury, illness, other] }
+  - { name: description, type: string, required: true }
+  - { name: reported_at, type: timestamp, required: true }
+serviceLevels:
+  - { property: latency, target: Received by claims within 1 min }
+compatibility: { mode: backward, noticePeriodDays: 30 }
+nfrs: [nfr-encryption-transit, nfr-encryption-rest]
+`,"architecture/data-contracts/claim.yaml":`kind: DataContract
+apiVersion: troi.se/v1
+id: dc-claim
+name: Claim
+description: Status, reserve and payments per claim.
 version: 1.0.2
 status: active
-owner: team-supply
-producer: app-wms
+owner: team-claims
+producer: app-claims
 consumers:
-  - { application: app-ecom, purpose: Availability promise, uses: [product_id, location_id, on_hand, reserved], acceptsMajor: 1 }
-  - { application: app-erp, purpose: Replenishment, uses: [product_id, location_id, on_hand], acceptsMajor: 1 }
-  - { application: app-data-platform, purpose: Product 360, uses: [product_id, location_id, on_hand, updated_at], acceptsMajor: 1 }
-informationObjects: [io-inventory]
-dataAssets: [da-wms-stock]
-semantics: On hand is what is physically there. Reserved is promised to an order and still on the shelf.
-classification: cls-internal
+  - { application: app-online, purpose: Letting the customer follow the claim, uses: [claim_id, policy_id, status, paid], acceptsMajor: 1 }
+  - { application: app-policy-admin, purpose: Renewal, uses: [claim_id, policy_id, paid], acceptsMajor: 1 }
+  - { application: app-data-platform, purpose: Product performance, uses: [claim_id, product_id, reserve, paid, updated_at], acceptsMajor: 1 }
+informationObjects: [io-claim]
+dataAssets: [da-claims-claim]
+semantics: The reserve is the expected total cost of the claim, including what has been paid. The time says when the claims system last confirmed the row.
+classification: cls-confidential
 schema:
+  - { name: claim_id, type: string, required: true, unique: true, pattern: '^C\\d{6}$' }
+  - { name: policy_id, type: string, required: true }
   - { name: product_id, type: string, required: true, pattern: '^P\\d{5}$' }
-  - { name: location_id, type: string, required: true }
-  - { name: on_hand, type: integer, required: true, minimum: 0 }
-  - { name: reserved, type: integer, required: true, minimum: 0 }
+  - { name: status, type: string, required: true, enum: [reported, assessing, settled] }
+  - { name: reserve, type: integer, required: true, minimum: 0, description: In SEK. }
+  - { name: paid, type: integer, required: true, minimum: 0, description: In SEK. }
   - { name: updated_at, type: timestamp, required: true }
 quality:
-  - { rule: qr-stock-nonnegative, minimum: 99 }
-  - { rule: qr-stock-reserved, minimum: 99 }
-  - { rule: qr-stock-fresh, minimum: 95 }
-  - { rule: qr-stock-product, minimum: 100 }
+  - { rule: qr-claim-reserve, minimum: 99 }
+  - { rule: qr-claim-paid, minimum: 99 }
+  - { rule: qr-claim-fresh, minimum: 95 }
+  - { rule: qr-claim-product, minimum: 100 }
 serviceLevels:
-  - { property: freshness, target: Balance no older than 24 h }
+  - { property: freshness, target: Confirmed within 24 h }
 compatibility: { mode: backward, noticePeriodDays: 30 }
-nfrs: [nfr-encryption-transit]
-`,"architecture/data-contracts/price.yaml":`kind: DataContract
+nfrs: [nfr-encryption-transit, nfr-encryption-rest]
+`,"architecture/data-contracts/premium-rate.yaml":`kind: DataContract
 apiVersion: troi.se/v1
-id: dc-price
-name: Price
-description: Valid price per product and channel.
+id: dc-rate
+name: Premium rate
+description: Valid base premium per product and channel.
 version: 1.3.0
 status: active
-owner: team-assortment
-producer: app-pricing
+owner: team-product
+producer: app-rating
 consumers:
-  - { application: app-ecom, purpose: Display and checkout, uses: [product_id, channel, amount, currency, regular_amount], acceptsMajor: 1 }
-  - { application: app-pos, purpose: Charging the customer, uses: [product_id, channel, amount, currency], acceptsMajor: 1 }
-  - { application: app-data-platform, purpose: Margin analysis, uses: [product_id, channel, amount, regular_amount, updated_at], acceptsMajor: 1 }
-informationObjects: [io-price]
-dataAssets: [da-price-list]
-semantics: The amount is what the customer pays including VAT. The regular amount is the price before any campaign.
+  - { application: app-online, purpose: Quote and purchase, uses: [product_id, channel, premium, currency, list_premium], acceptsMajor: 1 }
+  - { application: app-adviser, purpose: Offers by phone, uses: [product_id, channel, premium, currency], acceptsMajor: 1 }
+  - { application: app-data-platform, purpose: Loss ratio analysis, uses: [product_id, channel, premium, list_premium, updated_at], acceptsMajor: 1 }
+informationObjects: [io-rate]
+dataAssets: [da-rate-table]
+semantics: The premium is per month, before the customer's own risk is added. The list premium is the premium before any discount.
 classification: cls-internal
 schema:
-  - { name: price_id, type: string, required: true, unique: true }
+  - { name: rate_id, type: string, required: true, unique: true }
   - { name: product_id, type: string, required: true, pattern: '^P\\d{5}$' }
-  - { name: channel, type: string, required: true, enum: [online, store] }
-  - { name: amount, type: number, required: true, minimum: 0.01, description: Including VAT. }
+  - { name: channel, type: string, required: true, enum: [online, adviser] }
+  - { name: premium, type: number, required: true, minimum: 0.01, description: Per month. }
   - { name: currency, type: string, required: true, enum: [SEK] }
-  - { name: regular_amount, type: number, required: true }
+  - { name: list_premium, type: number, required: true }
   - { name: updated_at, type: timestamp, required: true }
 quality:
-  - { rule: qr-price-amount, minimum: 99.5 }
-  - { rule: qr-price-range, minimum: 99.5 }
-  - { rule: qr-price-consistent, minimum: 99 }
-  - { rule: qr-price-product, minimum: 100 }
-  - { rule: qr-price-fresh, minimum: 98 }
+  - { rule: qr-rate-premium, minimum: 99.5 }
+  - { rule: qr-rate-range, minimum: 99.5 }
+  - { rule: qr-rate-consistent, minimum: 99 }
+  - { rule: qr-rate-product, minimum: 100 }
+  - { rule: qr-rate-fresh, minimum: 98 }
 serviceLevels:
   - { property: latency, target: p95 < 5 s from change to event }
 compatibility: { mode: backward, noticePeriodDays: 60 }
@@ -3325,87 +3472,91 @@ nfrs: [nfr-encryption-transit, nfr-event-latency]
 # see architecture/adrs/0005-contracts-inspired-by-odcs.md for what differs.
 #
 # This is the file to edit in the live demo. Try:
-#   - remove the \`ean\` attribute
+#   - remove the \`coverage_code\` attribute
 #   - raise the minimum for qr-product-description to 99
-#   - make \`brand\` required
+#   - make \`ipid_ref\` required
 kind: DataContract
 apiVersion: troi.se/v1
 id: dc-product
 name: Product
-description: Product master data as every channel receives it.
+description: Insurance products as every channel and the claims system receive them.
 version: 2.1.0
 status: active
-owner: team-assortment
-producer: app-pim
+owner: team-product
+producer: app-catalogue
 consumers:
-  - { application: app-ecom, purpose: Product pages and search, uses: [product_id, ean, name, description, category, status], acceptsMajor: 2 }
-  - { application: app-pos, purpose: Scanning and receipts, uses: [product_id, ean, name, vat_rate, status], acceptsMajor: 2 }
-  - { application: app-wms, purpose: Goods receipt, uses: [product_id, ean, pack_size], acceptsMajor: 2 }
-  - { application: app-pricing, purpose: Price calculation, uses: [product_id, category, vat_rate], acceptsMajor: 2 }
-  - { application: app-data-platform, purpose: Product 360, uses: [product_id, name, category, supplier_id, updated_at], acceptsMajor: 2 }
-  - { application: app-marketplace, purpose: Partner catalogue, uses: [product_id, name, description], acceptsMajor: 2 }
+  - { application: app-online, purpose: Product pages and purchase, uses: [product_id, coverage_code, name, description, category, status], acceptsMajor: 2 }
+  - { application: app-adviser, purpose: Advice and offers, uses: [product_id, coverage_code, name, standard_excess, status], acceptsMajor: 2 }
+  - { application: app-claims, purpose: Checking what is covered, uses: [product_id, coverage_code, max_sum_insured], acceptsMajor: 2 }
+  - { application: app-policy-admin, purpose: Issuing and renewing policies, uses: [product_id, standard_excess, status], acceptsMajor: 2 }
+  - { application: app-rating, purpose: Premium calculation, uses: [product_id, category, standard_excess], acceptsMajor: 2 }
+  - { application: app-data-platform, purpose: Product performance, uses: [product_id, name, category, partner_id, updated_at], acceptsMajor: 2 }
+  - { application: app-comparison, purpose: Comparing insurance, uses: [product_id, name, description], acceptsMajor: 2 }
 informationObjects: [io-product]
-dataAssets: [da-pim-product]
-semantics: One row per sellable article. A product is the article a customer can buy, not the substance in it.
+dataAssets: [da-catalogue-product]
+semantics: One row per product a customer can buy. The same cover at two levels is two products.
 classification: cls-public
 schema:
   - { name: product_id, type: string, required: true, unique: true, pattern: '^P\\d{5}$', description: Stable internal identity. }
-  - { name: ean, type: string, required: true, unique: true, pattern: '^\\d{13}$', description: GTIN-13 used for scanning. }
+  - { name: coverage_code, type: string, required: true, unique: true, pattern: '^[A-Z]{3}-\\d{4}$', description: Points at the terms. Claims are settled against it. }
   - { name: name, type: string, required: true, description: Customer-facing name. }
   - { name: description, type: string, description: Customer-facing text. }
-  - { name: brand, type: string }
-  - { name: category, type: string, required: true, enum: [self-care, skin-care, vitamins, oral-care, otc-medicine] }
-  - { name: vat_rate, type: number, required: true, minimum: 0, maximum: 25 }
-  - { name: pack_size, type: integer, minimum: 1 }
-  - { name: status, type: string, required: true, enum: [active, discontinued] }
-  - { name: supplier_id, type: string, description: Reference to Supplier. }
+  - { name: ipid_ref, type: string, description: Insurance Product Information Document for the product. }
+  - { name: category, type: string, required: true, enum: [home, vehicle, travel, accident, pet] }
+  - { name: standard_excess, type: number, required: true, minimum: 0, description: What the customer pays of a loss. In SEK. }
+  - { name: max_sum_insured, type: integer, minimum: 1, description: Highest payment for one loss. In SEK. }
+  - { name: status, type: string, required: true, enum: [active, closed], description: Closed means no new sales. Existing policies still apply. }
+  - { name: partner_id, type: string, description: The claims partner that assists first. }
   - { name: updated_at, type: timestamp, required: true }
 quality:
-  - { rule: qr-product-ean, minimum: 100 }
+  - { rule: qr-product-coverage, minimum: 100 }
   - { rule: qr-product-description, minimum: 95 }
-  - { rule: qr-product-ean-format, minimum: 100 }
-  - { rule: qr-product-supplier, minimum: 95 }
+  - { rule: qr-product-coverage-format, minimum: 100 }
+  - { rule: qr-product-partner, minimum: 95 }
 serviceLevels:
   - { property: latency, target: p95 < 5 s from change to event }
   - { property: availability, target: 99.5 % }
 compatibility: { mode: backward, noticePeriodDays: 60 }
 nfrs: [nfr-encryption-transit, nfr-event-latency]
 `,"architecture/data-products.yaml":`DataProduct:
-  - { id: dp-product-360, name: Product 360, owner: team-data, domain: dom-product, purpose: 'One trustworthy view of product, price and stock for analysis and replenishment.', assets: [da-dp-product-360], information: [io-product, io-price, io-inventory], consumers: [app-erp], capabilities: [cap-insight], contract: dc-product }
+  - { id: dp-product-performance, name: Product performance, owner: team-data, domain: dom-product, purpose: 'One trustworthy view of products, premium rates and claims cost, for pricing and renewal.', assets: [da-dp-product-performance], information: [io-product, io-rate, io-claim], consumers: [app-policy-admin], capabilities: [cap-insight], contract: dc-product }
   # Deliberate gap: no contract for the sales data product.
-  - { id: dp-sales-insight, name: Sales insight, owner: team-data, domain: dom-commerce, purpose: Sales by product and channel with no customer identity., assets: [da-dp-sales], information: [io-order], consumers: [app-pricing], capabilities: [cap-insight] }
+  - { id: dp-sales-insight, name: Sales insight, owner: team-data, domain: dom-online, purpose: Policies sold by product and channel with no customer identity., assets: [da-dp-sales], information: [io-policy], consumers: [app-rating], capabilities: [cap-insight] }
 `,"architecture/declared-lineage.yaml":`# Intended information flow between data assets. Compared against
 # runtime/lineage-events, which holds what collectors actually saw.
 DeclaredLineage:
-  - { id: lin-product-ecom, name: Product master to online catalogue, from: da-pim-product, to: da-ecom-catalogue, information: [io-product], integration: int-product-events, transformation: copy, attributes: [{ from: product_id, to: product_id }, { from: name, to: title }, { from: ean, to: ean }, { from: category, to: category }] }
-  - { id: lin-product-pos, name: Product master to tills, from: da-pim-product, to: da-pos-articles, information: [io-product], integration: int-product-events, transformation: filter, attributes: [{ from: product_id, to: article_no }, { from: ean, to: barcode }] }
-  - { id: lin-product-360, name: Product master to Product 360, from: da-pim-product, to: da-dp-product-360, information: [io-product], integration: int-product-events, transformation: enrich }
-  - { id: lin-price-ecom, name: Prices to online catalogue, from: da-price-list, to: da-ecom-catalogue, information: [io-price], integration: int-price-events, transformation: copy, attributes: [{ from: amount, to: price }] }
-  - { id: lin-price-pos, name: Prices to tills, from: da-price-list, to: da-pos-articles, information: [io-price], integration: int-price-events, transformation: copy, attributes: [{ from: amount, to: price }] }
-  - { id: lin-price-360, name: Prices to Product 360, from: da-price-list, to: da-dp-product-360, information: [io-price], integration: int-price-events, transformation: enrich }
-  - { id: lin-stock-ecom, name: Stock to online catalogue, from: da-wms-stock, to: da-ecom-catalogue, information: [io-inventory], integration: int-inventory-events, transformation: aggregate }
-  - { id: lin-stock-360, name: Stock to Product 360, from: da-wms-stock, to: da-dp-product-360, information: [io-inventory], integration: int-inventory-events, transformation: aggregate }
-  - { id: lin-search, name: Online catalogue to search index, from: da-ecom-catalogue, to: da-search-index, information: [io-product, io-price], integration: int-search-index, transformation: filter }
-  - { id: lin-order-erp, name: Online orders to ERP, from: da-ecom-order, to: da-erp-order, information: [io-order, io-customer], integration: int-online-orders, transformation: copy }
-  - { id: lin-customer-crm, name: Online customers to CRM, from: da-ecom-order, to: da-crm-customer, information: [io-customer], integration: int-online-customers, transformation: filter }
-  - { id: lin-store-sales, name: Receipts to sales mart, from: da-pos-sales, to: da-dp-sales, information: [io-order], integration: int-store-sales, transformation: mask }
-  - { id: lin-supplier-pim, name: Supplier items to product master, from: da-erp-supplier, to: da-pim-product, information: [io-supplier], integration: int-supplier-items, transformation: enrich }
-  - { id: lin-assortment-pos, name: Assortment to tills, from: da-pim-assortment, to: da-pos-articles, information: [io-assortment], integration: int-assortment-files, transformation: filter }
-  - { id: lin-loyalty, name: Member status to tills, from: da-crm-customer, to: da-pos-sales, information: [io-customer], integration: int-loyalty-lookup, transformation: filter }
+  - { id: lin-product-online, name: Product master to online, from: da-catalogue-product, to: da-online-catalogue, information: [io-product], integration: int-product-events, transformation: copy, attributes: [{ from: product_id, to: product_id }, { from: name, to: title }, { from: coverage_code, to: coverage_code }, { from: category, to: category }] }
+  - { id: lin-product-adviser, name: Product master to advisers, from: da-catalogue-product, to: da-adviser-products, information: [io-product], integration: int-product-events, transformation: filter, attributes: [{ from: product_id, to: product_no }, { from: coverage_code, to: terms_code }] }
+  - { id: lin-product-performance, name: Product master to Product performance, from: da-catalogue-product, to: da-dp-product-performance, information: [io-product], integration: int-product-events, transformation: enrich }
+  - { id: lin-rate-online, name: Rates to online, from: da-rate-table, to: da-online-catalogue, information: [io-rate], integration: int-rate-events, transformation: copy, attributes: [{ from: premium, to: from_premium }] }
+  - { id: lin-rate-adviser, name: Rates to advisers, from: da-rate-table, to: da-adviser-products, information: [io-rate], integration: int-rate-events, transformation: copy, attributes: [{ from: premium, to: from_premium }] }
+  - { id: lin-rate-performance, name: Rates to Product performance, from: da-rate-table, to: da-dp-product-performance, information: [io-rate], integration: int-rate-events, transformation: enrich }
+  - { id: lin-claim-online, name: Claims to My claims, from: da-claims-claim, to: da-online-claims, information: [io-claim], integration: int-claim-events, transformation: filter }
+  - { id: lin-claim-performance, name: Claims to Product performance, from: da-claims-claim, to: da-dp-product-performance, information: [io-claim], integration: int-claim-events, transformation: aggregate }
+  - { id: lin-claim-report, name: Online reports to claims intake, from: da-online-report, to: da-claims-intake, information: [io-claim, io-customer], integration: int-claim-reports, transformation: copy }
+  - { id: lin-calculator, name: Online products to quote calculator, from: da-online-catalogue, to: da-calculator-index, information: [io-product, io-rate], integration: int-calculator, transformation: filter }
+  - { id: lin-purchase-policy, name: Online purchases to policy register, from: da-online-purchase, to: da-policy-policy, information: [io-policy, io-customer], integration: int-online-purchases, transformation: copy }
+  - { id: lin-customer-crm, name: Online customers to CRM, from: da-online-purchase, to: da-crm-customer, information: [io-customer], integration: int-online-customers, transformation: filter }
+  - { id: lin-adviser-sales, name: Adviser sales to sales mart, from: da-adviser-sales, to: da-dp-sales, information: [io-policy], integration: int-adviser-sales, transformation: mask }
+  - { id: lin-partner-catalogue, name: Claims partners to product master, from: da-policy-partner, to: da-catalogue-product, information: [io-partner], integration: int-partner-assignments, transformation: enrich }
+  - { id: lin-offering-adviser, name: Channel offering to advisers, from: da-catalogue-offering, to: da-adviser-products, information: [io-offering], integration: int-offering-files, transformation: filter }
+  - { id: lin-benefits, name: Benefit level to advisers, from: da-crm-customer, to: da-adviser-sales, information: [io-customer], integration: int-benefits-lookup, transformation: filter }
 `,"architecture/domains.yaml":`Domain:
-  - { id: dom-product, name: Product, type: core, owner: team-assortment, valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales] }
-  - { id: dom-commerce, name: Commerce, type: core, owner: team-commerce, valueStreams: [vs-digital-commerce] }
-  - { id: dom-store, name: Store, type: core, owner: team-store, valueStreams: [vs-store-sales, vs-customer-experience] }
-  - { id: dom-supply, name: Supply, type: supporting, owner: team-supply, valueStreams: [vs-supply-chain, vs-digital-commerce, vs-store-sales] }
-  - { id: dom-customer, name: Customer, type: core, owner: team-customer, valueStreams: [vs-customer-experience, vs-digital-commerce] }
+  - { id: dom-product, name: Product and pricing, type: core, owner: team-product, valueStreams: [vs-product, vs-digital-sales, vs-advised-sales, vs-claims] }
+  - { id: dom-online, name: Online, type: core, owner: team-online, valueStreams: [vs-digital-sales, vs-customer] }
+  - { id: dom-advice, name: Advice, type: core, owner: team-advice, valueStreams: [vs-advised-sales, vs-customer] }
+  - { id: dom-claims, name: Claims, type: core, owner: team-claims, valueStreams: [vs-claims, vs-customer] }
+  - { id: dom-policy, name: Policy administration, type: supporting, owner: team-policy, valueStreams: [vs-customer, vs-digital-sales, vs-advised-sales, vs-claims] }
+  - { id: dom-customer, name: Customer, type: core, owner: team-customer, valueStreams: [vs-customer, vs-digital-sales] }
   - { id: dom-platform, name: Platform, type: generic, owner: team-integration }
 Subdomain:
-  - { id: sub-catalogue, name: Catalogue, domain: dom-product, owner: team-assortment }
-  - { id: sub-pricing, name: Pricing, domain: dom-product, owner: team-assortment }
-  - { id: sub-assortment, name: Assortment, domain: dom-product, owner: team-assortment }
-  - { id: sub-checkout, name: Checkout and orders, domain: dom-commerce, owner: team-commerce }
-  - { id: sub-warehouse, name: Warehouse and stock, domain: dom-supply, owner: team-supply }
-  - { id: sub-loyalty, name: Loyalty, domain: dom-customer, owner: team-customer }
+  - { id: sub-terms, name: Cover and terms, domain: dom-product, owner: team-product }
+  - { id: sub-rating, name: Rating, domain: dom-product, owner: team-product }
+  - { id: sub-offering, name: Channel offering, domain: dom-product, owner: team-product }
+  - { id: sub-purchase, name: Quote and purchase, domain: dom-online, owner: team-online }
+  - { id: sub-settlement, name: Claims settlement, domain: dom-claims, owner: team-claims }
+  - { id: sub-partners, name: Claims partners, domain: dom-claims, owner: team-claims }
+  - { id: sub-benefits, name: Customer benefits, domain: dom-customer, owner: team-customer }
   - { id: sub-consent, name: Profile and consent, domain: dom-customer, owner: team-customer }
 `,"architecture/environments.yaml":`PlatformCapability:
   - { id: plat-container-runtime, name: Container runtime, status: available, owner: team-cloud, configuration: { replicas: 2, rollingUpdate: true } }
@@ -3434,7 +3585,7 @@ Environment:
 `,"architecture/exceptions.yaml":`Exception:
   - { id: exc-customer-contract, name: Customer flow without a contract, reason: CRM vendor delivers contract support in the spring release., owner: team-customer, expires: '2027-04-30', fitnessFunction: ff-critical-flow-contract, entities: [int-online-customers] }
   # Deliberate deviation: no owner, no expiry. An exception that lasts forever is a rule change.
-  - { id: exc-portal-lifecycle, name: Supplier Portal past end of life, reason: No replacement has been chosen., fitnessFunction: ff-lifecycle, entities: [app-supplier-portal] }
+  - { id: exc-portal-lifecycle, name: Claims Partner Portal past end of life, reason: No replacement has been chosen., fitnessFunction: ff-lifecycle, entities: [app-partner-portal] }
 `,"architecture/fitness-functions/design-time.yaml":"# Evaluated from the declared model alone. `mandatory` means a NEW failure stops\n# the pipeline; failures already in the baseline are debt and are reported.\nFitnessFunction:\n  - { id: ff-critical-app-owner, name: Critical applications have an owner, phase: design-time, mandatory: true, check: entity-has-owner, policy: pol-accountable-ownership, parameters: { kind: Application, field: criticality, equals: critical }, question: Who answers when this stops?, remedy: Set `owner` to the team that runs it. }\n  - { id: ff-critical-info-owner, name: Critical information has an owner, phase: design-time, mandatory: true, check: entity-has-owner, policy: pol-accountable-ownership, parameters: { kind: InformationObject, field: critical, equals: true }, question: Who decides what this means?, remedy: Set `owner` to an information owner. }\n  - { id: ff-information-classified, name: Information is classified, phase: design-time, mandatory: true, check: information-classified, policy: pol-classify-information, question: How sensitive is it?, remedy: Set `classification` on the information object. }\n  - { id: ff-critical-flow-contract, name: Critical flows have a contract, phase: design-time, mandatory: true, check: critical-flow-contract, policy: pol-contracts-for-critical-flows, question: What has been promised?, remedy: Add a data contract and reference it from the integration. }\n  - { id: ff-external-api-auth, name: External APIs declare authentication, phase: design-time, mandatory: true, check: external-api-auth, policy: pol-api-security, question: Who can call it?, remedy: Set `authentication` to a mechanism other than none. }\n  - { id: ff-api-specification, name: APIs reference a specification, phase: design-time, mandatory: false, check: api-specification, policy: pol-api-security, question: Can a machine read the interface?, remedy: Add an OpenAPI file and point `specification` at it. }\n  - { id: ff-sensitive-encryption, name: Sensitive flows require encryption, phase: design-time, mandatory: true, check: sensitive-encryption, policy: pol-protect-sensitive-flows, question: Is it protected at its classification?, remedy: Reference the NFRs that the classification requires. }\n  - { id: ff-clearance, name: Information stays within clearance, phase: design-time, mandatory: true, check: clearance, policy: pol-protect-sensitive-flows, question: Is the receiver approved to hold this?, remedy: 'Remove the sensitive information from the flow, or raise the clearance of the application.' }\n  - { id: ff-contract-compatible, name: Contract changes do not break consumers, phase: design-time, mandatory: true, check: contract-compatible, policy: pol-contracts-for-critical-flows, question: Who breaks if this ships?, remedy: 'Keep the attribute, or publish a new major version and get each consumer to accept it.' }\n  - { id: ff-contract-consistent, name: Contracts agree with their rules and lineage, phase: design-time, mandatory: true, check: contract-consistent, policy: pol-contracts-for-critical-flows, question: Does the contract still carry what others read from it?, remedy: Restore the attribute or update the rule / lineage / consumer that refers to it. }\n  - { id: ff-lifecycle, name: Applications are within lifecycle, phase: design-time, mandatory: false, check: lifecycle, policy: pol-lifecycle, question: Is it still supported?, remedy: 'Plan a replacement, or file an exception with an end date.', parameters: { warnWithinDays: 365 } }\n  - { id: ff-exceptions-bounded, name: Exceptions have an owner and an end date, phase: design-time, mandatory: true, check: exceptions-bounded, policy: pol-exceptions-expire, question: When does this stop being an exception?, remedy: Set `owner` and `expires`. }\n  - { id: ff-ai-accountable, name: 'AI systems have an owner, a risk class and oversight', phase: design-time, mandatory: true, check: ai-accountable, policy: pol-responsible-ai, question: Who answers for what it does?, remedy: 'Set `owner`, `riskClass` and `humanOversight` on the AI system.' }\n  - { id: ff-ai-model-clearance, name: AI models are cleared for what they receive, phase: design-time, mandatory: true, check: ai-model-clearance, policy: pol-responsible-ai, question: May this model see this information?, remedy: 'Use a model cleared for the classification, or remove the information.' }\n  - { id: ff-mcp-governed, name: MCP connectors are governed, phase: design-time, mandatory: true, check: mcp-governed, policy: pol-mcp-access, question: 'What can an agent do through it, and as whom?', remedy: 'Set owner and authentication, and require approval for write tools.' }\n  - { id: ff-processing-recorded, name: Personal data has a recorded processing activity, phase: design-time, mandatory: true, check: processing-recorded, policy: pol-lawful-processing, question: 'On what basis, and for how long?', remedy: 'Link a processing activity with legal basis, retention and DPIA status.' }\n","architecture/fitness-functions/runtime.yaml":`# Evaluated against runtime/. No evidence gives Unknown, never Pass.
 FitnessFunction:
   - { id: ff-quality-meets-contract, name: Data quality meets the contract, phase: runtime, mandatory: true, check: quality-meets-contract, policy: pol-contracts-for-critical-flows, question: Is the promise being kept?, remedy: 'Fix the data at source, or renegotiate the minimum with consumers.' }
@@ -3443,193 +3594,207 @@ FitnessFunction:
   - { id: ff-observed-clearance, name: Observed flows respect classification, phase: runtime, mandatory: true, check: observed-clearance, policy: pol-protect-sensitive-flows, question: Has sensitive information reached somewhere it should not?, remedy: 'Stop the flow, then assess what has already been shared.' }
   - { id: ff-ai-use-matches, name: Observed AI use matches the inventory, phase: runtime, mandatory: true, check: ai-use-matches, policy: pol-responsible-ai, question: 'Is AI using models, connectors and tools nobody declared?', remedy: 'Declare the use on the AI system, or remove the access.' }
 `,"architecture/information-objects.yaml":`InformationObject:
-  - { id: io-product, name: Product, definition: 'A sellable article with identity, description and regulatory category.', critical: true, owner: owner-product, domain: sub-catalogue, classification: cls-public, masteredIn: app-pim, policies: [pol-contracts-for-critical-flows] }
-  - { id: io-price, name: Price, definition: 'What a customer pays for a product in a channel during a period.', critical: true, owner: owner-price, domain: sub-pricing, classification: cls-internal, masteredIn: app-pricing, policies: [pol-contracts-for-critical-flows] }
+  - { id: io-product, name: Product, definition: 'An insurance product a customer can buy, with what it covers, its limits and its standard excess.', critical: true, owner: owner-product, domain: sub-terms, classification: cls-public, masteredIn: app-catalogue, policies: [pol-contracts-for-critical-flows] }
+  - { id: io-rate, name: Premium rate, definition: 'The base premium for a product in a channel, before the risk of the individual customer is added.', critical: true, owner: owner-rate, domain: sub-rating, classification: cls-internal, masteredIn: app-rating, policies: [pol-contracts-for-critical-flows] }
   # Deliberate deviation: no classification.
-  - { id: io-assortment, name: Assortment, definition: 'Which products a store or channel carries.', critical: false, owner: owner-product, domain: sub-assortment, masteredIn: app-pim }
-  - { id: io-inventory, name: Inventory, definition: 'Quantity of a product at a location at a point in time.', critical: true, owner: owner-inventory, domain: sub-warehouse, classification: cls-internal, masteredIn: app-wms, policies: [pol-contracts-for-critical-flows] }
-  - { id: io-customer, personalData: true, name: Customer, definition: 'A person with a relationship to the pharmacy, including consent.', critical: true, owner: owner-customer, domain: sub-consent, classification: cls-confidential, masteredIn: app-crm, policies: [pol-protect-sensitive-flows] }
-  - { id: io-order, personalData: true, name: Order, definition: 'A customer commitment to buy. In a pharmacy, what was bought can itself be sensitive.', critical: true, owner: owner-order, domain: sub-checkout, classification: cls-confidential, masteredIn: app-ecom, policies: [pol-protect-sensitive-flows] }
+  - { id: io-offering, name: Channel offering, definition: 'Which products each channel may sell.', critical: false, owner: owner-product, domain: sub-offering, masteredIn: app-catalogue }
+  - { id: io-claim, personalData: true, name: Claim, definition: 'A reported loss, with its status, reserve and payments. A personal injury claim also says something about health.', critical: true, owner: owner-claim, domain: sub-settlement, classification: cls-confidential, masteredIn: app-claims, policies: [pol-contracts-for-critical-flows, pol-protect-sensitive-flows] }
+  - { id: io-customer, personalData: true, name: Customer, definition: 'A person who has, has had or has asked for insurance with us, including consent.', critical: true, owner: owner-customer, domain: sub-consent, classification: cls-confidential, masteredIn: app-crm, policies: [pol-protect-sensitive-flows] }
+  # Called "Insurance policy" because the hub also has architecture policies.
+  - { id: io-policy, personalData: true, name: Insurance policy, definition: 'The agreement with a customer: what is insured, for whom, on what terms and for how long.', critical: true, owner: owner-policy, domain: dom-policy, classification: cls-confidential, masteredIn: app-policy-admin, policies: [pol-protect-sensitive-flows] }
   # Deliberate deviation: critical, and no information owner.
-  - { id: io-supplier, name: Supplier, definition: 'A company products are bought from.', critical: true, domain: dom-supply, classification: cls-internal, masteredIn: app-erp }
+  - { id: io-partner, name: Claims partner, definition: 'A company that repairs, replaces or assists on our behalf after a loss.', critical: true, domain: sub-partners, classification: cls-internal, masteredIn: app-policy-admin }
 `,"architecture/integrations.yaml":`Integration:
   - id: int-product-events
     name: Product changes to consumers
-    source: app-pim
-    targets: [app-ecom, app-pos, app-wms, app-data-platform]
+    source: app-catalogue
+    targets: [app-online, app-adviser, app-claims, app-policy-admin, app-data-platform]
     pattern: publish-subscribe
     mediatedBy: app-broker
     protocol: Kafka
     frequency: On change
     critical: true
-    owner: team-assortment
+    owner: team-product
     information: [io-product]
     event: evt-product-changed
     contract: dc-product
     nfrs: [nfr-encryption-transit, nfr-event-latency]
-  - id: int-price-events
-    name: Price changes to consumers
-    source: app-pricing
-    targets: [app-ecom, app-pos, app-data-platform]
+  - id: int-rate-events
+    name: Premium rates to consumers
+    source: app-rating
+    targets: [app-online, app-adviser, app-data-platform]
     pattern: publish-subscribe
     mediatedBy: app-broker
     protocol: Kafka
     frequency: On change
     critical: true
-    owner: team-assortment
-    information: [io-price]
-    event: evt-price-changed
-    contract: dc-price
+    owner: team-product
+    information: [io-rate]
+    event: evt-rate-changed
+    contract: dc-rate
     nfrs: [nfr-encryption-transit, nfr-event-latency]
-  - id: int-inventory-events
-    name: Stock adjustments to consumers
-    source: app-wms
-    targets: [app-ecom, app-erp, app-data-platform]
+  - id: int-claim-events
+    name: Claim updates to consumers
+    source: app-claims
+    targets: [app-online, app-policy-admin, app-data-platform]
     pattern: publish-subscribe
     mediatedBy: app-broker
     protocol: Kafka
     frequency: On change
     critical: true
-    owner: team-supply
-    information: [io-inventory]
-    event: evt-inventory-adjusted
-    contract: dc-inventory
-    nfrs: [nfr-encryption-transit, nfr-event-latency]
-  - id: int-product-to-pricing
-    name: Product basics to pricing
-    source: app-pim
-    targets: [app-pricing]
+    owner: team-claims
+    information: [io-claim]
+    event: evt-claim-updated
+    contract: dc-claim
+    nfrs: [nfr-encryption-transit, nfr-encryption-rest, nfr-event-latency]
+  - id: int-claim-reports
+    name: Online claim reports to claims
+    source: app-online
+    targets: [app-claims]
+    pattern: rest
+    mediatedBy: app-apim
+    protocol: HTTPS
+    frequency: On change
+    critical: true
+    owner: team-online
+    information: [io-claim, io-customer]
+    contract: dc-claim-report
+    nfrs: [nfr-encryption-transit, nfr-encryption-rest]
+  - id: int-product-to-rating
+    name: Product basics to rating
+    source: app-catalogue
+    targets: [app-rating]
     pattern: rest
     mediatedBy: app-apim
     protocol: HTTPS
     frequency: On demand
-    owner: team-assortment
+    owner: team-product
     information: [io-product]
     api: api-product
     contract: dc-product
     nfrs: [nfr-encryption-transit]
-  - id: int-supplier-items
-    name: Supplier items to PIM
-    source: app-erp
-    targets: [app-pim]
+  - id: int-partner-assignments
+    name: Claims partners to catalogue
+    source: app-policy-admin
+    targets: [app-catalogue]
     pattern: batch
     mediatedBy: app-integration
     protocol: SFTP
     frequency: Nightly
-    owner: team-erp
-    information: [io-supplier, io-product]
+    owner: team-policy
+    information: [io-partner, io-product]
     nfrs: [nfr-encryption-transit]
-  - id: int-assortment-files
-    name: Store assortment files
-    source: app-pim
-    targets: [app-pos]
+  - id: int-offering-files
+    name: Channel offering files
+    source: app-catalogue
+    targets: [app-adviser]
     pattern: batch
     mediatedBy: app-integration
     protocol: SFTP
     frequency: Weekly
-    owner: team-assortment
-    information: [io-assortment]
+    owner: team-product
+    information: [io-offering]
   # Deliberate deviation: critical flow, no data contract.
-  - id: int-online-orders
-    name: Online orders to ERP
-    source: app-ecom
-    targets: [app-erp]
+  - id: int-online-purchases
+    name: Online purchases to policy administration
+    source: app-online
+    targets: [app-policy-admin]
     pattern: rest
     mediatedBy: app-integration
     protocol: HTTPS
     frequency: On change
     critical: true
-    owner: team-commerce
-    information: [io-order, io-customer]
-    api: api-order
+    owner: team-online
+    information: [io-policy, io-customer]
+    api: api-policy
     nfrs: [nfr-encryption-transit, nfr-encryption-rest]
-  - id: int-fulfilment
-    name: Fulfilment requests to warehouse
-    source: app-erp
-    targets: [app-wms]
+  - id: int-cover-check
+    name: Policies to claims for cover check
+    source: app-policy-admin
+    targets: [app-claims]
     pattern: point-to-point
     protocol: Database link
     frequency: Every 5 minutes
-    owner: team-erp
-    information: [io-order]
+    owner: team-policy
+    information: [io-policy]
     nfrs: [nfr-encryption-transit]
   - id: int-online-customers
     name: Online profiles to CRM
-    source: app-ecom
+    source: app-online
     targets: [app-crm]
     pattern: rest
     mediatedBy: app-apim
     protocol: HTTPS
     frequency: On change
     critical: true
-    owner: team-commerce
+    owner: team-online
     information: [io-customer]
     api: api-customer
     nfrs: [nfr-encryption-transit, nfr-encryption-rest]
   # Deliberate deviation: confidential data, no encryption requirement referenced.
-  - id: int-loyalty-lookup
-    name: Loyalty lookup at the till
+  - id: int-benefits-lookup
+    name: Benefits lookup for advisers
     source: app-crm
-    targets: [app-pos]
+    targets: [app-adviser]
     pattern: rest
     mediatedBy: app-apim
     protocol: HTTPS
     frequency: On demand
-    owner: team-store
+    owner: team-advice
     information: [io-customer]
     api: api-customer
-  - id: int-store-sales
-    name: Store sales to data platform
-    source: app-pos
+  - id: int-adviser-sales
+    name: Adviser sales to data platform
+    source: app-adviser
     targets: [app-data-platform]
     pattern: batch
     mediatedBy: app-integration
     protocol: SFTP
     frequency: Hourly
-    owner: team-store
-    information: [io-order]
+    owner: team-advice
+    information: [io-policy]
     nfrs: [nfr-encryption-transit, nfr-encryption-rest]
-  - id: int-search-index
-    name: Catalogue to search
-    source: app-ecom
-    targets: [app-search]
+  - id: int-calculator
+    name: Products and rates to quote calculator
+    source: app-online
+    targets: [app-calculator]
     pattern: rest
     protocol: HTTPS
     frequency: Every 15 minutes
-    owner: team-commerce
-    information: [io-product, io-price]
+    owner: team-online
+    information: [io-product, io-rate]
     nfrs: [nfr-encryption-transit]
-  - id: int-supplier-upload
-    name: Supplier uploads to ERP
-    source: app-supplier-portal
-    targets: [app-erp]
+  - id: int-partner-upload
+    name: Partner uploads to policy administration
+    source: app-partner-portal
+    targets: [app-policy-admin]
     pattern: point-to-point
     protocol: FTP
     frequency: Nightly
-    information: [io-supplier]
-  - id: int-partner-catalogue
-    name: Public catalogue to partners
-    source: app-pim
-    targets: [app-marketplace]
+    information: [io-partner]
+  - id: int-comparison
+    name: Public products to comparison site
+    source: app-catalogue
+    targets: [app-comparison]
     pattern: rest
     mediatedBy: app-apim
     protocol: HTTPS
     frequency: On demand
-    owner: team-commerce
+    owner: team-online
     information: [io-product]
     api: api-product
     contract: dc-product
     nfrs: [nfr-encryption-transit]
 API:
-  - { id: api-product, name: Product API, provider: app-pim, exposure: external, authentication: oauth2-client-credentials, specification: architecture/api-specs/product.openapi.yaml, version: 2.1.0, owner: team-assortment, information: [io-product], contract: dc-product }
-  - { id: api-order, name: Order API, provider: app-erp, exposure: internal, authentication: mutual-tls, specification: architecture/api-specs/order.openapi.yaml, version: 1.4.0, owner: team-erp, information: [io-order, io-customer] }
+  - { id: api-product, name: Product API, provider: app-catalogue, exposure: external, authentication: oauth2-client-credentials, specification: architecture/api-specs/product.openapi.yaml, version: 2.1.0, owner: team-product, information: [io-product], contract: dc-product }
+  - { id: api-policy, name: Policy API, provider: app-policy-admin, exposure: internal, authentication: mutual-tls, specification: architecture/api-specs/policy.openapi.yaml, version: 1.4.0, owner: team-policy, information: [io-policy, io-customer] }
   - { id: api-customer, name: Customer API, provider: app-crm, exposure: internal, authentication: oauth2-authorization-code, specification: architecture/api-specs/customer.openapi.yaml, version: 3.0.0, owner: team-customer, information: [io-customer] }
   # Deliberate deviations: external with no authentication declared, and no specification.
-  - { id: api-stock, name: Store stock API, provider: app-wms, exposure: external, version: 0.9.0, owner: team-supply, information: [io-inventory], contract: dc-inventory }
+  - { id: api-claim-status, name: Claim status API for partners, provider: app-claims, exposure: external, version: 0.9.0, owner: team-claims, information: [io-claim], contract: dc-claim }
 Event:
-  - { id: evt-product-changed, name: ProductChanged, producer: app-pim, channel: product.changed.v2, owner: team-assortment, information: [io-product], contract: dc-product }
-  - { id: evt-price-changed, name: PriceChanged, producer: app-pricing, channel: price.changed.v1, owner: team-assortment, information: [io-price], contract: dc-price }
-  - { id: evt-inventory-adjusted, name: InventoryAdjusted, producer: app-wms, channel: inventory.adjusted.v1, owner: team-supply, information: [io-inventory], contract: dc-inventory }
+  - { id: evt-product-changed, name: ProductChanged, producer: app-catalogue, channel: product.changed.v2, owner: team-product, information: [io-product], contract: dc-product }
+  - { id: evt-rate-changed, name: PremiumRateChanged, producer: app-rating, channel: premium-rate.changed.v1, owner: team-product, information: [io-rate], contract: dc-rate }
+  - { id: evt-claim-updated, name: ClaimUpdated, producer: app-claims, channel: claim.updated.v1, owner: team-claims, information: [io-claim], contract: dc-claim }
 `,"architecture/non-functional-requirements.yaml":`NonFunctionalRequirement:
   - { id: nfr-encryption-transit, name: Encryption in transit, category: security, statement: All traffic uses TLS 1.2 or later., target: TLS >= 1.2, owner: team-cloud, platformCapabilities: [plat-service-mesh] }
   - { id: nfr-encryption-rest, name: Encryption at rest, category: security, statement: Stored data is encrypted with keys the company controls., target: AES-256 with managed keys, owner: team-cloud, platformCapabilities: [plat-kms] }
@@ -3639,7 +3804,7 @@ Event:
   - { id: nfr-availability-999, name: Availability 99.9 %, category: availability, statement: Available around the clock across zones., target: 99.9 %, owner: team-cloud, platformCapabilities: [plat-container-runtime, plat-multi-zone] }
   - { id: nfr-recovery-1h, name: Recovery within one hour, category: recoverability, statement: Service is restored within an hour and at most five minutes of data is lost., target: RTO 1 h / RPO 5 min, owner: team-cloud, platformCapabilities: [plat-backup] }
   # No target: the SAD reports it as missing rather than making one up.
-  - { id: nfr-peak-load, name: Campaign peak load, category: scalability, statement: Checkout keeps working during campaign peaks., owner: team-commerce, platformCapabilities: [plat-autoscaling] }
+  - { id: nfr-peak-load, name: Storm peak load, category: scalability, statement: Claim reporting keeps working when a storm makes everyone report at once., owner: team-online, platformCapabilities: [plat-autoscaling] }
 `,"architecture/policies/policies.yaml":`Policy:
   - { id: pol-accountable-ownership, name: Accountable ownership, category: governance, statement: Critical applications and information have a named owner., owner: team-architecture, principles: [prin-teams-own] }
   - { id: pol-classify-information, name: Classify information, category: information, statement: Every information object is classified so protection can be derived., owner: team-architecture, principles: [prin-least-data] }
@@ -3652,32 +3817,34 @@ Event:
   - { id: pol-responsible-ai, name: Accountable AI, category: governance, statement: 'Every AI system is in the inventory with an owner, a risk class and stated human oversight, and uses only models cleared for its information.', owner: team-architecture, principles: [prin-teams-own, prin-least-data] }
   - { id: pol-mcp-access, name: Governed agent access, category: security, statement: 'Agents reach systems through approved MCP connectors that authenticate. Tools that change something need a person to approve.', owner: team-integration, principles: [prin-least-data], platformCapabilities: [plat-identity, plat-audit-log] }
   - { id: pol-lawful-processing, name: Recorded processing, category: information, statement: 'Personal data is processed only under a recorded activity with purpose, legal basis and retention.', owner: team-customer, principles: [prin-least-data] }
-`,"architecture/processing-activities.yaml":`# Behandlingar: the record of processing activities.
+`,"architecture/processing-activities.yaml":`# Behandlingar: the record of processing activities. Fictional examples, not legal advice.
 ProcessingActivity:
-  - { id: proc-order-fulfilment, name: Order fulfilment, purpose: Deliver what the customer ordered., legalBasis: contract, dataSubjects: [Customers], information: [io-order, io-customer], applications: [app-ecom, app-erp, app-wms], owner: team-commerce, retention: 7 years for accounting records, recipients: [Delivery carriers], thirdCountryTransfer: false, dpia: completed }
-  - { id: proc-customer-service, name: Customer service, purpose: Answer questions about orders., legalBasis: legitimate-interests, dataSubjects: [Customers], information: [io-order, io-customer], applications: [app-ecom, app-crm], owner: team-commerce, retention: 12 months after the case is closed, thirdCountryTransfer: false, dpia: in-progress }
-  - { id: proc-loyalty, name: Loyalty programme, purpose: Recognise members and calculate rewards., legalBasis: consent, dataSubjects: [Members], information: [io-customer, io-order], applications: [app-crm, app-pos], owner: team-customer, retention: 24 months after last activity, thirdCountryTransfer: false, dpia: completed }
+  - { id: proc-policy-administration, name: Policy administration, purpose: 'Enter into, manage and renew insurance agreements.', legalBasis: contract, dataSubjects: [Customers, Insured persons], information: [io-policy, io-customer], applications: [app-online, app-policy-admin], owner: team-policy, retention: 10 years after the policy ends, recipients: [Reinsurers], thirdCountryTransfer: false, dpia: completed }
+  - { id: proc-claims-handling, name: Claims handling, purpose: 'Assess, settle and pay claims.', legalBasis: contract, dataSubjects: [Customers, Injured persons], information: [io-claim, io-policy, io-customer], applications: [app-online, app-claims], owner: team-claims, retention: 10 years after the claim is closed, recipients: [Claims partners], thirdCountryTransfer: false, dpia: in-progress }
+  - { id: proc-fraud-prevention, name: Fraud prevention, purpose: Find claims that need to be investigated., legalBasis: legitimate-interests, dataSubjects: [Customers], information: [io-claim, io-policy], applications: [app-claims], owner: team-claims, retention: 5 years after the investigation, thirdCountryTransfer: false, dpia: completed }
+  - { id: proc-benefits, name: Customer benefits, purpose: Recognise customers with several policies and give the right discount., legalBasis: consent, dataSubjects: [Customers], information: [io-customer, io-policy], applications: [app-crm, app-adviser], owner: team-customer, retention: 24 months after last activity, thirdCountryTransfer: false, dpia: completed }
+  - { id: proc-portfolio-analysis, name: Portfolio analysis, purpose: 'Set reserves and premiums from claims cost.', legalBasis: legitimate-interests, dataSubjects: [Customers], information: [io-claim], applications: [app-data-platform], owner: team-data, retention: 10 years in aggregated form, thirdCountryTransfer: false, dpia: completed }
   # Deliberate gap: no retention and no DPIA status.
-  - { id: proc-sales-analysis, name: Sales analysis, purpose: Understand sales by product and channel., legalBasis: legitimate-interests, dataSubjects: [Customers], information: [io-order], applications: [app-data-platform], owner: team-data, thirdCountryTransfer: false }
-`,"architecture/quality-rules/inventory-and-supplier.yaml":`QualityRule:
-  - { id: qr-stock-nonnegative, name: Stock is never negative, dataAsset: da-wms-stock, informationObject: io-inventory, contract: dc-inventory, dimension: validity, threshold: 99, severity: major, owner: team-supply, frequency: Hourly, check: { type: range, column: on_hand, min: 0 } }
-  - { id: qr-stock-reserved, name: Reserved never exceeds on hand, dataAsset: da-wms-stock, informationObject: io-inventory, contract: dc-inventory, dimension: consistency, threshold: 99, severity: major, owner: team-supply, frequency: Hourly, check: { type: compare, column: reserved, operator: '<=', otherColumn: on_hand } }
-  - { id: qr-stock-fresh, name: Balance updated within 24 hours, dataAsset: da-wms-stock, informationObject: io-inventory, contract: dc-inventory, dimension: freshness, threshold: 95, severity: major, owner: team-supply, frequency: Hourly, check: { type: max-age-hours, column: updated_at, hours: 24 } }
-  - { id: qr-stock-product, name: Stock belongs to a known product, dataAsset: da-wms-stock, informationObject: io-inventory, contract: dc-inventory, dimension: referential-integrity, threshold: 100, severity: major, owner: team-supply, frequency: Daily, check: { type: references, column: product_id, references: da-pim-product, referencesColumn: product_id } }
-  - { id: qr-supplier-country, name: Supplier country is known, dataAsset: da-erp-supplier, informationObject: io-supplier, dimension: completeness, threshold: 95, severity: minor, owner: team-erp, frequency: Weekly, check: { type: not-null, column: country } }
+  - { id: proc-sales-analysis, name: Sales analysis, purpose: Understand sales by product and channel., legalBasis: legitimate-interests, dataSubjects: [Customers], information: [io-policy], applications: [app-data-platform], owner: team-data, thirdCountryTransfer: false }
+`,"architecture/quality-rules/claim-partner-customer.yaml":`QualityRule:
+  - { id: qr-claim-reserve, name: Reserve is never negative, dataAsset: da-claims-claim, informationObject: io-claim, contract: dc-claim, dimension: validity, threshold: 99, severity: major, owner: team-claims, frequency: Hourly, check: { type: range, column: reserve, min: 0 } }
+  - { id: qr-claim-paid, name: Payments never exceed the reserve, dataAsset: da-claims-claim, informationObject: io-claim, contract: dc-claim, dimension: consistency, threshold: 99, severity: major, owner: team-claims, frequency: Hourly, check: { type: compare, column: paid, operator: '<=', otherColumn: reserve } }
+  - { id: qr-claim-fresh, name: Claim confirmed within 24 hours, dataAsset: da-claims-claim, informationObject: io-claim, contract: dc-claim, dimension: freshness, threshold: 95, severity: major, owner: team-claims, frequency: Hourly, check: { type: max-age-hours, column: updated_at, hours: 24 } }
+  - { id: qr-claim-product, name: Claim belongs to a known product, dataAsset: da-claims-claim, informationObject: io-claim, contract: dc-claim, dimension: referential-integrity, threshold: 100, severity: major, owner: team-claims, frequency: Daily, check: { type: references, column: product_id, references: da-catalogue-product, referencesColumn: product_id } }
+  - { id: qr-partner-country, name: Claims partner country is known, dataAsset: da-policy-partner, informationObject: io-partner, dimension: completeness, threshold: 95, severity: minor, owner: team-policy, frequency: Weekly, check: { type: not-null, column: country } }
   # No extract is collected for CRM, so this one reports Unknown and not Pass.
   - { id: qr-customer-consent, name: Consent is recorded for every customer, dataAsset: da-crm-customer, informationObject: io-customer, dimension: completeness, threshold: 100, severity: critical, owner: team-customer, frequency: Daily, check: { type: not-null, column: consent_at } }
-`,"architecture/quality-rules/price.yaml":`QualityRule:
-  - { id: qr-price-amount, name: Every price has an amount, dataAsset: da-price-list, informationObject: io-price, contract: dc-price, dimension: completeness, threshold: 99.5, severity: critical, owner: team-assortment, frequency: On change, check: { type: not-null, column: amount } }
-  - { id: qr-price-range, name: Amount is a plausible price, dataAsset: da-price-list, informationObject: io-price, contract: dc-price, dimension: validity, threshold: 99.5, severity: critical, owner: team-assortment, frequency: On change, check: { type: range, column: amount, min: 1, max: 5000 } }
-  - { id: qr-price-consistent, name: Price never exceeds the regular price, dataAsset: da-price-list, informationObject: io-price, contract: dc-price, dimension: consistency, threshold: 99, severity: critical, owner: team-assortment, frequency: On change, check: { type: compare, column: amount, operator: '<=', otherColumn: regular_amount } }
-  - { id: qr-price-product, name: Price belongs to a known product, dataAsset: da-price-list, informationObject: io-price, contract: dc-price, dimension: referential-integrity, threshold: 100, severity: major, owner: team-assortment, frequency: Daily, check: { type: references, column: product_id, references: da-pim-product, referencesColumn: product_id } }
-  - { id: qr-price-fresh, name: Prices reviewed within 90 days, dataAsset: da-price-list, informationObject: io-price, contract: dc-price, dimension: freshness, threshold: 98, severity: minor, owner: team-assortment, frequency: Daily, check: { type: max-age-hours, column: updated_at, hours: 2160 } }
+`,"architecture/quality-rules/premium-rate.yaml":`QualityRule:
+  - { id: qr-rate-premium, name: Every rate has a premium, dataAsset: da-rate-table, informationObject: io-rate, contract: dc-rate, dimension: completeness, threshold: 99.5, severity: critical, owner: team-product, frequency: On change, check: { type: not-null, column: premium } }
+  - { id: qr-rate-range, name: Premium is plausible, dataAsset: da-rate-table, informationObject: io-rate, contract: dc-rate, dimension: validity, threshold: 99.5, severity: critical, owner: team-product, frequency: On change, check: { type: range, column: premium, min: 1, max: 5000 } }
+  - { id: qr-rate-consistent, name: Premium never exceeds the list premium, dataAsset: da-rate-table, informationObject: io-rate, contract: dc-rate, dimension: consistency, threshold: 99, severity: critical, owner: team-product, frequency: On change, check: { type: compare, column: premium, operator: '<=', otherColumn: list_premium } }
+  - { id: qr-rate-product, name: Rate belongs to a known product, dataAsset: da-rate-table, informationObject: io-rate, contract: dc-rate, dimension: referential-integrity, threshold: 100, severity: major, owner: team-product, frequency: Daily, check: { type: references, column: product_id, references: da-catalogue-product, referencesColumn: product_id } }
+  - { id: qr-rate-fresh, name: Rates reviewed within 90 days, dataAsset: da-rate-table, informationObject: io-rate, contract: dc-rate, dimension: freshness, threshold: 98, severity: minor, owner: team-product, frequency: Daily, check: { type: max-age-hours, column: updated_at, hours: 2160 } }
 `,"architecture/quality-rules/product.yaml":`QualityRule:
-  - { id: qr-product-ean, name: Every product has a unique EAN, dataAsset: da-pim-product, informationObject: io-product, contract: dc-product, dimension: uniqueness, threshold: 100, severity: critical, owner: team-assortment, frequency: On change, check: { type: unique, column: ean } }
-  - { id: qr-product-ean-format, name: EAN has 13 digits, dataAsset: da-pim-product, informationObject: io-product, contract: dc-product, dimension: validity, threshold: 100, severity: critical, owner: team-assortment, frequency: On change, check: { type: pattern, column: ean, pattern: '^\\d{13}$' } }
-  - { id: qr-product-description, name: Products are described, dataAsset: da-pim-product, informationObject: io-product, contract: dc-product, dimension: completeness, threshold: 95, severity: major, owner: team-assortment, frequency: Daily, check: { type: not-null, column: description } }
-  - { id: qr-product-supplier, name: Product points at a known supplier, dataAsset: da-pim-product, informationObject: io-product, contract: dc-product, dimension: referential-integrity, threshold: 95, severity: major, owner: team-assortment, frequency: Daily, check: { type: references, column: supplier_id, references: da-erp-supplier, referencesColumn: supplier_id } }
+  - { id: qr-product-coverage, name: Every product has a unique coverage code, dataAsset: da-catalogue-product, informationObject: io-product, contract: dc-product, dimension: uniqueness, threshold: 100, severity: critical, owner: team-product, frequency: On change, check: { type: unique, column: coverage_code } }
+  - { id: qr-product-coverage-format, name: Coverage code has the right format, dataAsset: da-catalogue-product, informationObject: io-product, contract: dc-product, dimension: validity, threshold: 100, severity: critical, owner: team-product, frequency: On change, check: { type: pattern, column: coverage_code, pattern: '^[A-Z]{3}-\\d{4}$' } }
+  - { id: qr-product-description, name: Products are described, dataAsset: da-catalogue-product, informationObject: io-product, contract: dc-product, dimension: completeness, threshold: 95, severity: major, owner: team-product, frequency: Daily, check: { type: not-null, column: description } }
+  - { id: qr-product-partner, name: Product points at a known claims partner, dataAsset: da-catalogue-product, informationObject: io-product, contract: dc-product, dimension: referential-integrity, threshold: 95, severity: major, owner: team-product, frequency: Daily, check: { type: references, column: partner_id, references: da-policy-partner, referencesColumn: partner_id } }
 `,"architecture/reference-architectures.yaml":`ArchitecturePrinciple:
   - { id: prin-teams-own, name: Teams own their architecture, statement: 'The team that builds it owns its model, contracts and quality.', rationale: Decisions are best where the knowledge is. }
   - { id: prin-contracts, name: Contracts between teams, statement: Teams depend on published contracts and not on each other's databases., rationale: A contract lets both sides change without a meeting. }
@@ -3688,12 +3855,12 @@ ReferenceArchitecture:
   - { id: ref-event-distribution, name: Event-carried distribution, useWhen: One producer and several consumers need the same changes., principles: [prin-events-first, prin-contracts], patterns: [publish-subscribe], platformCapabilities: [plat-event-streaming, plat-observability] }
   - { id: ref-web-channel, name: Internet-facing channel, useWhen: Customers or partners reach the solution over the internet., principles: [prin-least-data], patterns: [rest, publish-subscribe], platformCapabilities: [plat-web-firewall, plat-identity, plat-observability, plat-autoscaling] }
 `,"architecture/risks.yaml":`Risk:
-  - { id: risk-pim-eol, name: PIM support ends before migration is done, likelihood: medium, impact: high, status: mitigating, owner: team-assortment, mitigation: Run Flora in parallel from Q1 2027., affects: [app-pim, sol-product-distribution] }
-  - { id: risk-wrong-price, name: Customers see different prices online and in store, likelihood: medium, impact: high, status: open, owner: team-assortment, mitigation: One price contract with a consistency rule., affects: [io-price, app-ecom, app-pos] }
+  - { id: risk-catalogue-eol, name: Catalogue support ends before migration is done, likelihood: medium, impact: high, status: mitigating, owner: team-product, mitigation: Run Klara in parallel from Q1 2027., affects: [app-catalogue, sol-product-distribution] }
+  - { id: risk-wrong-premium, name: Customers are quoted different premiums online and by an adviser, likelihood: medium, impact: high, status: open, owner: team-product, mitigation: One premium rate contract with a consistency rule., affects: [io-rate, app-online, app-adviser] }
   # Deliberate gap: open risk with no owner and no mitigation.
-  - { id: risk-supplier-ftp, name: Supplier files travel unencrypted, likelihood: high, impact: medium, status: open, affects: [int-supplier-upload, app-supplier-portal] }
-  - { id: risk-order-sensitivity, name: Order content reveals health information, likelihood: medium, impact: high, status: open, owner: team-commerce, mitigation: Assess raising Order to Restricted., affects: [io-order, sol-online-checkout] }
-  - { id: risk-agent-write, name: Service assistant changes an order nobody asked it to change, likelihood: medium, impact: high, status: open, owner: team-commerce, mitigation: Write tools require approval by the agent in customer service., affects: [ai-service-assistant, mcp-orders] }
+  - { id: risk-partner-ftp, name: Partner files travel unencrypted, likelihood: high, impact: medium, status: open, affects: [int-partner-upload, app-partner-portal] }
+  - { id: risk-claim-sensitivity, name: Claims reveal health information, likelihood: medium, impact: high, status: open, owner: team-claims, mitigation: Assess raising Claim to Restricted., affects: [io-claim, sol-digital-service] }
+  - { id: risk-agent-write, name: Claims assistant pays a claim nobody approved, likelihood: medium, impact: high, status: open, owner: team-claims, mitigation: Write tools require approval by a claims handler., affects: [ai-claims-assistant, mcp-claims] }
 `,"architecture/schemas/metamodel.yaml":`# The metamodel. One JSON Schema (2020-12) written as YAML.
 #
 # Every entity kind is a $def. A field that points at another entity carries an
@@ -3860,7 +4027,7 @@ $defs:
     x-prefix: app
     required: [type]
     properties:
-      type: { enum: [erp, pim, e-commerce, pos, wms, crm, api-management, integration-platform, event-broker, data-platform, pricing, search, marketing, portal, external] }
+      type: { enum: [policy-administration, claims, product-catalogue, rating, online-sales, adviser-desk, quote, crm, erp, api-management, integration-platform, event-broker, data-platform, marketing, portal, external] }
       criticality: { enum: [critical, high, medium, low] }
       owner: *owner
       domain: *domain
@@ -4349,28 +4516,28 @@ Solution:
     name: Product distribution
     state: current
     evolvesTo: sol-product-distribution-target
-    purpose: Every channel sells from the same correct product and price information.
-    businessContext: Product and price changes used to reach stores a day after they reached the website. This solution shares them as events under contract.
-    inScope: [Product master data, Price distribution, Store assortment]
-    outOfScope: [Supplier onboarding, Regulated prescription data]
-    businessOwner: Head of Assortment
+    purpose: Sales, advice and claims all work from the same products, terms and premium rates.
+    businessContext: New terms used to reach advisers and claims handlers a day after they reached the website. This solution shares them as events under contract.
+    inScope: [Product master data, Premium rates, Channel offering]
+    outOfScope: [Claims partner onboarding, Individual risk assessment]
+    businessOwner: Head of Products and Terms
     architect: Product domain architect
-    owner: team-assortment
-    valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales]
+    owner: team-product
+    valueStreams: [vs-product, vs-digital-sales, vs-advised-sales]
     domains: [dom-product]
-    capabilities: [cap-product-information, cap-pricing, cap-assortment-planning]
-    applications: [app-pim, app-pricing, app-broker, app-ecom, app-pos]
-    components: [cmp-pim-workbench, cmp-pim-publisher, cmp-ecom-catalogue]
-    information: [io-product, io-price, io-assortment]
-    dataProducts: [dp-product-360]
+    capabilities: [cap-product-terms, cap-rating, cap-offering]
+    applications: [app-catalogue, app-rating, app-broker, app-online, app-adviser]
+    components: [cmp-catalogue-workbench, cmp-catalogue-publisher, cmp-online-catalogue]
+    information: [io-product, io-rate, io-offering]
+    dataProducts: [dp-product-performance]
     apis: [api-product]
-    events: [evt-product-changed, evt-price-changed]
-    integrations: [int-product-events, int-price-events, int-product-to-pricing, int-assortment-files]
-    contracts: [dc-product, dc-price]
-    aiSystems: [ai-product-writer]
+    events: [evt-product-changed, evt-rate-changed]
+    integrations: [int-product-events, int-rate-events, int-product-to-rating, int-offering-files]
+    contracts: [dc-product, dc-rate]
+    aiSystems: [ai-terms-writer]
     functionalRequirements:
-      - { id: FR1, statement: A product change reaches every sales channel without manual work. }
-      - { id: FR2, statement: The same price applies online and in store unless a channel price is set. }
+      - { id: FR1, statement: A change to a product reaches every channel and the claims system without manual work. }
+      - { id: FR2, statement: The same base premium applies online and with an adviser unless a channel rate is set. }
       - { id: FR3, statement: A product with incomplete mandatory information is never published. }
     nfrs: [nfr-encryption-transit, nfr-event-latency, nfr-availability-995, nfr-recovery-1h]
     policies: [pol-contracts-for-critical-flows, pol-api-security]
@@ -4379,136 +4546,138 @@ Solution:
     platformCapabilities: [plat-event-streaming]
     deployment: { runtime: Containers, region: eu-north, exposure: partner }
   - id: sol-product-distribution-target
-    name: Product distribution on Flora
+    name: Product distribution on Klara
     state: target
-    purpose: The same flow, produced by a cloud PIM and with files gone.
-    owner: team-assortment
-    valueStreams: [vs-assortment, vs-digital-commerce, vs-store-sales]
+    purpose: The same flow, produced by a cloud catalogue and with files gone.
+    owner: team-product
+    valueStreams: [vs-product, vs-digital-sales, vs-advised-sales]
     domains: [dom-product]
-    capabilities: [cap-product-information, cap-pricing, cap-assortment-planning]
-    applications: [app-pim-next, app-pricing, app-broker, app-ecom, app-pos]
-    information: [io-product, io-price, io-assortment]
-    integrations: [int-price-events]
-    contracts: [dc-product, dc-price]
+    capabilities: [cap-product-terms, cap-rating, cap-offering]
+    applications: [app-catalogue-next, app-rating, app-broker, app-online, app-adviser]
+    information: [io-product, io-rate, io-offering]
+    integrations: [int-rate-events]
+    contracts: [dc-product, dc-rate]
     nfrs: [nfr-encryption-transit, nfr-event-latency, nfr-availability-999]
     referenceArchitecture: ref-event-distribution
-  - id: sol-online-checkout
-    name: Online checkout
+  - id: sol-digital-service
+    name: Online purchase and claims
     state: current
-    purpose: A customer completes an order online and the warehouse can ship it.
-    businessContext: Orders carry personal data, and what was bought can be sensitive in itself.
-    inScope: [Basket and checkout, Order hand-off, Customer profile update]
-    outOfScope: [Payment processing, Prescription handling]
-    businessOwner: Head of E-commerce
-    owner: team-commerce
-    valueStreams: [vs-digital-commerce, vs-customer-experience, vs-supply-chain]
-    domains: [dom-commerce]
-    capabilities: [cap-online-sales, cap-order-management, cap-customer-profile]
-    applications: [app-ecom, app-erp, app-crm, app-wms, app-apim]
-    components: [cmp-ecom-storefront, cmp-ecom-checkout]
-    information: [io-order, io-customer, io-inventory]
-    apis: [api-order, api-customer]
-    integrations: [int-online-orders, int-online-customers, int-fulfilment, int-inventory-events]
-    contracts: [dc-inventory]
-    aiSystems: [ai-service-assistant]
-    processingActivities: [proc-order-fulfilment, proc-customer-service]
+    purpose: A customer buys cover, reports a claim and follows it without having to call.
+    businessContext: Policies and claims carry personal data, and an injury claim can say something about a person's health.
+    inScope: [Quote and purchase, Claim reporting and tracking, Customer profile update]
+    outOfScope: [Payment processing, Medical assessment]
+    businessOwner: Head of Digital Service
+    owner: team-online
+    valueStreams: [vs-digital-sales, vs-claims, vs-customer]
+    domains: [dom-online, dom-claims]
+    capabilities: [cap-online-purchase, cap-claim-reporting, cap-customer-profile]
+    applications: [app-online, app-policy-admin, app-claims, app-crm, app-apim]
+    components: [cmp-online-web, cmp-online-purchase, cmp-online-report, cmp-claims-cover-check]
+    information: [io-policy, io-claim, io-customer]
+    apis: [api-policy, api-customer]
+    integrations: [int-online-purchases, int-claim-reports, int-claim-events, int-cover-check, int-online-customers]
+    contracts: [dc-claim, dc-claim-report]
+    aiSystems: [ai-claims-assistant]
+    processingActivities: [proc-policy-administration, proc-claims-handling]
     functionalRequirements:
-      - { id: FR1, statement: A customer cannot order a product that is out of stock. }
-      - { id: FR2, statement: Consent choices take effect before the next message is sent. }
+      - { id: FR1, statement: A customer cannot buy a product that is closed for new sales. }
+      - { id: FR2, statement: A reported claim is visible to the customer at once. }
+      - { id: FR3, statement: Consent choices take effect before the next message is sent. }
     nfrs: [nfr-encryption-transit, nfr-encryption-rest, nfr-availability-999, nfr-recovery-1h, nfr-peak-load]
     policies: [pol-protect-sensitive-flows, pol-api-security]
     referenceArchitecture: ref-web-channel
     environments: [env-test, env-prod-internet]
     platformCapabilities: [plat-autoscaling]
     deployment: { runtime: Containers, region: eu-north, exposure: internet }
-  - id: sol-loyalty
-    name: Loyalty in store
+  - id: sol-benefits
+    name: Benefits in the conversation
     state: proposed
-    purpose: Members are recognised and rewarded at the till.
-    owner: team-store
-    valueStreams: [vs-store-sales, vs-customer-experience]
-    domains: [dom-store, dom-customer]
-    capabilities: [cap-loyalty]
-    applications: [app-pos, app-crm, app-apim]
+    purpose: Advisers see which benefits a customer has earned, while they are talking.
+    owner: team-advice
+    valueStreams: [vs-advised-sales, vs-customer]
+    domains: [dom-advice, dom-customer]
+    capabilities: [cap-benefits]
+    applications: [app-adviser, app-crm, app-apim]
     information: [io-customer]
     apis: [api-customer]
-    integrations: [int-loyalty-lookup]
-    processingActivities: [proc-loyalty]
+    integrations: [int-benefits-lookup]
+    processingActivities: [proc-benefits]
     # Deliberately thin: no architect, NFRs, environment or requirements yet.
 `,"architecture/target-architectures.yaml":`# Goals carry an executable measure. Progress is computed from the model.
 TargetArchitecture:
   - id: tgt-2027
-    name: Contract-driven retail 2027
-    description: Product information on a cloud platform, shared as governed events, with no unmanaged side doors.
+    name: Contract-driven insurance 2027
+    description: Products and terms on a cloud platform, shared as governed events, with no unmanaged side doors.
     horizon: '2027-12-31'
     owner: team-architecture
     principles: [prin-contracts, prin-events-first, prin-teams-own]
     goals:
-      - { id: G1, statement: Katalog PIM is retired., measure: { type: application-status, application: app-pim, status: retired } }
-      - { id: G2, statement: Flora PIM is in use., measure: { type: application-status, application: app-pim-next, status: active } }
+      - { id: G1, statement: Villkor Catalogue is retired., measure: { type: application-status, application: app-catalogue, status: retired } }
+      - { id: G2, statement: Klara Catalogue is in use., measure: { type: application-status, application: app-catalogue-next, status: active } }
       - { id: G3, statement: No point-to-point integrations remain., measure: { type: no-pattern, pattern: point-to-point } }
       - { id: G4, statement: Every integration conforms to a data contract., measure: { type: contract-coverage } }
       - { id: G5, statement: Every application has an accountable team., measure: { type: ownership-coverage } }
       - { id: G6, statement: Every integration goes through a shared platform., measure: { type: mediated-by } }
 TransitionInitiative:
-  - { id: init-flora, name: Move to Flora PIM, target: tgt-2027, closes: [G1, G2], owner: team-assortment, due: '2027-06-30', affects: [app-pim, app-pim-next] }
-  - { id: init-order-events, name: Order events, target: tgt-2027, closes: [G3, G4], owner: team-commerce, due: '2027-09-30', affects: [int-online-orders, int-fulfilment] }
+  - { id: init-klara, name: Move to Klara Catalogue, target: tgt-2027, closes: [G1, G2], owner: team-product, due: '2027-06-30', affects: [app-catalogue, app-catalogue-next] }
+  - { id: init-policy-events, name: Policy events, target: tgt-2027, closes: [G3, G4], owner: team-policy, due: '2027-09-30', affects: [int-online-purchases, int-cover-check] }
   # G5 and G6 have no initiative on purpose. The gap analysis says so.
 `,"architecture/teams.yaml":`Team:
-  - { id: team-assortment, name: Assortment team, type: stream-aligned, domain: dom-product, contact: '#team-assortment', repository: fjallviol/assortment }
-  - { id: team-commerce, name: Commerce team, type: stream-aligned, domain: dom-commerce, contact: '#team-commerce', repository: fjallviol/commerce }
-  - { id: team-store, name: Store team, type: stream-aligned, domain: dom-store, contact: '#team-store', repository: fjallviol/store }
-  - { id: team-supply, name: Supply team, type: stream-aligned, domain: dom-supply, contact: '#team-supply', repository: fjallviol/supply }
-  - { id: team-customer, name: Customer team, type: stream-aligned, domain: dom-customer, contact: '#team-customer', repository: fjallviol/customer }
-  - { id: team-erp, name: ERP team, type: complicated-subsystem, domain: dom-supply, contact: '#team-erp' }
+  - { id: team-product, name: Product and pricing team, type: stream-aligned, domain: dom-product, contact: '#team-product', repository: nordvik/product }
+  - { id: team-online, name: Online team, type: stream-aligned, domain: dom-online, contact: '#team-online', repository: nordvik/online }
+  - { id: team-advice, name: Adviser team, type: stream-aligned, domain: dom-advice, contact: '#team-advice', repository: nordvik/advice }
+  - { id: team-claims, name: Claims team, type: stream-aligned, domain: dom-claims, contact: '#team-claims', repository: nordvik/claims }
+  - { id: team-customer, name: Customer team, type: stream-aligned, domain: dom-customer, contact: '#team-customer', repository: nordvik/customer }
+  - { id: team-policy, name: Policy administration team, type: complicated-subsystem, domain: dom-policy, contact: '#team-policy' }
   - { id: team-integration, name: Integration platform team, type: platform, domain: dom-platform, contact: '#platform-integration' }
   - { id: team-data, name: Data platform team, type: platform, domain: dom-platform, contact: '#platform-data' }
   - { id: team-cloud, name: Cloud platform team, type: platform, domain: dom-platform, contact: '#platform-cloud' }
   - { id: team-architecture, name: Architecture enablement, type: enabling, domain: dom-platform, contact: '#architecture' }
 InformationOwner:
-  - { id: owner-product, name: Head of Catalogue, role: Accountable for product meaning and quality, team: team-assortment }
-  - { id: owner-price, name: Pricing Manager, role: Accountable for prices and their validity, team: team-assortment }
-  - { id: owner-inventory, name: Stock Control Manager, role: Accountable for stock balances, team: team-supply }
+  - { id: owner-product, name: Head of Products and Terms, role: 'Accountable for what each product covers, and how it is described', team: team-product }
+  - { id: owner-rate, name: Chief Pricing Actuary, role: Accountable for premium rates and their validity, team: team-product }
+  - { id: owner-claim, name: Head of Claims, role: 'Accountable for claims, reserves and payments', team: team-claims }
   - { id: owner-customer, name: Head of Customer Data, role: Accountable for customer data and consent, team: team-customer }
-  - { id: owner-order, name: Order Flow Manager, role: Accountable for orders from basket to delivery, team: team-commerce }
-`,"architecture/value-streams.yaml":`# Fjällviol Pharmacy is fictional. So is every person, system and number in it.
+  - { id: owner-policy, name: Policy Operations Manager, role: Accountable for policies from purchase to expiry, team: team-policy }
+`,"architecture/value-streams.yaml":`# Nordvik Insurance is fictional. So is every person, system and number in it.
 ValueStream:
-  - id: vs-assortment
-    name: Product and Assortment Management
-    outcome: The right products, correctly described and priced, are available to sell.
-    owner: team-assortment
-    stages: [Source, Describe, Price, List, Retire]
-  - id: vs-digital-commerce
-    name: Digital Commerce
-    outcome: A customer finds, trusts and buys what they need online.
-    owner: team-commerce
-    stages: [Discover, Choose, Check out, Follow up]
-  - id: vs-store-sales
-    name: Physical Store Sales
-    outcome: A customer leaves the store with the right product and the right advice.
-    owner: team-store
-    stages: [Greet, Advise, Sell, Return]
-  - id: vs-supply-chain
-    name: Supply Chain and Logistics
-    outcome: Stock is where demand is, unbroken and in date.
-    owner: team-supply
-    stages: [Forecast, Order, Receive, Store, Deliver]
-  - id: vs-customer-experience
-    name: Customer Experience
-    outcome: Customers are recognised, respected and come back.
+  - id: vs-product
+    name: Product and Pricing
+    outcome: Cover that people need, described so they understand it and priced for the risk.
+    owner: team-product
+    stages: [Assess risk, Design cover, Price, Launch, Close]
+  - id: vs-digital-sales
+    name: Digital Sales
+    outcome: A customer finds, understands and buys the right cover online.
+    owner: team-online
+    stages: [Discover, Quote, Buy, Confirm]
+  - id: vs-advised-sales
+    name: Advised Sales
+    outcome: A customer gets advice that fits their life and the cover to match.
+    owner: team-advice
+    stages: [Listen, Advise, Offer, Sign]
+  - id: vs-claims
+    name: Claims
+    outcome: A customer who has had a loss gets the right help and the right payment, quickly.
+    owner: team-claims
+    stages: [Report, Check cover, Assess, Settle, Recover]
+  - id: vs-customer
+    name: Customer Relationship
+    outcome: Customers are recognised, keep the right cover and choose to renew.
     owner: team-customer
-    stages: [Recognise, Serve, Reward, Listen]
+    stages: [Welcome, Serve, Renew, Listen]
 `,"runtime/ai-usage.yaml":`# Synthetic evidence from a model gateway and MCP proxy logs, one row per
 # combination seen in the window. Content is never collected.
 window: { from: '2026-11-24T08:00:00Z', to: '2026-12-01T08:00:00Z' }
-coverage: [ai-product-writer, ai-service-assistant, ai-demand-forecast]
+coverage: [ai-terms-writer, ai-claims-assistant, ai-claims-forecast, ai-fraud-signals]
 usage:
-  - { system: ai-product-writer, model: model-text-cloud, connector: mcp-catalogue, tool: search_products, calls: 1840, lastSeen: '2026-12-01T07:31:00Z' }
-  - { system: ai-product-writer, model: model-text-cloud, connector: mcp-catalogue, tool: propose_description, calls: 212, lastSeen: '2026-12-01T07:12:00Z' }
-  - { system: ai-service-assistant, model: model-text-private, connector: mcp-orders, tool: get_order, calls: 655, lastSeen: '2026-12-01T07:50:00Z' }
-  # The assistant was declared with get_order and change_delivery only.
-  - { system: ai-service-assistant, model: model-text-private, connector: mcp-orders, tool: cancel_order, calls: 3, lastSeen: '2026-11-29T14:02:00Z' }
-  - { system: ai-demand-forecast, model: model-forecast, calls: 168, lastSeen: '2026-12-01T06:00:00Z' }
+  - { system: ai-terms-writer, model: model-text-cloud, connector: mcp-catalogue, tool: search_products, calls: 1840, lastSeen: '2026-12-01T07:31:00Z' }
+  - { system: ai-terms-writer, model: model-text-cloud, connector: mcp-catalogue, tool: propose_description, calls: 212, lastSeen: '2026-12-01T07:12:00Z' }
+  - { system: ai-claims-assistant, model: model-text-private, connector: mcp-claims, tool: get_claim, calls: 655, lastSeen: '2026-12-01T07:50:00Z' }
+  # The assistant was declared with get_claim and request_documents only.
+  - { system: ai-claims-assistant, model: model-text-private, connector: mcp-claims, tool: approve_payment, calls: 3, lastSeen: '2026-11-29T14:02:00Z' }
+  - { system: ai-claims-forecast, model: model-forecast, calls: 168, lastSeen: '2026-12-01T06:00:00Z' }
+  - { system: ai-fraud-signals, model: model-fraud, calls: 431, lastSeen: '2026-12-01T07:44:00Z' }
 `,"runtime/clock.yaml":`# The moment the synthetic evidence was captured. Freshness, lifecycle dates and
 # exception expiry are evaluated against this and not against today, so the demo
 # gives the same answer next month.
@@ -4518,13 +4687,13 @@ synthetic: true
 # means "it does not happen" (full) or "we would not know" (partial or absent).
 window: { from: '2026-11-24T08:00:00Z', to: '2026-12-01T08:00:00Z' }
 applications:
-  app-pim: full
-  app-pricing: full
-  app-ecom: full
-  app-search: full
+  app-catalogue: full
+  app-rating: full
+  app-online: full
+  app-calculator: full
   app-data-platform: full
-  app-wms: partial
-  app-pos: partial
+  app-claims: partial
+  app-adviser: partial
   app-crm: partial
 `,"runtime/deployments.yaml":`# Synthetic deployment evidence. Nothing here provisions anything.
 deployments:
@@ -4538,7 +4707,7 @@ deployments:
       plat-event-streaming: { schemaRegistry: true, replication: 2 }
       plat-identity: { provider: oidc }
       plat-observability: { openTelemetry: true }
-  - solution: sol-online-checkout
+  - solution: sol-digital-service
     environment: env-prod-internet
     observedAt: '2026-11-30T22:14:00Z'
     region: eu-north
@@ -4550,368 +4719,371 @@ deployments:
       plat-kms: { algorithm: AES-256, rotationDays: 365 }
       plat-web-firewall: { mode: block }
       plat-observability: { openTelemetry: true }
-`,"runtime/fixtures/inventory.csv":`product_id,location_id,on_hand,reserved,updated_at
-P10001,WH1,10,2,2026-12-01T04:00:00Z
-P10001,ST-UME,115,24,2026-11-29T15:00:00Z
-P10002,WH1,16,2,2026-11-30T17:00:00Z
-P10002,ST-UME,156,38,2026-11-30T15:00:00Z
-P10003,WH1,131,17,2026-12-01T01:00:00Z
-P10003,ST-UME,115,17,2026-11-30T15:00:00Z
-P10004,WH1,122,30,2026-11-30T15:00:00Z
-P10004,ST-UME,63,8,2026-11-30T15:00:00Z
-P10005,WH1,143,28,2026-12-01T01:00:00Z
-P10005,ST-UME,35,1,2026-11-30T18:00:00Z
-P10006,WH1,100,10,2026-11-30T17:00:00Z
-P10006,ST-UME,18,3,2026-11-29T01:00:00Z
-P10007,WH1,18,2,2026-12-01T01:00:00Z
-P10007,ST-UME,31,5,2026-12-01T03:00:00Z
-P10008,WH1,36,2,2026-11-30T23:00:00Z
-P10008,ST-UME,119,23,2026-12-01T00:00:00Z
-P10009,WH1,24,3,2026-11-30T19:00:00Z
-P10009,ST-UME,41,3,2026-11-30T10:00:00Z
-P10010,WH1,41,8,2026-11-30T18:00:00Z
-P10010,ST-UME,103,13,2026-11-30T21:00:00Z
-P10011,WH1,50,5,2026-11-30T20:00:00Z
-P10011,ST-UME,23,2,2026-11-29T15:00:00Z
-P10012,WH1,141,28,2026-11-30T17:00:00Z
-P10012,ST-UME,180,24,2026-12-01T07:00:00Z
-P10013,WH1,84,19,2026-11-30T15:00:00Z
-P10013,ST-UME,75,2,2026-11-30T15:00:00Z
-P10014,WH1,28,1,2026-12-01T00:00:00Z
-P10014,ST-UME,21,2,2026-11-30T23:00:00Z
-P10015,WH1,10,1,2026-12-01T02:00:00Z
-P10015,ST-UME,33,4,2026-11-30T18:00:00Z
-P10016,WH1,103,17,2026-12-01T03:00:00Z
-P10016,ST-UME,131,20,2026-11-28T09:00:00Z
-P10017,WH1,22,0,2026-11-30T23:00:00Z
-P10017,ST-UME,176,27,2026-12-01T02:00:00Z
-P10018,WH1,18,0,2026-11-30T23:00:00Z
-P10018,ST-UME,162,16,2026-12-01T05:00:00Z
-P10019,WH1,21,1,2026-11-30T12:00:00Z
-P10019,ST-UME,17,0,2026-11-30T23:00:00Z
-P10020,WH1,116,10,2026-12-01T07:00:00Z
-P10020,ST-UME,141,17,2026-11-30T18:00:00Z
-P10021,WH1,159,2,2026-12-01T03:00:00Z
-P10021,ST-UME,134,10,2026-11-29T09:00:00Z
-P10022,WH1,67,5,2026-12-01T06:00:00Z
-P10022,ST-UME,51,10,2026-11-30T22:00:00Z
-P10023,WH1,78,6,2026-11-30T15:00:00Z
-P10023,ST-UME,74,16,2026-11-30T17:00:00Z
-P10024,WH1,172,17,2026-12-01T02:00:00Z
-P10024,ST-UME,88,8,2026-12-01T07:00:00Z
-P10025,WH1,9,0,2026-12-01T07:00:00Z
-P10025,ST-UME,129,12,2026-11-30T14:00:00Z
-P10026,WH1,131,15,2026-11-30T16:00:00Z
-P10026,ST-UME,114,26,2026-11-27T22:00:00Z
-P10027,WH1,166,31,2026-11-30T18:00:00Z
-P10027,ST-UME,139,32,2026-11-30T19:00:00Z
-P10028,WH1,78,7,2026-12-01T01:00:00Z
-P10028,ST-UME,87,20,2026-12-01T01:00:00Z
-P10029,WH1,35,5,2026-11-30T19:00:00Z
-P10029,ST-UME,13,0,2026-12-01T03:00:00Z
-P10030,WH1,18,2,2026-11-30T11:00:00Z
-P10030,ST-UME,110,1,2026-12-01T02:00:00Z
-P10031,WH1,21,3,2026-11-30T10:00:00Z
-P10031,ST-UME,129,15,2026-11-28T22:00:00Z
-P10032,WH1,177,2,2026-11-30T22:00:00Z
-P10032,ST-UME,117,5,2026-12-01T02:00:00Z
-P10033,WH1,68,0,2026-11-30T17:00:00Z
-P10033,ST-UME,67,10,2026-11-30T20:00:00Z
-P10034,WH1,140,15,2026-11-30T21:00:00Z
-P10034,ST-UME,8,0,2026-11-30T22:00:00Z
-P10035,WH1,91,0,2026-12-01T02:00:00Z
-P10035,ST-UME,85,2,2026-11-30T19:00:00Z
-P10036,WH1,121,16,2026-11-30T23:00:00Z
-P10036,ST-UME,167,32,2026-11-29T01:00:00Z
-P10037,WH1,1,0,2026-12-01T05:00:00Z
-P10037,ST-UME,22,3,2026-12-01T03:00:00Z
-P10038,WH1,150,25,2026-12-01T06:00:00Z
-P10038,ST-UME,5,1,2026-11-30T22:00:00Z
-P10039,WH1,161,5,2026-12-01T00:00:00Z
-P10039,ST-UME,149,9,2026-11-30T15:00:00Z
-P10040,WH1,168,24,2026-11-30T12:00:00Z
-P10040,ST-UME,83,4,2026-11-30T16:00:00Z
-P10041,WH1,72,4,2026-11-30T12:00:00Z
-P10041,ST-UME,11,1,2026-11-28T00:00:00Z
-P10042,WH1,179,8,2026-11-30T15:00:00Z
-P10042,ST-UME,134,1,2026-11-30T15:00:00Z
-P10043,WH1,175,43,2026-11-30T13:00:00Z
-P10043,ST-UME,177,14,2026-11-30T11:00:00Z
-P10044,WH1,21,0,2026-12-01T07:00:00Z
-P10044,ST-UME,34,5,2026-11-30T11:00:00Z
-P10045,WH1,26,6,2026-11-30T19:00:00Z
-P10045,ST-UME,115,1,2026-11-30T14:00:00Z
-P10046,WH1,160,40,2026-12-01T07:00:00Z
-P10046,ST-UME,136,31,2026-11-29T01:00:00Z
-P10047,WH1,67,14,2026-12-01T07:00:00Z
-P10047,ST-UME,17,4,2026-11-30T15:00:00Z
-P10048,WH1,23,4,2026-11-30T10:00:00Z
-P10048,ST-UME,16,2,2026-11-30T16:00:00Z
-P10049,WH1,19,1,2026-11-30T23:00:00Z
-P10049,ST-UME,52,11,2026-12-01T00:00:00Z
-P10050,WH1,166,31,2026-11-30T17:00:00Z
-P10050,ST-UME,97,15,2026-12-01T05:00:00Z
-P10051,WH1,175,2,2026-11-30T22:00:00Z
-P10051,ST-UME,157,12,2026-11-27T23:00:00Z
-P10052,WH1,19,1,2026-11-30T12:00:00Z
-P10052,ST-UME,84,20,2026-11-30T23:00:00Z
-P10053,WH1,177,39,2026-11-30T22:00:00Z
-P10053,ST-UME,145,0,2026-12-01T03:00:00Z
-P10054,WH1,123,15,2026-12-01T06:00:00Z
-P10054,ST-UME,68,3,2026-11-30T10:00:00Z
-P10055,WH1,177,43,2026-12-01T01:00:00Z
-P10055,ST-UME,125,18,2026-11-30T22:00:00Z
-P10056,WH1,118,14,2026-11-30T17:00:00Z
-P10056,ST-UME,30,4,2026-11-29T04:00:00Z
-P10057,WH1,21,0,2026-11-30T16:00:00Z
-P10057,ST-UME,74,2,2026-11-30T17:00:00Z
-P10058,WH1,129,17,2026-11-30T17:00:00Z
-P10058,ST-UME,99,6,2026-12-01T01:00:00Z
-P10059,WH1,19,0,2026-11-30T13:00:00Z
-P10059,ST-UME,36,4,2026-11-30T15:00:00Z
-P10060,WH1,92,19,2026-12-01T03:00:00Z
-P10060,ST-UME,161,17,2026-11-30T15:00:00Z
+`,"runtime/fixtures/claim.csv":`claim_id,policy_id,product_id,status,reserve,paid,updated_at
+C260001,N7104000,P10001,assessing,2800,0,2026-12-01T04:00:00Z
+C260002,N7104037,P10001,settled,2900,2900,2026-11-29T15:00:00Z
+C260003,N7104074,P10002,settled,7100,7100,2026-11-30T17:00:00Z
+C260004,N7104111,P10002,assessing,5000,0,2026-11-30T15:00:00Z
+C260005,N7104148,P10003,settled,5600,5600,2026-12-01T01:00:00Z
+C260006,N7104185,P10003,settled,46800,46800,2026-11-30T15:00:00Z
+C260007,N7104222,P10004,assessing,21900,0,2026-11-30T15:00:00Z
+C260008,N7104259,P10004,assessing,13600,5400,2026-11-30T15:00:00Z
+C260009,N7104296,P10005,reported,14900,0,2026-12-01T01:00:00Z
+C260010,N7104333,P10005,assessing,11700,0,2026-11-30T18:00:00Z
+C260011,N7104370,P10006,settled,10800,10800,2026-11-30T17:00:00Z
+C260012,N7104407,P10006,settled,5900,5900,2026-11-29T01:00:00Z
+C260013,N7104444,P10007,assessing,7200,0,2026-12-01T01:00:00Z
+C260014,N7104481,P10007,reported,6400,0,2026-12-01T03:00:00Z
+C260015,N7104518,P10008,assessing,9100,0,2026-11-30T23:00:00Z
+C260016,N7104555,P10008,reported,6900,0,2026-12-01T00:00:00Z
+C260017,N7104592,P10009,reported,10800,0,2026-11-30T19:00:00Z
+C260018,N7104629,P10009,settled,25600,25600,2026-11-30T10:00:00Z
+C260019,N7104666,P10010,settled,4700,4700,2026-11-30T18:00:00Z
+C260020,N7104703,P10010,settled,13400,13400,2026-11-30T21:00:00Z
+C260021,N7104740,P10011,settled,34900,34900,2026-11-30T20:00:00Z
+C260022,N7104777,P10011,settled,20300,20300,2026-11-29T15:00:00Z
+C260023,N7104814,P10012,assessing,13900,2800,2026-11-30T17:00:00Z
+C260024,N7104851,P10012,assessing,14800,0,2026-12-01T07:00:00Z
+C260025,N7104888,P10013,settled,5600,5600,2026-11-30T15:00:00Z
+C260026,N7104925,P10013,assessing,9400,0,2026-11-30T15:00:00Z
+C260027,N7104962,P10014,settled,21900,21900,2026-12-01T00:00:00Z
+C260028,N7104999,P10014,assessing,2100,0,2026-11-30T23:00:00Z
+C260029,N7105036,P10015,reported,6100,0,2026-12-01T02:00:00Z
+C260030,N7105073,P10015,assessing,10400,2100,2026-11-30T18:00:00Z
+C260031,N7105110,P10016,assessing,3800,1500,2026-12-01T03:00:00Z
+C260032,N7105147,P10016,settled,11600,11600,2026-11-28T09:00:00Z
+C260033,N7105184,P10017,settled,21400,21400,2026-11-30T23:00:00Z
+C260034,N7105221,P10017,assessing,2500,0,2026-12-01T02:00:00Z
+C260035,N7105258,P10018,reported,35900,0,2026-11-30T23:00:00Z
+C260036,N7105295,P10018,reported,12800,0,2026-12-01T05:00:00Z
+C260037,N7105332,P10019,settled,29300,29300,2026-11-30T12:00:00Z
+C260038,N7105369,P10019,settled,5200,5200,2026-11-30T23:00:00Z
+C260039,N7105406,P10020,assessing,14300,0,2026-12-01T07:00:00Z
+C260040,N7105443,P10020,settled,10700,10700,2026-11-30T18:00:00Z
+C260041,N7105480,P10021,reported,8200,0,2026-12-01T03:00:00Z
+C260042,N7105517,P10021,settled,40600,40600,2026-11-29T09:00:00Z
+C260043,N7105554,P10022,reported,11600,0,2026-12-01T06:00:00Z
+C260044,N7105591,P10022,assessing,15700,3100,2026-11-30T22:00:00Z
+C260045,N7105628,P10023,settled,8500,8500,2026-11-30T15:00:00Z
+C260046,N7105665,P10023,assessing,11000,4400,2026-11-30T17:00:00Z
+C260047,N7105702,P10024,settled,16700,16700,2026-12-01T02:00:00Z
+C260048,N7105739,P10024,assessing,8900,0,2026-12-01T07:00:00Z
+C260049,N7105776,P10025,settled,10400,10400,2026-12-01T07:00:00Z
+C260050,N7105813,P10025,settled,3600,3600,2026-11-30T14:00:00Z
+C260051,N7105850,P10026,settled,10300,10300,2026-11-30T16:00:00Z
+C260052,N7105887,P10026,assessing,6000,2400,2026-11-27T22:00:00Z
+C260053,N7105924,P10027,reported,6400,0,2026-11-30T18:00:00Z
+C260054,N7105961,P10027,reported,28100,0,2026-11-30T19:00:00Z
+C260055,N7105998,P10028,settled,19300,19300,2026-12-01T01:00:00Z
+C260056,N7106035,P10028,settled,13800,13800,2026-12-01T01:00:00Z
+C260057,N7106072,P10029,settled,16000,16000,2026-11-30T19:00:00Z
+C260058,N7106109,P10029,assessing,11700,4700,2026-12-01T03:00:00Z
+C260059,N7106146,P10030,settled,19000,19000,2026-11-30T11:00:00Z
+C260060,N7106183,P10030,assessing,6400,1300,2026-12-01T02:00:00Z
+C260061,N7106220,P10031,assessing,18700,7500,2026-11-30T10:00:00Z
+C260062,N7106257,P10031,assessing,7600,3000,2026-11-28T22:00:00Z
+C260063,N7106294,P10032,settled,12500,12500,2026-11-30T22:00:00Z
+C260064,N7106331,P10032,settled,6000,6000,2026-12-01T02:00:00Z
+C260065,N7106368,P10033,assessing,21300,0,2026-11-30T17:00:00Z
+C260066,N7106405,P10033,reported,9600,0,2026-11-30T20:00:00Z
+C260067,N7106442,P10034,settled,6700,6700,2026-11-30T21:00:00Z
+C260068,N7106479,P10034,assessing,16900,6800,2026-11-30T22:00:00Z
+C260069,N7106516,P10035,reported,4000,0,2026-12-01T02:00:00Z
+C260070,N7106553,P10035,reported,13100,0,2026-11-30T19:00:00Z
+C260071,N7106590,P10036,assessing,11600,4600,2026-11-30T23:00:00Z
+C260072,N7106627,P10036,settled,100200,100200,2026-11-29T01:00:00Z
+C260073,N7106664,P10037,settled,5200,5200,2026-12-01T05:00:00Z
+C260074,N7106701,P10037,settled,18800,18800,2026-12-01T03:00:00Z
+C260075,N7106738,P10038,reported,10000,0,2026-12-01T06:00:00Z
+C260076,N7106775,P10038,assessing,2100,800,2026-11-30T22:00:00Z
+C260077,N7106812,P10039,assessing,7400,1500,2026-12-01T00:00:00Z
+C260078,N7106849,P10039,reported,30700,0,2026-11-30T15:00:00Z
+C260079,N7106886,P10040,assessing,4800,1900,2026-11-30T12:00:00Z
+C260080,N7106923,P10040,assessing,9200,0,2026-11-30T16:00:00Z
+C260081,N7106960,P10041,settled,10100,10100,2026-11-30T12:00:00Z
+C260082,N7106997,P10041,assessing,15500,0,2026-11-28T00:00:00Z
+C260083,N7107034,P10042,reported,23000,0,2026-11-30T15:00:00Z
+C260084,N7107071,P10042,settled,5000,5000,2026-11-30T15:00:00Z
+C260085,N7107108,P10043,settled,1800,1800,2026-11-30T13:00:00Z
+C260086,N7107145,P10043,settled,48100,48100,2026-11-30T11:00:00Z
+C260087,N7107182,P10044,settled,8300,8300,2026-12-01T07:00:00Z
+C260088,N7107219,P10044,assessing,10800,2200,2026-11-30T11:00:00Z
+C260089,N7107256,P10045,reported,17100,0,2026-11-30T19:00:00Z
+C260090,N7107293,P10045,reported,17200,0,2026-11-30T14:00:00Z
+C260091,N7107330,P10046,settled,9900,9900,2026-12-01T07:00:00Z
+C260092,N7107367,P10046,assessing,24300,0,2026-11-29T01:00:00Z
+C260093,N7107404,P10047,reported,26200,0,2026-12-01T07:00:00Z
+C260094,N7107441,P10047,reported,11500,0,2026-11-30T15:00:00Z
+C260095,N7107478,P10048,assessing,15100,0,2026-11-30T10:00:00Z
+C260096,N7107515,P10048,settled,15600,15600,2026-11-30T16:00:00Z
+C260097,N7107552,P10049,assessing,5800,2300,2026-11-30T23:00:00Z
+C260098,N7107589,P10049,settled,9100,9100,2026-12-01T00:00:00Z
+C260099,N7107626,P10050,settled,8100,8100,2026-11-30T17:00:00Z
+C260100,N7107663,P10050,settled,30000,30000,2026-12-01T05:00:00Z
+C260101,N7107700,P10051,settled,23800,23800,2026-11-30T22:00:00Z
+C260102,N7107737,P10051,assessing,8800,0,2026-11-27T23:00:00Z
+C260103,N7107774,P10052,reported,45800,0,2026-11-30T12:00:00Z
+C260104,N7107811,P10052,assessing,7900,1600,2026-11-30T23:00:00Z
+C260105,N7107848,P10053,settled,14400,14400,2026-11-30T22:00:00Z
+C260106,N7107885,P10053,reported,8300,0,2026-12-01T03:00:00Z
+C260107,N7107922,P10054,settled,8500,8500,2026-12-01T06:00:00Z
+C260108,N7107959,P10054,settled,6800,6800,2026-11-30T10:00:00Z
+C260109,N7107996,P10055,assessing,5000,2000,2026-12-01T01:00:00Z
+C260110,N7108033,P10055,reported,11000,0,2026-11-30T22:00:00Z
+C260111,N7108070,P10056,assessing,4300,0,2026-11-30T17:00:00Z
+C260112,N7108107,P10056,assessing,5200,0,2026-11-29T04:00:00Z
+C260113,N7108144,P10057,settled,12800,12800,2026-11-30T16:00:00Z
+C260114,N7108181,P10057,settled,8700,8700,2026-11-30T17:00:00Z
+C260115,N7108218,P10058,settled,1900,1900,2026-11-30T17:00:00Z
+C260116,N7108255,P10058,settled,46300,46300,2026-12-01T01:00:00Z
+C260117,N7108292,P10059,settled,18000,18000,2026-11-30T13:00:00Z
+C260118,N7108329,P10059,assessing,11300,0,2026-11-30T15:00:00Z
+C260119,N7108366,P10060,settled,32100,32100,2026-12-01T03:00:00Z
+C260120,N7108403,P10060,settled,15400,15400,2026-11-30T15:00:00Z
+`,"runtime/fixtures/claims-partner.csv":`partner_id,name,country
+K100,Björkdal Workshops AB,SE
+K101,Nordhav Assistance AB,SE
+K102,Lyngen Roadside AS,NO
+K103,Aalto Repairs Oy,FI
+K104,Kornblom Glass ApS,DK
+K105,Ekskog Restoration AB,
+K106,Silverå Veterinary AB,SE
+K107,Tallmo Building AB,
 `,"runtime/fixtures/manifest.yaml":`# Which collected extract belongs to which declared data asset.
 # Kept out of architecture/ because it is evidence and not intent.
 extracts:
-  - { asset: da-pim-product, file: runtime/fixtures/product.csv, extractedAt: '2026-12-01T08:00:00Z' }
-  - { asset: da-price-list, file: runtime/fixtures/price.csv, extractedAt: '2026-12-01T08:00:00Z' }
-  - { asset: da-wms-stock, file: runtime/fixtures/inventory.csv, extractedAt: '2026-12-01T08:00:00Z' }
-  - { asset: da-erp-supplier, file: runtime/fixtures/supplier.csv, extractedAt: '2026-12-01T08:00:00Z' }
-`,"runtime/fixtures/price.csv":`price_id,product_id,channel,amount,currency,regular_amount,updated_at
-PR0001,P10001,online,49,SEK,49,2026-10-09T12:00:00Z
-PR0002,P10001,store,49,SEK,49,2026-10-04T06:00:00Z
-PR0003,P10002,online,149,SEK,149,2026-10-22T14:00:00Z
-PR0004,P10002,store,149,SEK,149,2026-10-23T15:00:00Z
-PR0005,P10003,online,129,SEK,129,2026-09-24T13:00:00Z
-PR0006,P10003,store,129,SEK,129,2026-09-25T18:00:00Z
-PR0007,P10004,online,63.2,SEK,79,2026-11-05T17:00:00Z
-PR0008,P10004,store,79,SEK,79,2026-09-17T15:00:00Z
-PR0009,P10005,online,129,SEK,129,2026-11-06T18:00:00Z
-PR0010,P10005,store,129,SEK,129,2026-11-25T02:00:00Z
-PR0011,P10006,online,49,SEK,49,2026-11-17T06:00:00Z
-PR0012,P10006,store,49,SEK,49,2026-11-18T08:00:00Z
-PR0013,P10007,online,199,SEK,199,2026-09-10T05:00:00Z
-PR0014,P10007,store,199,SEK,199,2026-09-27T02:00:00Z
-PR0015,P10008,online,129,SEK,129,2026-11-01T10:00:00Z
-PR0016,P10008,store,129,SEK,129,2026-10-12T20:00:00Z
-PR0017,P10009,online,159.2,SEK,199,2026-11-23T08:00:00Z
-PR0018,P10009,store,199,SEK,199,2026-10-21T21:00:00Z
-PR0019,P10010,online,39.2,SEK,49,2026-10-02T11:00:00Z
-PR0020,P10010,store,49,SEK,49,2026-10-13T00:00:00Z
-PR0021,P10011,online,199,SEK,199,2026-10-29T09:00:00Z
-PR0022,P10011,store,199,SEK,199,2026-11-01T17:00:00Z
-PR0023,P10012,online,39,SEK,39,2026-11-01T00:00:00Z
-PR0024,P10012,store,39,SEK,39,2026-11-21T08:00:00Z
-PR0025,P10013,online,159.2,SEK,199,2026-09-26T18:00:00Z
-PR0026,P10013,store,199,SEK,199,2026-09-29T07:00:00Z
-PR0027,P10014,online,79,SEK,79,2026-09-14T02:00:00Z
-PR0028,P10014,store,79,SEK,79,2026-11-24T10:00:00Z
-PR0029,P10015,online,59,SEK,59,2026-10-15T10:00:00Z
-PR0030,P10015,store,59,SEK,59,2026-11-19T15:00:00Z
-PR0031,P10016,online,149,SEK,149,2026-11-07T13:00:00Z
-PR0032,P10016,store,149,SEK,149,2026-10-31T17:00:00Z
-PR0033,P10017,online,149,SEK,149,2026-11-18T10:00:00Z
-PR0034,P10017,store,119.2,SEK,149,2026-11-18T10:00:00Z
-PR0035,P10018,online,79,SEK,79,2026-11-30T07:00:00Z
-PR0036,P10018,store,79,SEK,79,2026-10-12T01:00:00Z
-PR0037,P10019,online,59,SEK,59,2026-11-30T23:00:00Z
-PR0038,P10019,store,47.2,SEK,59,2026-10-16T17:00:00Z
-PR0039,P10020,online,129,SEK,129,2026-11-04T03:00:00Z
-PR0040,P10020,store,129,SEK,129,2026-10-03T09:00:00Z
-PR0041,P10021,online,39,SEK,39,2026-09-18T00:00:00Z
-PR0042,P10021,store,39,SEK,39,2026-09-17T16:00:00Z
-PR0043,P10022,online,149,SEK,149,2026-10-28T16:00:00Z
-PR0044,P10022,store,119.2,SEK,149,2026-10-08T04:00:00Z
-PR0045,P10023,online,119.2,SEK,149,2026-11-25T14:00:00Z
-PR0046,P10023,store,149,SEK,149,2026-10-24T17:00:00Z
-PR0047,P10024,online,47.2,SEK,59,2026-10-11T01:00:00Z
-PR0048,P10024,store,47.2,SEK,59,2026-12-01T07:00:00Z
-PR0049,P10025,online,59,SEK,59,2026-09-11T08:00:00Z
-PR0050,P10025,store,59,SEK,59,2026-11-29T03:00:00Z
-PR0051,P10026,online,49,SEK,49,2026-10-09T22:00:00Z
-PR0052,P10026,store,49,SEK,49,2026-10-08T04:00:00Z
-PR0053,P10027,online,99,SEK,99,2026-10-10T22:00:00Z
-PR0054,P10027,store,99,SEK,99,2026-11-20T20:00:00Z
-PR0055,P10028,online,49,SEK,49,2026-10-22T13:00:00Z
-PR0056,P10028,store,49,SEK,49,2026-11-04T17:00:00Z
-PR0057,P10029,online,39.2,SEK,49,2026-09-28T08:00:00Z
-PR0058,P10029,store,49,SEK,49,2026-11-08T17:00:00Z
-PR0059,P10030,online,199,SEK,199,2026-11-17T13:00:00Z
-PR0060,P10030,store,199,SEK,199,2026-11-13T19:00:00Z
-PR0061,P10031,online,103.2,SEK,129,2026-10-15T23:00:00Z
-PR0062,P10031,store,129,SEK,129,2026-09-27T15:00:00Z
-PR0063,P10032,online,99,SEK,99,2026-09-18T15:00:00Z
-PR0064,P10032,store,79.2,SEK,99,2026-09-20T04:00:00Z
-PR0065,P10033,online,99,SEK,99,2026-09-14T19:00:00Z
-PR0066,P10033,store,99,SEK,99,2026-09-26T11:00:00Z
-PR0067,P10034,online,79,SEK,79,2026-09-25T20:00:00Z
-PR0068,P10034,store,79,SEK,79,2026-10-08T00:00:00Z
-PR0069,P10035,online,79,SEK,79,2026-09-25T01:00:00Z
-PR0070,P10035,store,79,SEK,79,2026-09-19T13:00:00Z
-PR0071,P10036,online,79,SEK,79,2026-09-22T12:00:00Z
-PR0072,P10036,store,79,SEK,79,2026-09-23T18:00:00Z
-PR0073,P10037,online,79,SEK,79,2026-10-20T06:00:00Z
-PR0074,P10037,store,79,SEK,79,2026-11-28T20:00:00Z
-PR0075,P10038,online,39,SEK,39,2026-10-22T00:00:00Z
-PR0076,P10038,store,39,SEK,39,2026-10-03T05:00:00Z
-PR0077,P10039,online,129,SEK,129,2026-09-12T08:00:00Z
-PR0078,P10039,store,129,SEK,129,2026-11-01T12:00:00Z
-PR0079,P10040,online,103.2,SEK,129,2026-11-22T14:00:00Z
-PR0080,P10040,store,129,SEK,129,2026-11-14T13:00:00Z
-PR0081,P10041,online,129,SEK,129,2026-10-09T01:00:00Z
-PR0082,P10041,store,129,SEK,129,2026-10-10T06:00:00Z
-PR0083,P10042,online,39,SEK,39,2026-10-06T14:00:00Z
-PR0084,P10042,store,39,SEK,39,2026-10-07T10:00:00Z
-PR0085,P10043,online,49,SEK,49,2026-11-21T02:00:00Z
-PR0086,P10043,store,49,SEK,49,2026-09-25T13:00:00Z
-PR0087,P10044,online,79,SEK,79,2026-11-16T02:00:00Z
-PR0088,P10044,store,79,SEK,79,2026-10-08T01:00:00Z
-PR0089,P10045,online,103.2,SEK,129,2026-09-11T14:00:00Z
-PR0090,P10045,store,129,SEK,129,2026-10-28T13:00:00Z
-PR0091,P10046,online,199,SEK,199,2026-09-11T12:00:00Z
-PR0092,P10046,store,159.2,SEK,199,2026-11-17T18:00:00Z
-PR0093,P10047,online,59,SEK,59,2026-11-28T23:00:00Z
-PR0094,P10047,store,59,SEK,59,2026-09-15T02:00:00Z
-PR0095,P10048,online,199,SEK,199,2026-11-18T20:00:00Z
-PR0096,P10048,store,199,SEK,199,2026-10-11T11:00:00Z
-PR0097,P10049,online,199,SEK,199,2026-11-01T10:00:00Z
-PR0098,P10049,store,199,SEK,199,2026-10-15T13:00:00Z
-PR0099,P10050,online,47.2,SEK,59,2026-09-24T02:00:00Z
-PR0100,P10050,store,59,SEK,59,2026-10-06T21:00:00Z
-PR0101,P10051,online,49,SEK,49,2026-09-12T15:00:00Z
-PR0102,P10051,store,39.2,SEK,49,2026-09-17T22:00:00Z
-PR0103,P10052,online,79,SEK,79,2026-11-13T07:00:00Z
-PR0104,P10052,store,63.2,SEK,79,2026-11-13T04:00:00Z
-PR0105,P10053,online,99,SEK,99,2026-09-27T03:00:00Z
-PR0106,P10053,store,99,SEK,99,2026-11-09T04:00:00Z
-PR0107,P10054,online,149,SEK,149,2026-11-26T03:00:00Z
-PR0108,P10054,store,149,SEK,149,2026-11-01T03:00:00Z
-PR0109,P10055,online,199,SEK,199,2026-09-22T18:00:00Z
-PR0110,P10055,store,199,SEK,199,2026-10-26T10:00:00Z
-PR0111,P10056,online,59,SEK,59,2026-10-17T15:00:00Z
-PR0112,P10056,store,59,SEK,59,2026-09-17T20:00:00Z
-PR0113,P10057,online,199,SEK,199,2026-10-10T09:00:00Z
-PR0114,P10057,store,159.2,SEK,199,2026-09-24T03:00:00Z
-PR0115,P10058,online,59,SEK,59,2026-10-21T22:00:00Z
-PR0116,P10058,store,59,SEK,59,2026-11-21T01:00:00Z
-PR0117,P10059,online,39,SEK,39,2026-10-18T02:00:00Z
-PR0118,P10059,store,39,SEK,39,2026-10-21T03:00:00Z
-PR0119,P10060,online,49,SEK,49,2026-11-26T11:00:00Z
-PR0120,P10060,store,49,SEK,49,2026-11-07T16:00:00Z
-`,"runtime/fixtures/product.csv":`product_id,ean,name,description,brand,category,vat_rate,pack_size,status,supplier_id,updated_at
-P10001,7350000000009,Havsbris nasal spray 20,Nasal spray in a pack of 20.,,self-care,25,20,active,S100,2026-11-17T12:00:00Z
-P10002,7350000079197,Mjuk hand cream 20,Hand cream in a pack of 20.,Mjuk,skin-care,25,20,active,S101,2026-11-24T21:00:00Z
-P10003,7350000158380,Vinterljus vitamin D 20,Vitamin d in a pack of 20.,Vinterljus,vitamins,12,20,active,S102,2026-11-14T11:00:00Z
-P10004,7350000237573,Klart toothpaste 20,Toothpaste in a pack of 20.,Klart,oral-care,25,20,active,S103,2026-11-03T13:00:00Z
-P10005,7350000316766,Lindra pain relief 20,Pain relief in a pack of 20.,Lindra,otc-medicine,25,20,active,S104,2026-11-29T06:00:00Z
-P10006,7350000395952,Solkyss SPF 30 20,Spf 30 in a pack of 20.,Solkyss,skin-care,25,20,discontinued,S105,2026-11-28T05:00:00Z
-P10007,7350000475142,Morgon multivitamin 20,Multivitamin in a pack of 20.,Morgon,vitamins,12,20,active,S106,2026-10-27T07:00:00Z
-P10008,7350000554335,Rena mouthwash 20,Mouthwash in a pack of 20.,Rena,oral-care,25,20,active,S107,2026-11-08T11:00:00Z
-P10009,7350000633528,Stilla cough syrup 20,Cough syrup in a pack of 20.,Stilla,otc-medicine,25,20,active,S100,2026-11-27T07:00:00Z
-P10010,7350000712711,Vila sleep tea 20,Sleep tea in a pack of 20.,,self-care,12,20,active,S101,2026-11-15T17:00:00Z
-P10011,7350000791907,Havsbris nasal spray 50,Nasal spray in a pack of 50.,Havsbris,self-care,25,50,active,S102,2026-11-06T11:00:00Z
-P10012,7350000871098,Mjuk hand cream 50,Hand cream in a pack of 50.,Mjuk,skin-care,25,50,active,S103,2026-11-28T20:00:00Z
-P10013,7350000950281,Vinterljus vitamin D 50,Vitamin d in a pack of 50.,Vinterljus,vitamins,12,50,active,S104,2026-11-09T16:00:00Z
-P10014,7350001029474,Klart toothpaste 50,,Klart,oral-care,25,50,active,S105,2026-11-22T04:00:00Z
-P10015,7350001108667,Lindra pain relief 50,Pain relief in a pack of 50.,Lindra,otc-medicine,25,50,active,S106,2026-11-29T17:00:00Z
-P10016,7350001187853,Solkyss SPF 30 50,Spf 30 in a pack of 50.,Solkyss,skin-care,25,50,active,S107,2026-11-27T15:00:00Z
-P10017,7350001267043,Morgon multivitamin 50,Multivitamin in a pack of 50.,Morgon,vitamins,12,50,active,S100,2026-11-12T19:00:00Z
-P10018,7350001346236,Rena mouthwash 50,Mouthwash in a pack of 50.,Rena,oral-care,25,50,active,S101,2026-11-13T11:00:00Z
-P10019,7350001425429,Stilla cough syrup 50,Cough syrup in a pack of 50.,,otc-medicine,25,50,active,S102,2026-11-28T08:00:00Z
-P10020,7350001504612,Vila sleep tea 50,Sleep tea in a pack of 50.,Vila,self-care,12,50,active,S103,2026-11-21T01:00:00Z
-P10021,7350001583808,Havsbris nasal spray 100,Nasal spray in a pack of 100.,Havsbris,self-care,25,100,active,S104,2026-11-27T11:00:00Z
-P10022,7350001662992,Mjuk hand cream 100,Hand cream in a pack of 100.,Mjuk,skin-care,25,100,active,S105,2026-11-07T19:00:00Z
-P10023,7350001742182,Vinterljus vitamin D 100,Vitamin d in a pack of 100.,Vinterljus,vitamins,12,100,active,S999,2026-11-13T05:00:00Z
-P10024,7350001821375,Klart toothpaste 100,Toothpaste in a pack of 100.,Klart,oral-care,25,100,active,S107,2026-11-28T19:00:00Z
-P10025,7350001900568,Lindra pain relief 100,Pain relief in a pack of 100.,Lindra,otc-medicine,25,100,active,S100,2026-10-27T01:00:00Z
-P10026,7350001979755,Solkyss SPF 30 100,Spf 30 in a pack of 100.,Solkyss,skin-care,25,100,active,S101,2026-11-07T04:00:00Z
-P10027,7350002058947,Morgon multivitamin 100,Multivitamin in a pack of 100.,Morgon,vitamins,12,100,active,S102,2026-11-26T01:00:00Z
-P10028,7350002138137,Rena mouthwash 100,Mouthwash in a pack of 100.,,oral-care,25,100,active,S103,2026-11-21T19:00:00Z
-P10029,7350002217320,Stilla cough syrup 100,Cough syrup in a pack of 100.,Stilla,otc-medicine,25,100,active,S104,2026-11-04T10:00:00Z
-P10030,7350002296516,Vila sleep tea 100,Sleep tea in a pack of 100.,Vila,self-care,12,100,active,S105,2026-11-04T13:00:00Z
-P10031,7350002375709,Havsbris nasal spray 30,Nasal spray in a pack of 30.,Havsbris,self-care,25,30,active,S106,2026-11-06T11:00:00Z
-P10032,7350002454893,Mjuk hand cream 30,Hand cream in a pack of 30.,Mjuk,skin-care,25,30,active,S107,2026-11-28T16:00:00Z
-P10033,7350002534083,Vinterljus vitamin D 30,Vitamin d in a pack of 30.,Vinterljus,vitamins,12,30,active,S100,2026-11-06T17:00:00Z
-P10034,7350002613276,Klart toothpaste 30,Toothpaste in a pack of 30.,Klart,oral-care,25,30,active,S101,2026-11-06T08:00:00Z
-P10035,7350002692462,Lindra pain relief 30,Pain relief in a pack of 30.,Lindra,otc-medicine,25,30,active,S102,2026-11-14T09:00:00Z
-P10036,7350002771655,Solkyss SPF 30 30,Spf 30 in a pack of 30.,Solkyss,skin-care,25,30,active,S103,2026-11-29T05:00:00Z
-P10037,7350002850848,Morgon multivitamin 30,Multivitamin in a pack of 30.,,vitamins,12,30,active,S104,2026-11-21T21:00:00Z
-P10038,7350002930038,Rena mouthwash 30,Mouthwash in a pack of 30.,Rena,oral-care,25,30,discontinued,S105,2026-11-29T08:00:00Z
-P10039,7350003009221,Stilla cough syrup 30,Cough syrup in a pack of 30.,Stilla,otc-medicine,25,30,active,S106,2026-11-07T13:00:00Z
-P10040,7350003088417,Vila sleep tea 30,Sleep tea in a pack of 30.,Vila,self-care,12,30,active,S107,2026-10-25T16:00:00Z
-P10041,7350003167600,Havsbris nasal spray 60,Nasal spray in a pack of 60.,Havsbris,self-care,25,60,active,S100,2026-11-25T15:00:00Z
-P10042,7350003246794,Mjuk hand cream 60,,Mjuk,skin-care,25,60,active,S101,2026-11-18T23:00:00Z
-P10043,7350003325987,Vinterljus vitamin D 60,Vitamin d in a pack of 60.,Vinterljus,vitamins,12,60,active,S102,2026-11-13T10:00:00Z
-P10044,7350003405177,Klart toothpaste 60,Toothpaste in a pack of 60.,Klart,oral-care,25,60,active,S103,2026-11-25T04:00:00Z
-P10045,7350003484363,Lindra pain relief 60,Pain relief in a pack of 60.,Lindra,otc-medicine,25,60,active,S104,2026-11-08T06:00:00Z
-P10046,7350003563556,Solkyss SPF 30 60,Spf 30 in a pack of 60.,,skin-care,25,60,active,S105,2026-11-26T07:00:00Z
-P10047,7350003642749,Morgon multivitamin 60,Multivitamin in a pack of 60.,Morgon,vitamins,12,60,active,S106,2026-11-06T23:00:00Z
-P10048,7350003721932,Rena mouthwash 60,Mouthwash in a pack of 60.,Rena,oral-care,25,60,active,S107,2026-11-18T04:00:00Z
-P10049,7350003801122,Stilla cough syrup 60,Cough syrup in a pack of 60.,Stilla,otc-medicine,25,60,active,S100,2026-11-07T10:00:00Z
-P10050,7350003880318,Vila sleep tea 60,Sleep tea in a pack of 60.,Vila,self-care,12,60,active,S101,2026-10-27T12:00:00Z
-P10051,7350003959502,Havsbris nasal spray 120,Nasal spray in a pack of 120.,Havsbris,self-care,25,120,active,S102,2026-11-02T05:00:00Z
-P10052,7350004038695,Mjuk hand cream 120,Hand cream in a pack of 120.,Mjuk,skin-care,25,120,active,S103,2026-11-23T14:00:00Z
-P10053,7350004117888,Vinterljus vitamin D 120,Vitamin d in a pack of 120.,Vinterljus,vitamins,12,120,active,S104,2026-11-26T22:00:00Z
-P10054,7350004197071,Klart toothpaste 120,Toothpaste in a pack of 120.,Klart,oral-care,25,120,active,S105,2026-11-06T12:00:00Z
-P10055,7350004276264,Lindra pain relief 120,Pain relief in a pack of 120.,,otc-medicine,25,120,active,S106,2026-11-06T23:00:00Z
-P10056,7350004355457,Solkyss SPF 30 120,Spf 30 in a pack of 120.,Solkyss,skin-care,25,120,active,S107,2026-11-04T01:00:00Z
-P10057,7350004434640,Morgon multivitamin 120,Multivitamin in a pack of 120.,Morgon,vitamins,12,120,active,S100,2026-11-23T07:00:00Z
-P10058,7350004513833,Rena mouthwash 120,Mouthwash in a pack of 120.,Rena,oral-care,25,120,active,S101,2026-11-15T10:00:00Z
-P10059,7350004593026,Stilla cough syrup 120,Cough syrup in a pack of 120.,Stilla,otc-medicine,25,120,active,S102,2026-11-27T04:00:00Z
-P10060,7350004672219,Vila sleep tea 120,Sleep tea in a pack of 120.,Vila,self-care,12,120,active,S103,2026-11-07T23:00:00Z
-`,"runtime/fixtures/supplier.csv":`supplier_id,name,country
-S100,Björkdal Supplies AB,SE
-S101,Nordhav Health AB,SE
-S102,Lyngen Pharma AB,NO
-S103,Aalto Wellness AB,FI
-S104,Kornblom Care AB,DK
-S105,Ekskog Trading AB,
-S106,Silverå Labs AB,SE
-S107,Tallmo Import AB,
-`,"runtime/lineage-events/2026-11-30.ndjson":`{"eventType":"COMPLETE","eventTime":"2026-11-28T08:56:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000021"},"job":{"namespace":"fjallviol","name":"stock-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"aggregate"}}},"inputs":[{"namespace":"lager","name":"stock.balance"}],"outputs":[{"namespace":"online","name":"catalogue.item"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T09:25:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000036"},"job":{"namespace":"fjallviol","name":"supplier-item-import","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"granit","name":"purchasing.supplier"}],"outputs":[{"namespace":"katalog","name":"master.product"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T10:40:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000030"},"job":{"namespace":"fjallviol","name":"profile-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"checkout.order"}],"outputs":[{"namespace":"relation","name":"profile.customer"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T11:03:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000003"},"job":{"namespace":"fjallviol","name":"catalogue-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_id":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"product_id"}]},"title":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"name"}]},"ean":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"ean"}]},"category":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"category"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T13:04:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000033"},"job":{"namespace":"fjallviol","name":"sales-mart-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"disk","name":"till.receipt"}],"outputs":[{"namespace":"dataplatform","name":"gold.sales"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T14:53:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000015"},"job":{"namespace":"fjallviol","name":"till-price-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"disk","name":"till.article","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T17:00:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000012"},"job":{"namespace":"fjallviol","name":"price-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T17:20:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000027"},"job":{"namespace":"fjallviol","name":"order-handoff","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"checkout.order"}],"outputs":[{"namespace":"granit","name":"sales.order_header"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T17:44:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000018"},"job":{"namespace":"fjallviol","name":"product-360-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_360"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T18:06:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000024"},"job":{"namespace":"fjallviol","name":"search-indexer","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"catalogue.item"}],"outputs":[{"namespace":"hitta","name":"products"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-28T22:34:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000009"},"job":{"namespace":"fjallviol","name":"product-360-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_360"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T02:29:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000006"},"job":{"namespace":"fjallviol","name":"till-article-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"disk","name":"till.article","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"article_no":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"product_id"}]},"barcode":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"ean"}]},"label":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"brand"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T15:12:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000023"},"job":{"namespace":"fjallviol","name":"search-indexer","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"catalogue.item"}],"outputs":[{"namespace":"hitta","name":"products"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T15:32:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000039"},"job":{"namespace":"fjallviol","name":"price-fast-path","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"hitta","name":"products","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T16:02:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000035"},"job":{"namespace":"fjallviol","name":"supplier-item-import","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"granit","name":"purchasing.supplier"}],"outputs":[{"namespace":"katalog","name":"master.product"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T16:36:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000020"},"job":{"namespace":"fjallviol","name":"stock-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"aggregate"}}},"inputs":[{"namespace":"lager","name":"stock.balance"}],"outputs":[{"namespace":"online","name":"catalogue.item"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T17:10:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000032"},"job":{"namespace":"fjallviol","name":"sales-mart-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"disk","name":"till.receipt"}],"outputs":[{"namespace":"dataplatform","name":"gold.sales"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T17:46:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000002"},"job":{"namespace":"fjallviol","name":"catalogue-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_id":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"product_id"}]},"title":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"name"}]},"ean":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"ean"}]},"category":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"category"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T18:07:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000014"},"job":{"namespace":"fjallviol","name":"till-price-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"disk","name":"till.article","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T18:53:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000011"},"job":{"namespace":"fjallviol","name":"price-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T19:14:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000008"},"job":{"namespace":"fjallviol","name":"product-360-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_360"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-29T20:33:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000029"},"job":{"namespace":"fjallviol","name":"profile-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"checkout.order"}],"outputs":[{"namespace":"relation","name":"profile.customer"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T01:57:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000026"},"job":{"namespace":"fjallviol","name":"order-handoff","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"checkout.order"}],"outputs":[{"namespace":"granit","name":"sales.order_header"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T04:03:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000017"},"job":{"namespace":"fjallviol","name":"product-360-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_360"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T04:50:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000005"},"job":{"namespace":"fjallviol","name":"till-article-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"disk","name":"till.article","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"article_no":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"product_id"}]},"barcode":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"ean"}]},"label":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"brand"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T15:35:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000004"},"job":{"namespace":"fjallviol","name":"till-article-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"disk","name":"till.article","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"article_no":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"product_id"}]},"barcode":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"ean"}]},"label":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"brand"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T16:35:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000007"},"job":{"namespace":"fjallviol","name":"product-360-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_360"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T19:01:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000022"},"job":{"namespace":"fjallviol","name":"search-indexer","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"catalogue.item"}],"outputs":[{"namespace":"hitta","name":"products"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T19:36:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000010"},"job":{"namespace":"fjallviol","name":"price-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T19:56:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000019"},"job":{"namespace":"fjallviol","name":"stock-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"aggregate"}}},"inputs":[{"namespace":"lager","name":"stock.balance"}],"outputs":[{"namespace":"online","name":"catalogue.item"}]}
-{"eventType":"COMPLETE","eventTime":"2026-11-30T20:12:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000013"},"job":{"namespace":"fjallviol","name":"till-price-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"disk","name":"till.article","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T00:11:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000031"},"job":{"namespace":"fjallviol","name":"sales-mart-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"disk","name":"till.receipt"}],"outputs":[{"namespace":"dataplatform","name":"gold.sales"}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T00:14:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000037"},"job":{"namespace":"fjallviol","name":"assortment-file-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"katalog","name":"master.assortment"}],"outputs":[{"namespace":"disk","name":"till.article"}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T00:15:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000016"},"job":{"namespace":"fjallviol","name":"product-360-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_360"}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T02:45:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000028"},"job":{"namespace":"fjallviol","name":"profile-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"checkout.order"}],"outputs":[{"namespace":"relation","name":"profile.customer"}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T03:15:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000001"},"job":{"namespace":"fjallviol","name":"catalogue-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"katalog","name":"master.product"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_id":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"product_id"}]},"title":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"name"}]},"ean":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"ean"}]},"category":{"inputFields":[{"namespace":"katalog","name":"master.product","field":"category"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T04:57:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000038"},"job":{"namespace":"fjallviol","name":"price-fast-path","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"price-engine","name":"public.price"}],"outputs":[{"namespace":"hitta","name":"products","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"price":{"inputFields":[{"namespace":"price-engine","name":"public.price","field":"amount"}]}}}}}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T05:43:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000025"},"job":{"namespace":"fjallviol","name":"order-handoff","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"checkout.order"}],"outputs":[{"namespace":"granit","name":"sales.order_header"}]}
-{"eventType":"COMPLETE","eventTime":"2026-12-01T06:09:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000034"},"job":{"namespace":"fjallviol","name":"supplier-item-import","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"granit","name":"purchasing.supplier"}],"outputs":[{"namespace":"katalog","name":"master.product"}]}
+  - { asset: da-catalogue-product, file: runtime/fixtures/product.csv, extractedAt: '2026-12-01T08:00:00Z' }
+  - { asset: da-rate-table, file: runtime/fixtures/premium-rate.csv, extractedAt: '2026-12-01T08:00:00Z' }
+  - { asset: da-claims-claim, file: runtime/fixtures/claim.csv, extractedAt: '2026-12-01T08:00:00Z' }
+  - { asset: da-policy-partner, file: runtime/fixtures/claims-partner.csv, extractedAt: '2026-12-01T08:00:00Z' }
+`,"runtime/fixtures/premium-rate.csv":`rate_id,product_id,channel,premium,currency,list_premium,updated_at
+RT0001,P10001,online,83,SEK,83,2026-10-09T12:00:00Z
+RT0002,P10001,adviser,83,SEK,83,2026-10-04T06:00:00Z
+RT0003,P10002,online,230,SEK,230,2026-10-22T14:00:00Z
+RT0004,P10002,adviser,230,SEK,230,2026-10-23T15:00:00Z
+RT0005,P10003,online,132,SEK,132,2026-09-24T13:00:00Z
+RT0006,P10003,adviser,132,SEK,132,2026-09-25T18:00:00Z
+RT0007,P10004,online,161.6,SEK,202,2026-11-05T17:00:00Z
+RT0008,P10004,adviser,202,SEK,202,2026-09-17T15:00:00Z
+RT0009,P10005,online,111,SEK,111,2026-11-06T18:00:00Z
+RT0010,P10005,adviser,111,SEK,111,2026-11-25T02:00:00Z
+RT0011,P10006,online,69,SEK,69,2026-11-17T06:00:00Z
+RT0012,P10006,adviser,69,SEK,69,2026-11-18T08:00:00Z
+RT0013,P10007,online,41,SEK,41,2026-09-10T05:00:00Z
+RT0014,P10007,adviser,41,SEK,41,2026-09-27T02:00:00Z
+RT0015,P10008,online,62,SEK,62,2026-11-01T10:00:00Z
+RT0016,P10008,adviser,62,SEK,62,2026-10-12T20:00:00Z
+RT0017,P10009,online,83.2,SEK,104,2026-11-23T08:00:00Z
+RT0018,P10009,adviser,104,SEK,104,2026-10-21T21:00:00Z
+RT0019,P10010,online,133.6,SEK,167,2026-10-02T11:00:00Z
+RT0020,P10010,adviser,167,SEK,167,2026-10-13T00:00:00Z
+RT0021,P10011,online,90,SEK,90,2026-10-29T09:00:00Z
+RT0022,P10011,adviser,90,SEK,90,2026-11-01T17:00:00Z
+RT0023,P10012,online,76,SEK,76,2026-11-01T00:00:00Z
+RT0024,P10012,adviser,76,SEK,76,2026-11-21T08:00:00Z
+RT0025,P10013,online,95.2,SEK,119,2026-09-26T18:00:00Z
+RT0026,P10013,adviser,119,SEK,119,2026-09-29T07:00:00Z
+RT0027,P10014,online,329,SEK,329,2026-09-14T02:00:00Z
+RT0028,P10014,adviser,329,SEK,329,2026-11-24T10:00:00Z
+RT0029,P10015,online,189,SEK,189,2026-10-15T10:00:00Z
+RT0030,P10015,adviser,189,SEK,189,2026-11-19T15:00:00Z
+RT0031,P10016,online,289,SEK,289,2026-11-07T13:00:00Z
+RT0032,P10016,adviser,289,SEK,289,2026-10-31T17:00:00Z
+RT0033,P10017,online,159,SEK,159,2026-11-18T10:00:00Z
+RT0034,P10017,adviser,127.2,SEK,159,2026-11-18T10:00:00Z
+RT0035,P10018,online,99,SEK,99,2026-11-30T07:00:00Z
+RT0036,P10018,adviser,99,SEK,99,2026-10-12T01:00:00Z
+RT0037,P10019,online,59,SEK,59,2026-11-30T23:00:00Z
+RT0038,P10019,adviser,47.2,SEK,59,2026-10-16T17:00:00Z
+RT0039,P10020,online,89,SEK,89,2026-11-04T03:00:00Z
+RT0040,P10020,adviser,89,SEK,89,2026-10-03T09:00:00Z
+RT0041,P10021,online,149,SEK,149,2026-09-18T00:00:00Z
+RT0042,P10021,adviser,149,SEK,149,2026-09-17T16:00:00Z
+RT0043,P10022,online,239,SEK,239,2026-10-28T16:00:00Z
+RT0044,P10022,adviser,191.2,SEK,239,2026-10-08T04:00:00Z
+RT0045,P10023,online,103.2,SEK,129,2026-11-25T14:00:00Z
+RT0046,P10023,adviser,129,SEK,129,2026-10-24T17:00:00Z
+RT0047,P10024,online,87.2,SEK,109,2026-10-11T01:00:00Z
+RT0048,P10024,adviser,87.2,SEK,109,2026-12-01T07:00:00Z
+RT0049,P10025,online,149,SEK,149,2026-09-11T08:00:00Z
+RT0050,P10025,adviser,149,SEK,149,2026-11-29T03:00:00Z
+RT0051,P10026,online,411,SEK,411,2026-10-09T22:00:00Z
+RT0052,P10026,adviser,411,SEK,411,2026-10-08T04:00:00Z
+RT0053,P10027,online,236,SEK,236,2026-10-10T22:00:00Z
+RT0054,P10027,adviser,236,SEK,236,2026-11-20T20:00:00Z
+RT0055,P10028,online,361,SEK,361,2026-10-22T13:00:00Z
+RT0056,P10028,adviser,361,SEK,361,2026-11-04T17:00:00Z
+RT0057,P10029,online,159.2,SEK,199,2026-09-28T08:00:00Z
+RT0058,P10029,adviser,199,SEK,199,2026-11-08T17:00:00Z
+RT0059,P10030,online,124,SEK,124,2026-11-17T13:00:00Z
+RT0060,P10030,adviser,124,SEK,124,2026-11-13T19:00:00Z
+RT0061,P10031,online,59.2,SEK,74,2026-10-15T23:00:00Z
+RT0062,P10031,adviser,74,SEK,74,2026-09-27T15:00:00Z
+RT0063,P10032,online,111,SEK,111,2026-09-18T15:00:00Z
+RT0064,P10032,adviser,88.8,SEK,111,2026-09-20T04:00:00Z
+RT0065,P10033,online,186,SEK,186,2026-09-14T19:00:00Z
+RT0066,P10033,adviser,186,SEK,186,2026-09-26T11:00:00Z
+RT0067,P10034,online,299,SEK,299,2026-09-25T20:00:00Z
+RT0068,P10034,adviser,299,SEK,299,2026-10-08T00:00:00Z
+RT0069,P10035,online,161,SEK,161,2026-09-25T01:00:00Z
+RT0070,P10035,adviser,161,SEK,161,2026-09-19T13:00:00Z
+RT0071,P10036,online,136,SEK,136,2026-09-22T12:00:00Z
+RT0072,P10036,adviser,136,SEK,136,2026-09-23T18:00:00Z
+RT0073,P10037,online,190,SEK,190,2026-10-20T06:00:00Z
+RT0074,P10037,adviser,190,SEK,190,2026-11-28T20:00:00Z
+RT0075,P10038,online,526,SEK,526,2026-10-22T00:00:00Z
+RT0076,P10038,adviser,526,SEK,526,2026-10-03T05:00:00Z
+RT0077,P10039,online,302,SEK,302,2026-09-12T08:00:00Z
+RT0078,P10039,adviser,302,SEK,302,2026-11-01T12:00:00Z
+RT0079,P10040,online,369.6,SEK,462,2026-11-22T14:00:00Z
+RT0080,P10040,adviser,462,SEK,462,2026-11-14T13:00:00Z
+RT0081,P10041,online,254,SEK,254,2026-10-09T01:00:00Z
+RT0082,P10041,adviser,254,SEK,254,2026-10-10T06:00:00Z
+RT0083,P10042,online,158,SEK,158,2026-10-06T14:00:00Z
+RT0084,P10042,adviser,158,SEK,158,2026-10-07T10:00:00Z
+RT0085,P10043,online,94,SEK,94,2026-11-21T02:00:00Z
+RT0086,P10043,adviser,94,SEK,94,2026-09-25T13:00:00Z
+RT0087,P10044,online,142,SEK,142,2026-11-16T02:00:00Z
+RT0088,P10044,adviser,142,SEK,142,2026-10-08T01:00:00Z
+RT0089,P10045,online,190.4,SEK,238,2026-09-11T14:00:00Z
+RT0090,P10045,adviser,238,SEK,238,2026-10-28T13:00:00Z
+RT0091,P10046,online,382,SEK,382,2026-09-11T12:00:00Z
+RT0092,P10046,adviser,305.6,SEK,382,2026-11-17T18:00:00Z
+RT0093,P10047,online,206,SEK,206,2026-11-28T23:00:00Z
+RT0094,P10047,adviser,206,SEK,206,2026-09-15T02:00:00Z
+RT0095,P10048,online,174,SEK,174,2026-11-18T20:00:00Z
+RT0096,P10048,adviser,174,SEK,174,2026-10-11T11:00:00Z
+RT0097,P10049,online,238,SEK,238,2026-11-01T10:00:00Z
+RT0098,P10049,adviser,238,SEK,238,2026-10-15T13:00:00Z
+RT0099,P10050,online,526.4,SEK,658,2026-09-24T02:00:00Z
+RT0100,P10050,adviser,658,SEK,658,2026-10-06T21:00:00Z
+RT0101,P10051,online,378,SEK,378,2026-09-12T15:00:00Z
+RT0102,P10051,adviser,302.4,SEK,378,2026-09-17T22:00:00Z
+RT0103,P10052,online,578,SEK,578,2026-11-13T07:00:00Z
+RT0104,P10052,adviser,462.4,SEK,578,2026-11-13T04:00:00Z
+RT0105,P10053,online,318,SEK,318,2026-09-27T03:00:00Z
+RT0106,P10053,adviser,318,SEK,318,2026-11-09T04:00:00Z
+RT0107,P10054,online,198,SEK,198,2026-11-26T03:00:00Z
+RT0108,P10054,adviser,198,SEK,198,2026-11-01T03:00:00Z
+RT0109,P10055,online,118,SEK,118,2026-09-22T18:00:00Z
+RT0110,P10055,adviser,118,SEK,118,2026-10-26T10:00:00Z
+RT0111,P10056,online,178,SEK,178,2026-10-17T15:00:00Z
+RT0112,P10056,adviser,178,SEK,178,2026-09-17T20:00:00Z
+RT0113,P10057,online,298,SEK,298,2026-10-10T09:00:00Z
+RT0114,P10057,adviser,238.4,SEK,298,2026-09-24T03:00:00Z
+RT0115,P10058,online,478,SEK,478,2026-10-21T22:00:00Z
+RT0116,P10058,adviser,478,SEK,478,2026-11-21T01:00:00Z
+RT0117,P10059,online,258,SEK,258,2026-10-18T02:00:00Z
+RT0118,P10059,adviser,258,SEK,258,2026-10-21T03:00:00Z
+RT0119,P10060,online,218,SEK,218,2026-11-26T11:00:00Z
+RT0120,P10060,adviser,218,SEK,218,2026-11-07T16:00:00Z
+`,"runtime/fixtures/product.csv":`product_id,coverage_code,name,description,ipid_ref,category,standard_excess,max_sum_insured,status,partner_id,updated_at
+P10001,HOM-2601,Home contents Basic,Covers your belongings at home and away. Level: basic.,,home,1500,700000,active,K105,2026-11-17T12:00:00Z
+P10002,HSE-2601,House Basic,"Covers the building, the plot and fixed fittings. Level: basic.",IPID-HSE-2601,home,3000,5600000,active,K107,2026-11-24T21:00:00Z
+P10003,HOL-2601,Holiday home Basic,Covers a second home and what is in it. Level: basic.,IPID-HOL-2601,home,3000,2800000,active,K105,2026-11-14T11:00:00Z
+P10004,CAR-2601,Car Basic,Covers damage to the car and liability in traffic. Level: basic.,IPID-CAR-2601,vehicle,3000,420000,active,K100,2026-11-03T13:00:00Z
+P10005,MCY-2601,Motorcycle Basic,Covers damage to the motorcycle and liability in traffic. Level: basic.,IPID-MCY-2601,vehicle,4000,175000,active,K102,2026-11-29T06:00:00Z
+P10006,BOT-2601,Boat Basic,"Covers the boat, its engine and equipment. Level: basic.",IPID-BOT-2601,vehicle,2500,350000,closed,K103,2026-11-28T05:00:00Z
+P10007,TRV-2601,Travel Basic,"Covers illness, delay and lost luggage when travelling. Level: basic.",IPID-TRV-2601,travel,1000,1400000,active,K101,2026-10-27T07:00:00Z
+P10008,ACC-2601,Accident Basic,Covers lasting injury after an accident. Level: basic.,IPID-ACC-2601,accident,0,1050000,active,K101,2026-11-08T11:00:00Z
+P10009,CHD-2601,Child Basic,Covers illness and accidents for children. Level: basic.,IPID-CHD-2601,accident,0,1750000,active,K101,2026-11-27T07:00:00Z
+P10010,DOG-2601,Dog Basic,Covers veterinary care for dogs. Level: basic.,,pet,1800,84000,active,K106,2026-11-15T17:00:00Z
+P10011,CAT-2601,Cat Basic,Covers veterinary care for cats. Level: basic.,IPID-CAT-2601,pet,1500,56000,active,K106,2026-11-06T11:00:00Z
+P10012,CVN-2601,Caravan Basic,Covers the caravan and what is in it. Level: basic.,IPID-CVN-2601,vehicle,2000,280000,active,K104,2026-11-28T20:00:00Z
+P10013,HOM-2602,Home contents Standard,Covers your belongings at home and away. Level: standard.,IPID-HOM-2602,home,1500,1000000,active,K105,2026-11-09T16:00:00Z
+P10014,HSE-2602,House Standard,,IPID-HSE-2602,home,3000,8000000,active,K107,2026-11-22T04:00:00Z
+P10015,HOL-2602,Holiday home Standard,Covers a second home and what is in it. Level: standard.,IPID-HOL-2602,home,3000,4000000,active,K105,2026-11-29T17:00:00Z
+P10016,CAR-2602,Car Standard,Covers damage to the car and liability in traffic. Level: standard.,IPID-CAR-2602,vehicle,3000,600000,active,K100,2026-11-27T15:00:00Z
+P10017,MCY-2602,Motorcycle Standard,Covers damage to the motorcycle and liability in traffic. Level: standard.,IPID-MCY-2602,vehicle,4000,250000,active,K102,2026-11-12T19:00:00Z
+P10018,BOT-2602,Boat Standard,"Covers the boat, its engine and equipment. Level: standard.",IPID-BOT-2602,vehicle,2500,500000,active,K103,2026-11-13T11:00:00Z
+P10019,TRV-2602,Travel Standard,"Covers illness, delay and lost luggage when travelling. Level: standard.",,travel,1000,2000000,active,K101,2026-11-28T08:00:00Z
+P10020,ACC-2602,Accident Standard,Covers lasting injury after an accident. Level: standard.,IPID-ACC-2602,accident,0,1500000,active,K101,2026-11-21T01:00:00Z
+P10021,CHD-2602,Child Standard,Covers illness and accidents for children. Level: standard.,IPID-CHD-2602,accident,0,2500000,active,K101,2026-11-27T11:00:00Z
+P10022,DOG-2602,Dog Standard,Covers veterinary care for dogs. Level: standard.,IPID-DOG-2602,pet,1800,120000,active,K106,2026-11-07T19:00:00Z
+P10023,CAT-2602,Cat Standard,Covers veterinary care for cats. Level: standard.,IPID-CAT-2602,pet,1500,80000,active,K999,2026-11-13T05:00:00Z
+P10024,CVN-2602,Caravan Standard,Covers the caravan and what is in it. Level: standard.,IPID-CVN-2602,vehicle,2000,400000,active,K104,2026-11-28T19:00:00Z
+P10025,HOM-2603,Home contents Extra,Covers your belongings at home and away. Level: extra.,IPID-HOM-2603,home,1500,1250000,active,K105,2026-10-27T01:00:00Z
+P10026,HSE-2603,House Extra,"Covers the building, the plot and fixed fittings. Level: extra.",IPID-HSE-2603,home,3000,10000000,active,K107,2026-11-07T04:00:00Z
+P10027,HOL-2603,Holiday home Extra,Covers a second home and what is in it. Level: extra.,IPID-HOL-2603,home,3000,5000000,active,K105,2026-11-26T01:00:00Z
+P10028,CAR-2603,Car Extra,Covers damage to the car and liability in traffic. Level: extra.,,vehicle,3000,750000,active,K100,2026-11-21T19:00:00Z
+P10029,MCY-2603,Motorcycle Extra,Covers damage to the motorcycle and liability in traffic. Level: extra.,IPID-MCY-2603,vehicle,4000,312500,active,K102,2026-11-04T10:00:00Z
+P10030,BOT-2603,Boat Extra,"Covers the boat, its engine and equipment. Level: extra.",IPID-BOT-2603,vehicle,2500,625000,active,K103,2026-11-04T13:00:00Z
+P10031,TRV-2603,Travel Extra,"Covers illness, delay and lost luggage when travelling. Level: extra.",IPID-TRV-2603,travel,1000,2500000,active,K101,2026-11-06T11:00:00Z
+P10032,ACC-2603,Accident Extra,Covers lasting injury after an accident. Level: extra.,IPID-ACC-2603,accident,0,1875000,active,K101,2026-11-28T16:00:00Z
+P10033,CHD-2603,Child Extra,Covers illness and accidents for children. Level: extra.,IPID-CHD-2603,accident,0,3125000,active,K101,2026-11-06T17:00:00Z
+P10034,DOG-2603,Dog Extra,Covers veterinary care for dogs. Level: extra.,IPID-DOG-2603,pet,1800,150000,active,K106,2026-11-06T08:00:00Z
+P10035,CAT-2603,Cat Extra,Covers veterinary care for cats. Level: extra.,IPID-CAT-2603,pet,1500,100000,active,K106,2026-11-14T09:00:00Z
+P10036,CVN-2603,Caravan Extra,Covers the caravan and what is in it. Level: extra.,IPID-CVN-2603,vehicle,2000,500000,active,K104,2026-11-29T05:00:00Z
+P10037,HOM-2604,Home contents Large,Covers your belongings at home and away. Level: large.,,home,1500,1600000,active,K105,2026-11-21T21:00:00Z
+P10038,HSE-2604,House Large,"Covers the building, the plot and fixed fittings. Level: large.",IPID-HSE-2604,home,3000,12800000,closed,K107,2026-11-29T08:00:00Z
+P10039,HOL-2604,Holiday home Large,Covers a second home and what is in it. Level: large.,IPID-HOL-2604,home,3000,6400000,active,K105,2026-11-07T13:00:00Z
+P10040,CAR-2604,Car Large,Covers damage to the car and liability in traffic. Level: large.,IPID-CAR-2604,vehicle,3000,960000,active,K100,2026-10-25T16:00:00Z
+P10041,MCY-2604,Motorcycle Large,Covers damage to the motorcycle and liability in traffic. Level: large.,IPID-MCY-2604,vehicle,4000,400000,active,K102,2026-11-25T15:00:00Z
+P10042,BOT-2604,Boat Large,,IPID-BOT-2604,vehicle,2500,800000,active,K103,2026-11-18T23:00:00Z
+P10043,TRV-2604,Travel Large,"Covers illness, delay and lost luggage when travelling. Level: large.",IPID-TRV-2604,travel,1000,3200000,active,K101,2026-11-13T10:00:00Z
+P10044,ACC-2604,Accident Large,Covers lasting injury after an accident. Level: large.,IPID-ACC-2604,accident,0,2400000,active,K101,2026-11-25T04:00:00Z
+P10045,CHD-2604,Child Large,Covers illness and accidents for children. Level: large.,IPID-CHD-2604,accident,0,4000000,active,K101,2026-11-08T06:00:00Z
+P10046,DOG-2604,Dog Large,Covers veterinary care for dogs. Level: large.,,pet,1800,192000,active,K106,2026-11-26T07:00:00Z
+P10047,CAT-2604,Cat Large,Covers veterinary care for cats. Level: large.,IPID-CAT-2604,pet,1500,128000,active,K106,2026-11-06T23:00:00Z
+P10048,CVN-2604,Caravan Large,Covers the caravan and what is in it. Level: large.,IPID-CVN-2604,vehicle,2000,640000,active,K104,2026-11-18T04:00:00Z
+P10049,HOM-2605,Home contents Complete,Covers your belongings at home and away. Level: complete.,IPID-HOM-2605,home,1500,2000000,active,K105,2026-11-07T10:00:00Z
+P10050,HSE-2605,House Complete,"Covers the building, the plot and fixed fittings. Level: complete.",IPID-HSE-2605,home,3000,16000000,active,K107,2026-10-27T12:00:00Z
+P10051,HOL-2605,Holiday home Complete,Covers a second home and what is in it. Level: complete.,IPID-HOL-2605,home,3000,8000000,active,K105,2026-11-02T05:00:00Z
+P10052,CAR-2605,Car Complete,Covers damage to the car and liability in traffic. Level: complete.,IPID-CAR-2605,vehicle,3000,1200000,active,K100,2026-11-23T14:00:00Z
+P10053,MCY-2605,Motorcycle Complete,Covers damage to the motorcycle and liability in traffic. Level: complete.,IPID-MCY-2605,vehicle,4000,500000,active,K102,2026-11-26T22:00:00Z
+P10054,BOT-2605,Boat Complete,"Covers the boat, its engine and equipment. Level: complete.",IPID-BOT-2605,vehicle,2500,1000000,active,K103,2026-11-06T12:00:00Z
+P10055,TRV-2605,Travel Complete,"Covers illness, delay and lost luggage when travelling. Level: complete.",,travel,1000,4000000,active,K101,2026-11-06T23:00:00Z
+P10056,ACC-2605,Accident Complete,Covers lasting injury after an accident. Level: complete.,IPID-ACC-2605,accident,0,3000000,active,K101,2026-11-04T01:00:00Z
+P10057,CHD-2605,Child Complete,Covers illness and accidents for children. Level: complete.,IPID-CHD-2605,accident,0,5000000,active,K101,2026-11-23T07:00:00Z
+P10058,DOG-2605,Dog Complete,Covers veterinary care for dogs. Level: complete.,IPID-DOG-2605,pet,1800,240000,active,K106,2026-11-15T10:00:00Z
+P10059,CAT-2605,Cat Complete,Covers veterinary care for cats. Level: complete.,IPID-CAT-2605,pet,1500,160000,active,K106,2026-11-27T04:00:00Z
+P10060,CVN-2605,Caravan Complete,Covers the caravan and what is in it. Level: complete.,IPID-CVN-2605,vehicle,2000,800000,active,K104,2026-11-07T23:00:00Z
+`,"runtime/lineage-events/2026-11-30.ndjson":`{"eventType":"COMPLETE","eventTime":"2026-11-28T08:56:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000a21"},"job":{"namespace":"nordvik","name":"claim-intake","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"claims.report"}],"outputs":[{"namespace":"skada","name":"intake.report"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T08:56:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000021"},"job":{"namespace":"nordvik","name":"claim-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"skada","name":"claims.claim"}],"outputs":[{"namespace":"online","name":"account.claim"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T09:25:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000036"},"job":{"namespace":"nordvik","name":"partner-assignment-import","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"granit","name":"agreements.partner"}],"outputs":[{"namespace":"villkor","name":"master.product"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T10:40:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000030"},"job":{"namespace":"nordvik","name":"profile-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"purchase.application"}],"outputs":[{"namespace":"relation","name":"profile.customer"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T11:03:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000003"},"job":{"namespace":"nordvik","name":"product-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_id":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"product_id"}]},"title":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"name"}]},"coverage_code":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"coverage_code"}]},"category":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"category"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T13:04:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000033"},"job":{"namespace":"nordvik","name":"sales-mart-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"dialog","name":"desk.sale"}],"outputs":[{"namespace":"dataplatform","name":"gold.sales"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T14:53:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000015"},"job":{"namespace":"nordvik","name":"adviser-rate-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"dialog","name":"desk.product","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T17:00:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000012"},"job":{"namespace":"nordvik","name":"rate-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T17:20:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000027"},"job":{"namespace":"nordvik","name":"purchase-handoff","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"purchase.application"}],"outputs":[{"namespace":"granit","name":"policy.policy_header"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T17:44:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000018"},"job":{"namespace":"nordvik","name":"product-performance-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_performance"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T18:06:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000024"},"job":{"namespace":"nordvik","name":"calculator-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"catalogue.item"}],"outputs":[{"namespace":"kalkyl","name":"products"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-28T22:34:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000009"},"job":{"namespace":"nordvik","name":"product-performance-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_performance"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T02:29:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000006"},"job":{"namespace":"nordvik","name":"adviser-product-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"dialog","name":"desk.product","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_no":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"product_id"}]},"terms_code":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"coverage_code"}]},"document":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"ipid_ref"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T15:12:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000023"},"job":{"namespace":"nordvik","name":"calculator-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"catalogue.item"}],"outputs":[{"namespace":"kalkyl","name":"products"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T15:32:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000039"},"job":{"namespace":"nordvik","name":"rate-fast-path","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"kalkyl","name":"products","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T16:02:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000035"},"job":{"namespace":"nordvik","name":"partner-assignment-import","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"granit","name":"agreements.partner"}],"outputs":[{"namespace":"villkor","name":"master.product"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T16:36:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000a20"},"job":{"namespace":"nordvik","name":"claim-intake","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"claims.report"}],"outputs":[{"namespace":"skada","name":"intake.report"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T16:36:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000020"},"job":{"namespace":"nordvik","name":"claim-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"skada","name":"claims.claim"}],"outputs":[{"namespace":"online","name":"account.claim"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T17:10:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000032"},"job":{"namespace":"nordvik","name":"sales-mart-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"dialog","name":"desk.sale"}],"outputs":[{"namespace":"dataplatform","name":"gold.sales"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T17:46:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000002"},"job":{"namespace":"nordvik","name":"product-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_id":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"product_id"}]},"title":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"name"}]},"coverage_code":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"coverage_code"}]},"category":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"category"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T18:07:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000014"},"job":{"namespace":"nordvik","name":"adviser-rate-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"dialog","name":"desk.product","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T18:53:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000011"},"job":{"namespace":"nordvik","name":"rate-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T19:14:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000008"},"job":{"namespace":"nordvik","name":"product-performance-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_performance"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-29T20:33:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000029"},"job":{"namespace":"nordvik","name":"profile-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"purchase.application"}],"outputs":[{"namespace":"relation","name":"profile.customer"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T01:57:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000026"},"job":{"namespace":"nordvik","name":"purchase-handoff","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"purchase.application"}],"outputs":[{"namespace":"granit","name":"policy.policy_header"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T04:03:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000017"},"job":{"namespace":"nordvik","name":"product-performance-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_performance"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T04:50:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000005"},"job":{"namespace":"nordvik","name":"adviser-product-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"dialog","name":"desk.product","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_no":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"product_id"}]},"terms_code":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"coverage_code"}]},"document":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"ipid_ref"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T15:35:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000004"},"job":{"namespace":"nordvik","name":"adviser-product-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"dialog","name":"desk.product","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_no":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"product_id"}]},"terms_code":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"coverage_code"}]},"document":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"ipid_ref"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T16:35:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000007"},"job":{"namespace":"nordvik","name":"product-performance-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_performance"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T19:01:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000022"},"job":{"namespace":"nordvik","name":"calculator-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"catalogue.item"}],"outputs":[{"namespace":"kalkyl","name":"products"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T19:36:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000010"},"job":{"namespace":"nordvik","name":"rate-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T19:56:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000a19"},"job":{"namespace":"nordvik","name":"claim-intake","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"claims.report"}],"outputs":[{"namespace":"skada","name":"intake.report"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T19:56:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000019"},"job":{"namespace":"nordvik","name":"claim-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"skada","name":"claims.claim"}],"outputs":[{"namespace":"online","name":"account.claim"}]}
+{"eventType":"COMPLETE","eventTime":"2026-11-30T20:12:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000013"},"job":{"namespace":"nordvik","name":"adviser-rate-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"dialog","name":"desk.product","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T00:11:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000031"},"job":{"namespace":"nordvik","name":"sales-mart-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"dialog","name":"desk.sale"}],"outputs":[{"namespace":"dataplatform","name":"gold.sales"}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T00:14:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000037"},"job":{"namespace":"nordvik","name":"offering-file-load","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"villkor","name":"master.offering"}],"outputs":[{"namespace":"dialog","name":"desk.product"}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T00:15:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000016"},"job":{"namespace":"nordvik","name":"product-performance-build","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"dataplatform","name":"gold.product_performance"}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T02:45:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000028"},"job":{"namespace":"nordvik","name":"profile-sync","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"filter"}}},"inputs":[{"namespace":"online","name":"purchase.application"}],"outputs":[{"namespace":"relation","name":"profile.customer"}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T03:15:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000001"},"job":{"namespace":"nordvik","name":"product-projection","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"villkor","name":"master.product"}],"outputs":[{"namespace":"online","name":"catalogue.item","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"product_id":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"product_id"}]},"title":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"name"}]},"coverage_code":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"coverage_code"}]},"category":{"inputFields":[{"namespace":"villkor","name":"master.product","field":"category"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T04:57:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000038"},"job":{"namespace":"nordvik","name":"rate-fast-path","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"rating-engine","name":"public.rate"}],"outputs":[{"namespace":"kalkyl","name":"products","facets":{"columnLineage":{"_producer":"https://example.invalid/collector","_schemaURL":"https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json","fields":{"from_premium":{"inputFields":[{"namespace":"rating-engine","name":"public.rate","field":"premium"}]}}}}}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T05:43:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000025"},"job":{"namespace":"nordvik","name":"purchase-handoff","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"copy"}}},"inputs":[{"namespace":"online","name":"purchase.application"}],"outputs":[{"namespace":"granit","name":"policy.policy_header"}]}
+{"eventType":"COMPLETE","eventTime":"2026-12-01T06:09:00Z","producer":"https://example.invalid/synthetic-collector","schemaURL":"https://openlineage.io/spec/2-0-2/OpenLineage.json","run":{"runId":"00000000-0000-4000-8000-000000000034"},"job":{"namespace":"nordvik","name":"partner-assignment-import","facets":{"troi_transformation":{"_producer":"https://example.invalid/synthetic-collector","_schemaURL":"https://troi.se/schemas/architecture-hub/transformation-facet","type":"enrich"}}},"inputs":[{"namespace":"granit","name":"agreements.partner"}],"outputs":[{"namespace":"villkor","name":"master.product"}]}
 `,"runtime/quality-results/README.md":"Quality results are computed from `runtime/fixtures` every time the engine runs, so there is nothing stored here to go stale.\n`npm run arch:views` writes the latest computed results to `views/generated/quality-results.json`. Results from an external quality tool would be placed in this folder. That importer is in the backlog.\n","pipelines/scenarios/a-healthy.yaml":`id: healthy
 letter: A
 name: Healthy architecture
-summary: Product information flows from the PIM to every channel as declared. The contract is kept, the data passes its rules and the events were seen.
+summary: Product information flows from the catalogue to online, advisers and analysis as declared. The contract is kept, the data passes its rules and the events were seen.
 view: /lineage?info=io-product
 look:
   - The Product flows are marked as declared and observed.
@@ -4921,15 +5093,15 @@ ops: []
 `,"pipelines/scenarios/b-quality.yaml":`id: quality-degradation
 letter: B
 name: Data quality degradation
-summary: A price import goes wrong. Some prices are empty and some are a hundred times too high. The rules find it in the data, and the graph shows who is affected.
+summary: A rate import goes wrong. Some premiums are empty and some are far too high. The rules find it in the data, and the graph shows who is affected.
 view: /change
 look:
-  - Three price rules fail. Open Data quality to see the rows.
-  - The data no longer matches the Price contract, because the amount is required.
-  - Impact follows the price from the price list to the channels and value streams.
+  - Three premium rate rules fail. Open Data quality to see the rows.
+  - The data no longer matches the Premium rate contract, because the premium is required.
+  - Impact follows the rate from the rate table to the channels and value streams.
 ops:
-  - { op: csv-set, file: runtime/fixtures/price.csv, where: { column: product_id, in: [P10004, P10011, P10018, P10025, P10032, P10039, P10046, P10053, P10060] }, column: amount, value: '' }
-  - { op: csv-set, file: runtime/fixtures/price.csv, where: { column: product_id, in: [P10006, P10017, P10028, P10039, P10050] }, column: amount, value: '9900' }
+  - { op: csv-set, file: runtime/fixtures/premium-rate.csv, where: { column: product_id, in: [P10004, P10011, P10018, P10025, P10032, P10039, P10046, P10053, P10060] }, column: premium, value: '' }
+  - { op: csv-set, file: runtime/fixtures/premium-rate.csv, where: { column: product_id, in: [P10006, P10017, P10028, P10039, P10050] }, column: premium, value: '9900' }
 `,"pipelines/scenarios/c-drift.yaml":`id: architecture-drift
 letter: C
 name: Architecture drift
@@ -4948,40 +5120,40 @@ ops:
       producer: https://example.invalid/synthetic-collector
       schemaURL: https://openlineage.io/spec/2-0-2/OpenLineage.json
       run: { runId: 00000000-0000-4000-8000-0000000000c1 }
-      job: { namespace: fjallviol, name: audience-export, facets: { troi_transformation: { _producer: https://example.invalid/synthetic-collector, _schemaURL: https://troi.se/schemas/architecture-hub/transformation-facet, type: copy } } }
+      job: { namespace: nordvik, name: audience-export, facets: { troi_transformation: { _producer: https://example.invalid/synthetic-collector, _schemaURL: https://troi.se/schemas/architecture-hub/transformation-facet, type: copy } } }
       inputs: [{ namespace: relation, name: profile.customer }]
       outputs: [{ namespace: brevduva, name: audience.member }]
 `,"pipelines/scenarios/d-breaking-contract.yaml":`id: breaking-contract
 letter: D
 name: Breaking contract change
-summary: Someone proposes to remove the EAN from the Product contract. Consumers that use it are named before anything is deployed.
+summary: Someone proposes to remove the coverage code from the Product contract. Claims are settled against it. Consumers that use it are named before anything is deployed.
 view: /change
 look:
-  - Online, tills and warehouse use the attribute. The other three consumers do not.
+  - Online, advisers and claims use the attribute. The other four consumers do not.
   - Two quality rules measure a field the contract no longer carries.
   - The generated SAD for Product distribution changes by itself.
   - Put the attribute back in the editor and the verdict clears.
 ops:
-  - { op: remove, entity: dc-product, path: 'schema[ean]' }
+  - { op: remove, entity: dc-product, path: 'schema[coverage_code]' }
 `,"pipelines/scenarios/e-replace-application.yaml":`id: application-replacement
 letter: E
 name: Application replacement
-summary: Flora takes over from Katalog PIM. Every reference moves, and the assessment shows who has to be involved and what is still open.
+summary: Klara takes over from Villkor Catalogue. Every reference moves, and the assessment shows who has to be involved and what is still open.
 view: /change
 look:
   - Two target goals are reached. See Architecture direction.
   - Consumers stay on the same contract, so the change is risky and not breaking.
-  - The solution Product distribution still lists the old PIM. Its document shows that as the next thing to update.
+  - The solution Product distribution still lists the old catalogue. Its document shows that as the next thing to update.
 ops:
-  - { op: replace-references, from: app-pim, to: app-pim-next, except: [target-architectures, risks, exceptions, solutions.yaml] }
-  - { op: set, entity: app-pim, path: lifecycle.status, value: retired }
-  - { op: set, entity: app-pim-next, path: lifecycle.status, value: active }
+  - { op: replace-references, from: app-catalogue, to: app-catalogue-next, except: [target-architectures, risks, exceptions, solutions.yaml] }
+  - { op: set, entity: app-catalogue, path: lifecycle.status, value: retired }
+  - { op: set, entity: app-catalogue-next, path: lifecycle.status, value: active }
 `,"pipelines/scenarios/f-solution-documents.yaml":`id: solution-documents
 letter: F
 name: Solution architecture generation
-summary: A complete Solution Architecture Document and Environment Build View for Online checkout, generated from the model.
-view: /solutions/sol-online-checkout?tab=sad
-solution: sol-online-checkout
+summary: A complete Solution Architecture Document and Environment Build View for Online purchase and claims, generated from the model.
+view: /solutions/sol-digital-service?tab=sad
+solution: sol-digital-service
 look:
   - Eighteen sections, and section 18 lists what the model does not say.
   - The environment is derived from classification, requirements, policies and reference architecture.
@@ -4990,63 +5162,63 @@ ops: []
 `,"pipelines/scenarios/g-ai-model-swap.yaml":`id: ai-model-swap
 letter: G
 name: New model for an AI system
-summary: The customer service assistant is moved to a cheaper hosted model, and is allowed to cancel orders by itself.
+summary: The claims assistant is moved to a cheaper hosted model, and is allowed to approve payments by itself.
 view: /change
 look:
-  - The hosted model is cleared for Internal. Orders and customers are Confidential.
-  - A write tool on the order connector would run with no approval.
-  - The undeclared use of cancel_order disappears, because it is now declared. One check improves while two get worse.
+  - The hosted model is cleared for Internal. Claims and customers are Confidential.
+  - A write tool on the claims connector would run with no approval.
+  - The undeclared use of approve_payment disappears, because it is now declared. One check improves while two get worse.
 ops:
-  - { op: set, entity: ai-service-assistant, path: models, value: [model-text-cloud] }
-  - { op: append, entity: ai-service-assistant, path: 'connectors[mcp-orders].tools', value: cancel_order }
-  - { op: set, entity: ai-service-assistant, path: autonomy, value: acts-alone }
+  - { op: set, entity: ai-claims-assistant, path: models, value: [model-text-cloud] }
+  - { op: append, entity: ai-claims-assistant, path: 'connectors[mcp-claims].tools', value: approve_payment }
+  - { op: set, entity: ai-claims-assistant, path: autonomy, value: acts-alone }
 `,"pipelines/scenarios/h-raise-classification.yaml":`id: raise-classification
 letter: H
 name: Higher classification
-summary: Order is raised to Restricted, since what a person buys at a pharmacy can reveal their health.
+summary: Claim is raised to Restricted, since a claim for an injury can reveal a person's health.
 view: /change
 look:
-  - Every application, AI model and integration that handles orders is tested against the new level.
+  - Every application, AI model and integration that handles claims is tested against the new level.
   - No standard environment profile allows Restricted information.
 ops:
-  - { op: set, entity: io-order, path: classification, value: cls-restricted }
+  - { op: set, entity: io-claim, path: classification, value: cls-restricted }
 `,"pipelines/scenarios/i-remove-integration.yaml":`id: remove-integration
 letter: I
 name: Remove an integration
-summary: The stock events are removed. References to the integration break, and that stops the change at validation.
+summary: The claim updates are removed. References to the integration break, and that stops the change at validation.
 view: /change
 look:
   - Validation names each place that still refers to the integration.
   - Impact is calculated on the baseline, where the integration still exists.
 ops:
-  - { op: remove-entity, entity: int-inventory-events }
+  - { op: remove-entity, entity: int-claim-events }
 `,"pipelines/scenarios/j-new-consumer.yaml":`id: new-consumer
 letter: J
 name: A new consumer
-summary: Search starts to read prices straight from the price events. The flow that was found at runtime gets declared.
+summary: The quote calculator starts to read premiums straight from the rate events. The flow that was found at runtime gets declared.
 view: /change
 look:
-  - The undeclared flow from Price Engine to Search is resolved.
+  - The undeclared flow from the rate table to the quote calculator is resolved.
   - Nothing breaks, and the new consumer is in the contract.
 ops:
-  - { op: append, entity: int-price-events, path: targets, value: app-search }
-  - { op: append, entity: dc-price, path: consumers, value: { application: app-search, purpose: Prices in search results, uses: [product_id, channel, amount], acceptsMajor: 1 } }
-  - { op: add-entity, file: architecture/declared-lineage.yaml, kind: DeclaredLineage, value: { id: lin-price-search, name: Prices to search index, from: da-price-list, to: da-search-index, information: [io-price], integration: int-price-events, transformation: copy, attributes: [{ from: amount, to: price }] } }
+  - { op: append, entity: int-rate-events, path: targets, value: app-calculator }
+  - { op: append, entity: dc-rate, path: consumers, value: { application: app-calculator, purpose: Quick premium estimate, uses: [product_id, channel, premium], acceptsMajor: 1 } }
+  - { op: add-entity, file: architecture/declared-lineage.yaml, kind: DeclaredLineage, value: { id: lin-rate-calculator, name: Rates to quote calculator, from: da-rate-table, to: da-calculator-index, information: [io-rate], integration: int-rate-events, transformation: copy, attributes: [{ from: premium, to: from_premium }] } }
 `},baselineLabel:`the published model`},g5=[`id`,`name`,`application`,`rule`,`connector`,`property`],_5=e=>Object.keys(e).filter(e=>/^architecture\/(?!schemas|api-specs|adrs).*\.ya?ml$/.test(e));function v5(e,t,n){for(let r of _5(e)){if(!e[r].includes(n))continue;let i=t.get(r)??t.set(r,Zr(e[r])).get(r);if(i.errors.length)continue;let a=i.contents;if(_e(a)){if(a.get(`id`)===n)return{file:r,node:a};for(let e of a.items){let t=e.value;if(!ye(t))continue;let i=t.items.find(e=>_e(e)&&e.get(`id`)===n);if(i)return{file:r,node:i,parent:t}}}}throw Error(`No entity with id "${n}".`)}function y5(e){return[...e.matchAll(/([^.[\]]+)|\[([^\]]+)\]/g)].map(e=>e[2]===void 0?e[1]:{key:e[2]})}function b5(e,t){return typeof t==`string`?_e(e)?e.get(t,!0):void 0:ye(e)?e.items.find(e=>Y(e)?e.value===t.key:_e(e)&&g5.some(n=>e.get(n)===t.key)):void 0}function x5(e,t){let n=e=>e.trimStart().replace(/\s+/g,``),r=!/\[ \S/.test(e),i=e.split(`
 `),a=[],o=0;for(let e of U(i.map(n),t.split(`
 `).map(e=>`${n(e)}\0${e}`),{comparator:(e,t)=>e.split(`\0`)[0]===t.split(`\0`)[0]}))e.removed?o+=e.value.length:e.added?a.push(...e.value.map(e=>e.split(`\0`)[1]).map(e=>r?e.replaceAll(`[ `,`[`).replaceAll(` ]`,`]`):e)):(a.push(...i.slice(o,o+e.value.length)),o+=e.value.length);return a.join(`
 `)}function S5(e,t){let n={...e},r=new Map,i=e=>{n[e]=x5(n[e]??``,r.get(e).toString({lineWidth:0})),r.delete(e)};for(let e of t)if(e.op===`csv-set`){let[t,...r]=n[e.file].trimEnd().split(`
-`),i=t.split(`,`),a=i.indexOf(e.where.column),o=i.indexOf(e.column);if(a<0||o<0)throw Error(`Column not found in ${e.file}.`);n[e.file]=[t,...r.map(t=>{let n=t.split(`,`);return e.where.in.includes(n[a])&&(n[o]=e.value),n.join(`,`)})].join(`
+`),i=t.split(`,`),a=i.indexOf(e.where.column),o=i.indexOf(e.column);if(a<0||o<0)throw Error(`Column not found in ${e.file}.`);let s=e=>e.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/),c=(e=``)=>e.trim().replace(/^"(.*)"$/,`$1`).replaceAll(`""`,`"`),l=/[",\n]/.test(e.value)?`"${e.value.replaceAll(`"`,`""`)}"`:e.value;n[e.file]=[t,...r.map(t=>{let n=s(t);return e.where.in.includes(c(n[a]))?(n[o]=l,n.join(`,`)):t})].join(`
 `)+`
-`}else if(e.op===`append-line`)n[e.file]=`${(n[e.file]??``).trimEnd()}\n${typeof e.line==`string`?e.line:JSON.stringify(e.line)}\n`.trimStart();else if(e.op===`add-entity`){let t=Zr(n[e.file]??`{}`);r.set(e.file,t);let a=t.contents;a.flow&&=!1,ye(a.get(e.kind,!0))?a.get(e.kind,!0).add(t.createNode(e.value)):a.set(e.kind,t.createNode([e.value])),i(e.file)}else if(e.op===`replace-references`)for(let t of _5(n)){if(!n[t].includes(e.from)||e.except?.some(e=>t.includes(e)))continue;let a=Zr(n[t]),o=!1;Ee(a,{Pair:(e,t)=>Y(t.key)&&[`id`,`replaces`].includes(String(t.key.value))?Ee.SKIP:void 0,Scalar:(t,n,r)=>{if(n.value!==e.from||t===`key`)return;o=!0;let i=r.at(-1);if(ye(i)&&i.items.some(t=>Y(t)&&t.value===e.to))return Ee.REMOVE;n.value=e.to}}),o&&(r.set(t,a),i(t))}else{let{file:t,node:a,parent:o}=v5(n,r,e.entity),s=r.get(t);if(e.op===`remove-entity`){o?(o.items.splice(o.items.indexOf(a),1),i(t)):(delete n[t],r.delete(t)),r.clear();continue}let c=y5(e.path),l=c.pop(),u=a;for(let t of c)if(u=b5(u,t),!be(u))throw Error(`"${e.path}" was not found on ${e.entity}.`);if(e.op===`set`){if(typeof l!=`string`||!_e(u))throw Error(`"${e.path}" cannot be set on ${e.entity}.`);u.set(l,s.createNode(e.value))}else if(e.op===`remove`){if(typeof l==`string`){if(!_e(u)||!u.delete(l))throw Error(`"${e.path}" was not found on ${e.entity}.`)}else{let t=b5(u,l);if(!t||!ye(u))throw Error(`"${e.path}" was not found on ${e.entity}.`);u.items.splice(u.items.indexOf(t),1)}}else{let t=b5(u,l);if(ye(t))t.add(s.createNode(e.value));else if(t===void 0&&typeof l==`string`&&_e(u))u.set(l,s.createNode([e.value]));else throw Error(`"${e.path}" is not a list on ${e.entity}.`)}i(t),r.clear()}return n}function C5(e,t){return[{op:`replace-references`,from:e,to:t,except:[`target-architectures`,`risks`,`exceptions`,`solutions.yaml`]},{op:`set`,entity:e,path:`lifecycle.status`,value:`retired`},{op:`set`,entity:t,path:`lifecycle.status`,value:`active`}]}function w5(e){return Object.keys(e).filter(e=>e.startsWith(`pipelines/scenarios/`)&&/\.ya?ml$/.test(e)).sort().map(t=>{let n=Qr(e[t]);return{...n,ops:n.ops??[]}})}var T5=(0,b.createContext)(null),E5=()=>{let e=(0,b.useContext)(T5);if(!e)throw Error(`Outside HubProvider`);return e};function D5({children:e}){let[t,n]=(0,b.useState)(h5),[r,i]=(0,b.useState)(null),a=r?.files??t.working,[o,s]=(0,b.useState)(a);(0,b.useEffect)(()=>{},[]),(0,b.useEffect)(()=>{let e=setTimeout(()=>s(a),180);return()=>clearTimeout(e)},[a]);let c=(0,b.useMemo)(()=>zs(t.baseline,{baselineLabel:t.baselineLabel,isBaseline:!0,commit:t.commit}),[t.baseline,t.baselineLabel,t.commit]),l=(0,b.useMemo)(()=>mm(c,o,{commit:r?`${t.commit??`not committed`}, proposal`:t.commit}),[c,o,t.commit,r===null]),u=(0,b.useMemo)(()=>w5(t.working),[t.working]),d=(0,b.useCallback)((e,n)=>i(r=>{let i={...r?.files??t.working,[e]:n};return Object.keys(i).length===Object.keys(t.working).length&&Object.keys(i).every(e=>i[e]===t.working[e])?null:{files:i,label:r?.label??`Your edit`,scenario:r?.scenario}}),[t.working]),f=(0,b.useCallback)((e,t)=>{try{let n=S5(a,e);i(e=>({files:n,label:e?`${e.label} + ${t}`:t}));return}catch(e){return e.message}},[a]),p=(0,b.useCallback)(e=>i(e.ops.length?{files:S5(t.working,e.ops),label:e.name,scenario:e}:null),[t.working]),m=(0,b.useCallback)(()=>i(null),[]),h={repo:t,ev:l.proposed,base:c,assessment:l,files:a,proposal:r,pending:o!==a,scenarios:u,edit:d,apply:f,start:p,reset:m};return(0,Q.jsx)(T5.Provider,{value:h,children:e})}var O5=()=>{let[e,t]=window.location.hash.replace(/^#/,``).split(`?`);return{path:e.split(`/`).filter(Boolean).map(decodeURIComponent),query:new URLSearchParams(t)}};function k5(){let[e,t]=(0,b.useState)(O5);return(0,b.useEffect)(()=>{let e=()=>{t(O5()),window.scrollTo(0,0)};return window.addEventListener(`hashchange`,e),()=>window.removeEventListener(`hashchange`,e)},[]),e}var A5=e=>{window.location.hash=e};function j5({title:e,lead:t,actions:n,children:r}){return(0,Q.jsxs)(`main`,{id:`main`,children:[(0,Q.jsxs)(`header`,{className:`page-head`,children:[(0,Q.jsxs)(`div`,{children:[(0,Q.jsx)(`h1`,{children:e}),t&&(0,Q.jsx)(`p`,{className:`lead`,children:t})]}),n&&(0,Q.jsx)(`div`,{className:`actions`,children:n})]}),r]})}function M5({title:e,note:t,children:n,id:r}){return(0,Q.jsxs)(`section`,{id:r,children:[(0,Q.jsxs)(`div`,{className:`section-head`,children:[(0,Q.jsx)(`h2`,{children:e}),t&&(0,Q.jsx)(`p`,{children:t})]}),n]})}var N5={pass:`Pass`,fail:`Fail`,warning:`Warning`,unknown:`Unknown`,"not-applicable":`Not applicable`},P5=({s:e,children:t})=>(0,Q.jsx)(`span`,{className:`status ${e}`,children:t??N5[e]});function $({id:e,children:t}){let{ev:n,base:r}=E5();if(!e)return(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`});let i=n.model.graph.get(e);return i?(0,Q.jsx)(`a`,{href:`#/entity/${encodeURIComponent(e)}`,children:t??i.name}):(0,Q.jsxs)(`span`,{className:`missing`,title:`Not in the model`,children:[r.model.graph.get(e)?.name??e,` (removed)`]})}function F5({ids:e,empty:t=(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`})}){return e?.length?(0,Q.jsx)(Q.Fragment,{children:e.map((e,t)=>(0,Q.jsxs)(`span`,{children:[t>0&&`, `,(0,Q.jsx)($,{id:e})]},e))}):(0,Q.jsx)(Q.Fragment,{children:t})}function I5({head:e,rows:t,empty:n=`Nothing to show.`}){return t.length?(0,Q.jsx)(`div`,{className:`table`,children:(0,Q.jsxs)(`table`,{children:[(0,Q.jsx)(`thead`,{children:(0,Q.jsx)(`tr`,{children:e.map(e=>(0,Q.jsx)(`th`,{scope:`col`,children:e},e))})}),(0,Q.jsx)(`tbody`,{children:t.map(t=>(0,Q.jsx)(`tr`,{className:t.tone,children:t.cells.map((t,n)=>(0,Q.jsx)(`td`,{"data-label":e[n],children:t},n))},t.key))})]})}):(0,Q.jsx)(`p`,{className:`empty`,children:n})}function L5({m:e,label:t,href:n,before:r}){let i=r?Math.round((e.value-r.value)*10)/10:0;return(0,Q.jsxs)(`a`,{className:`meter`,href:`#${n}`,children:[(0,Q.jsx)(`span`,{className:`meter-label`,children:t}),(0,Q.jsxs)(`span`,{className:`meter-value`,children:[e.value,(0,Q.jsx)(`small`,{children:` %`}),i!==0&&(0,Q.jsxs)(`em`,{className:i<0?`down`:`up`,children:[i>0?`+`:`−`,Math.abs(i)]})]}),(0,Q.jsxs)(`span`,{className:`bar`,"aria-hidden":!0,children:[(0,Q.jsx)(`i`,{style:{width:`${e.value}%`}}),!!e.unknown&&(0,Q.jsx)(`b`,{style:{width:`${100*e.unknown/e.total}%`}})]}),(0,Q.jsxs)(`span`,{className:`meter-note`,children:[e.part,` of `,e.total,` `,e.label,e.unknown?`, ${e.unknown} unknown`:``]})]})}function R5({tabs:e,value:t,onChange:n}){return(0,Q.jsx)(`div`,{className:`tabs`,role:`group`,"aria-label":`Views`,children:e.map(([e,r])=>(0,Q.jsx)(`button`,{type:`button`,"aria-pressed":e===t,onClick:()=>n(e),children:r},e))})}function z5({r:e}){return(0,Q.jsxs)(`details`,{className:`result`,children:[(0,Q.jsxs)(`summary`,{children:[(0,Q.jsx)(P5,{s:e.status}),(0,Q.jsxs)(`span`,{className:`result-text`,children:[(0,Q.jsx)(`strong`,{children:e.name}),` `,(0,Q.jsx)(`span`,{children:e.explanation})]})]}),(0,Q.jsxs)(`dl`,{className:`facts`,children:[(0,Q.jsx)(`dt`,{children:`Concerns`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:e.entities})}),(0,Q.jsx)(`dt`,{children:`Answers for it`}),(0,Q.jsx)(`dd`,{children:e.team?(0,Q.jsx)($,{id:e.team}):(0,Q.jsx)(`span`,{className:`missing`,children:`Nobody`})}),e.remedy&&e.status!==`pass`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`dt`,{children:`What to do`}),(0,Q.jsx)(`dd`,{children:e.remedy})]}),e.exception&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`dt`,{children:`Exception`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)($,{id:e.exception})})]}),(0,Q.jsx)(`dt`,{children:`Evidence`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(`ul`,{className:`plain`,children:e.evidence.map((e,t)=>(0,Q.jsxs)(`li`,{children:[(0,Q.jsx)(`code`,{children:e.source}),` `,e.detail]},t))})}),(0,Q.jsx)(`dt`,{children:`Rule`}),(0,Q.jsxs)(`dd`,{children:[(0,Q.jsx)($,{id:e.fitnessFunction}),`, `,e.phase,`, `,e.mandatory?`mandatory`:`advisory`]}),(0,Q.jsx)(`dt`,{children:`Evaluated`}),(0,Q.jsx)(`dd`,{children:new Date(e.timestamp).toLocaleString(`sv-SE`)})]})]})}function B5({items:e,empty:t=`Nothing here.`,limit:n=12}){let[r,i]=(0,b.useState)(!1);return e.length?(0,Q.jsxs)(`div`,{className:`results`,children:[(r?e:e.slice(0,n)).map(e=>(0,Q.jsx)(z5,{r:e},e.key)),!r&&e.length>n&&(0,Q.jsxs)(`button`,{type:`button`,className:`link`,onClick:()=>i(!0),children:[`Show all `,e.length]})]}):(0,Q.jsx)(`p`,{className:`empty`,children:t})}var V5=({k:e})=>(0,Q.jsx)(`span`,{className:`kind`,children:gm(e,1)}),H5=({value:e,onChange:t,label:n})=>(0,Q.jsx)(`input`,{type:`search`,className:`search`,"aria-label":n,placeholder:n,value:e,onChange:e=>t(e.target.value)});function U5(){let{ev:e}=E5(),t=e.model.graph,n=t.all(`ValueStream`),r=t.all(`Domain`),[i,a]=(0,b.useState)(``),{nodes:o,edges:s}=(0,b.useMemo)(()=>{let e=t.all(`BusinessCapability`).filter(e=>!i||(e.data.valueStreams??[]).includes(i)),r=e=>t.get(e)?.data.domain??e,a=new Set(e.map(e=>r(e.data.domain))),o=i?n.filter(e=>e.id===i):n;return{nodes:[...[...a].map(e=>({id:e,label:t.name(e),sub:`Domain`,tone:`domain`})),...e.map(e=>({id:e.id,label:e.name,sub:`Capability`})),...o.map(e=>({id:e.id,label:e.name,sub:`Value stream`,tone:`stream`}))],edges:e.flatMap(e=>[{from:r(e.data.domain),to:e.id},...(e.data.valueStreams??[]).map(t=>({from:e.id,to:t}))])}},[t,i,n]);return(0,Q.jsxs)(j5,{title:`Business architecture`,lead:`What customers get, what it takes, and who owns it.`,children:[(0,Q.jsx)(M5,{title:`Value streams`,children:(0,Q.jsx)(I5,{head:[`Value stream`,`Outcome`,`Stages`,`Owner`,`Capabilities`],rows:n.map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`v`),e.data.outcome,(e.data.stages??[]).join(` → `),(0,Q.jsx)($,{id:e.data.owner},`o`),t.in(e.id,`supports`).filter(e=>t.get(e.from)?.kind===`BusinessCapability`).length]}))})}),(0,Q.jsx)(M5,{title:`From domain to value stream`,note:(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Show`,(0,Q.jsxs)(`select`,{value:i,onChange:e=>a(e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`All value streams`}),n.map(e=>(0,Q.jsx)(`option`,{value:e.id,children:e.name},e.id))]})]}),children:(0,Q.jsx)(m5,{nodes:o,edges:s,height:i?420:620,onSelect:e=>A5(`/entity/${e}`),label:`Domains, capabilities and value streams`})}),(0,Q.jsx)(M5,{title:`Domains and value streams`,note:`A domain can take part in several. That is where coordination is needed.`,children:(0,Q.jsx)(`div`,{className:`table`,children:(0,Q.jsxs)(`table`,{className:`matrix`,children:[(0,Q.jsx)(`thead`,{children:(0,Q.jsxs)(`tr`,{children:[(0,Q.jsx)(`th`,{scope:`col`,children:`Domain`}),n.map(e=>(0,Q.jsx)(`th`,{scope:`col`,children:e.name},e.id))]})}),(0,Q.jsx)(`tbody`,{children:r.map(e=>(0,Q.jsxs)(`tr`,{children:[(0,Q.jsxs)(`th`,{scope:`row`,children:[(0,Q.jsx)($,{id:e.id}),(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:t.all(`Subdomain`).filter(t=>t.data.domain===e.id).map(e=>e.name).join(`, `)})]}),n.map(n=>{let r=(e.data.valueStreams??[]).includes(n.id),i=t.all(`BusinessCapability`).filter(r=>(t.get(r.data.domain)?.data.domain??r.data.domain)===e.id&&(r.data.valueStreams??[]).includes(n.id));return(0,Q.jsxs)(`td`,{className:i.length?`on`:``,children:[i.length||``,r&&!i.length?`declared`:``,(0,Q.jsx)(`small`,{children:i.length?i.length===1?` capability`:` capabilities`:``})]},n.id)})]},e.id))})]})})}),(0,Q.jsx)(M5,{title:`Teams`,children:(0,Q.jsx)(I5,{head:[`Team`,`Type`,`Domain`,`Owns`,`Contact`],rows:t.all(`Team`).map(e=>{let n=t.out(e.id,`owns`).map(e=>t.get(e.to)).filter(e=>[`Application`,`Integration`,`DataContract`,`DataProduct`,`API`,`AISystem`].includes(e.kind));return{key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`t`),e.data.type,(0,Q.jsx)($,{id:e.data.domain},`d`),n.length?`${n.filter(e=>e.kind===`Application`).length} applications, ${n.filter(e=>e.kind!==`Application`).length} other`:`Nothing operational`,e.data.contact]}})})})]})}function W5(){let{ev:e}=E5(),t=e.model.graph,[n,r]=(0,b.useState)(``),[i,a]=(0,b.useState)(``),[o,s]=(0,b.useState)(``),c=t.all(`Application`).filter(e=>(!i||e.data.lifecycle?.status===i)&&`${e.name} ${e.data.type} ${t.name(e.data.owner)} ${(e.data.capabilities??[]).map(e=>t.name(e)).join(` `)}`.toLowerCase().includes(n.toLowerCase())),{nodes:l,edges:u}=(0,b.useMemo)(()=>{let n=t.all(`Integration`).filter(e=>!o||(e.data.information??[]).includes(o)),r=new Set(e.fitness.filter(e=>e.status===`fail`).map(e=>e.subject));return{nodes:[...new Set(n.flatMap(e=>[e.data.source,...e.data.targets??[]]))].map(e=>({id:e,label:t.name(e),sub:t.get(e)?.data.type,tone:t.get(e)?.data.lifecycle?.status===`phase-out`?`muted`:``})),edges:n.flatMap(e=>(e.data.targets??[]).map(t=>({from:e.data.source,to:t,label:o?e.data.pattern:void 0,dashed:e.data.pattern===`batch`,tone:r.has(e.id)?`fail`:void 0})))}},[t,o,e.fitness]);return(0,Q.jsxs)(j5,{title:`Application landscape`,lead:`${t.all(`Application`).length} applications and ${t.all(`Integration`).length} integrations.`,actions:(0,Q.jsx)(`a`,{className:`button`,href:`#/analysis?tab=import`,children:`Import a list`}),children:[(0,Q.jsxs)(`div`,{className:`filters`,children:[(0,Q.jsx)(H5,{value:n,onChange:r,label:`Search name, type, owner or capability`}),(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Lifecycle`,(0,Q.jsxs)(`select`,{value:i,onChange:e=>a(e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`All`}),[`planned`,`active`,`phase-out`,`retired`].map(e=>(0,Q.jsx)(`option`,{children:e},e))]})]})]}),(0,Q.jsx)(I5,{head:[`Application`,`Type`,`Criticality`,`Lifecycle`,`Owner`,`Capabilities`,`Information`,`Checks`],empty:`No application matches.`,rows:c.map(n=>{let r=[...new Set([...t.out(n.id,`produces`),...t.out(n.id,`consumes`)].filter(e=>t.get(e.to)?.kind===`Integration`).flatMap(e=>[...t.information(e.to)]))],i=e.fitness.filter(e=>e.subject===n.id&&e.status===`fail`).length;return{key:n.id,cells:[(0,Q.jsx)($,{id:n.id},`a`),n.data.type,n.data.criticality??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}),(0,Q.jsxs)(Q.Fragment,{children:[n.data.lifecycle?.status,n.data.lifecycle?.endOfLife&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`br`,{}),(0,Q.jsxs)(`small`,{children:[`until `,n.data.lifecycle.endOfLife]})]})]}),(0,Q.jsx)($,{id:n.data.owner},`o`),(0,Q.jsx)(F5,{ids:n.data.capabilities,empty:`Shared platform`},`c`),(0,Q.jsx)(F5,{ids:r,empty:``},`i`),i?(0,Q.jsxs)(P5,{s:`fail`,children:[i,` fail`]},`s`):(0,Q.jsx)(P5,{s:`pass`,children:`No failures`},`s`)]}})}),(0,Q.jsxs)(M5,{title:`Integration landscape`,note:(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Information`,(0,Q.jsxs)(`select`,{value:o,onChange:e=>s(e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`All`}),t.all(`InformationObject`).map(e=>(0,Q.jsx)(`option`,{value:e.id,children:e.name},e.id))]})]}),children:[(0,Q.jsx)(m5,{nodes:l,edges:u,height:540,onSelect:e=>A5(`/entity/${e}`),label:`Integration landscape`}),(0,Q.jsx)(`p`,{className:`hint`,children:`Dashed is batch. Red has a failing check. Choose an information object to follow only that.`}),(0,Q.jsx)(I5,{head:[`Integration`,`From`,`To`,`Pattern`,`Through`,`Information`,`Contract`],rows:t.all(`Integration`).filter(e=>!o||(e.data.information??[]).includes(o)).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`i`),(0,Q.jsx)($,{id:e.data.source},`s`),(0,Q.jsx)(F5,{ids:e.data.targets},`t`),e.data.pattern,e.data.mediatedBy?(0,Q.jsx)($,{id:e.data.mediatedBy},`m`):`Direct`,(0,Q.jsx)(F5,{ids:e.data.information},`f`),e.data.contract?(0,Q.jsx)($,{id:e.data.contract},`c`):(0,Q.jsx)(`span`,{className:e.data.critical?`missing`:``,children:`None`},`c`)]}))})]})]})}function G5(){let{ev:e}=E5(),t=e.model.graph,{query:n}=k5(),r=n.get(`tab`)??`objects`;return(0,Q.jsxs)(j5,{title:`Information architecture`,lead:`What the business needs to know, who decides what it means, and what has been promised about it.`,children:[(0,Q.jsx)(R5,{value:r,onChange:e=>A5(`/information?tab=${e}`),tabs:[[`objects`,`Information objects`],[`contracts`,`Data contracts`],[`assets`,`Data assets and products`]]}),r===`objects`&&(0,Q.jsx)(I5,{head:[`Information object`,`Definition`,`Owner`,`Classification`,`Produced by`,`Consumed by`,`Contracts`],rows:t.all(`InformationObject`).map(e=>{let n=t.in(e.id,`carries`).map(e=>t.get(e.from)).filter(e=>e.kind===`Integration`);return{key:e.id,cells:[(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)($,{id:e.id}),e.data.personalData&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:`Personal data`})]})]}),e.data.definition,(0,Q.jsx)($,{id:e.data.owner},`o`),(0,Q.jsx)($,{id:e.data.classification},`c`),(0,Q.jsx)(F5,{ids:[...new Set(n.map(e=>e.data.source))]},`p`),(0,Q.jsx)(F5,{ids:[...new Set(n.flatMap(e=>e.data.targets))]},`t`),(0,Q.jsx)(F5,{ids:t.in(e.id,`carries`).map(e=>e.from).filter(e=>t.get(e)?.kind===`DataContract`),empty:`None`},`d`)]}})}),r===`contracts`&&t.all(`DataContract`).map(t=>(0,Q.jsxs)(M5,{title:`${t.name} ${t.data.version}`,note:(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)($,{id:t.id,children:`Explore`}),`. Produced by `,(0,Q.jsx)($,{id:t.data.producer}),`. Inspired by ODCS, not compliant with it.`]}),children:[(0,Q.jsx)(`p`,{children:t.data.semantics}),(0,Q.jsx)(I5,{head:[`Attribute`,`Type`,`Promise`,`Used by`],rows:(t.data.schema??[]).map(e=>({key:e.name,cells:[(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`code`,{children:e.name}),` `,(0,Q.jsx)(`small`,{children:e.description})]}),e.type,[e.required&&`required`,e.unique&&`unique`,e.enum&&`one of ${e.enum.join(`, `)}`].filter(Boolean).join(`, `)||`optional`,(0,Q.jsx)(F5,{ids:(t.data.consumers??[]).filter(t=>!t.uses||t.uses.includes(e.name)).map(e=>e.application),empty:`Nobody`},`u`)]}))}),(0,Q.jsx)(I5,{head:[`Quality promise`,`Minimum`,`Measured`,`Kept`],rows:(t.data.quality??[]).map(n=>{let r=e.fitness.find(e=>e.key===`ff-quality-meets-contract|${t.id}|${n.rule}`),i=e.quality.find(e=>e.rule===n.rule);return{key:n.rule,cells:[(0,Q.jsx)($,{id:n.rule},`r`),`${n.minimum} %`,i?.score===void 0?`Not measured`:`${i.score} %`,(0,Q.jsx)(P5,{s:r?.status??`unknown`},`s`)]}})})]},t.id)),r===`assets`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(M5,{title:`Data products`,children:(0,Q.jsx)(I5,{head:[`Data product`,`Purpose`,`Owner`,`Assets`,`Consumers`,`Contract`],rows:t.all(`DataProduct`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`d`),e.data.purpose,(0,Q.jsx)($,{id:e.data.owner},`o`),(0,Q.jsx)(F5,{ids:e.data.assets},`a`),(0,Q.jsx)(F5,{ids:e.data.consumers},`c`),(0,Q.jsx)($,{id:e.data.contract},`k`)]}))})}),(0,Q.jsx)(M5,{title:`Data assets`,children:(0,Q.jsx)(I5,{head:[`Data asset`,`Application`,`Type`,`Information`,`Runtime identity`,`Extract collected`],rows:t.all(`DataAsset`).map(t=>({key:t.id,cells:[(0,Q.jsx)($,{id:t.id},`d`),(0,Q.jsx)($,{id:t.data.application},`a`),t.data.type,(0,Q.jsx)(F5,{ids:t.data.information},`i`),(0,Q.jsxs)(`code`,{children:[t.data.dataset?.namespace,`/`,t.data.dataset?.name]},`n`),e.datasets.has(t.id)?`${e.datasets.get(t.id).rows.length} rows`:`No`]}))})})]})]})}function K5(){let{ev:e}=E5(),t=e.model.graph,{query:n}=k5(),r=n.get(`tab`)??`systems`,i=t=>{let n=e.fitness.filter(e=>e.subject===t&&e.status===`fail`).length,r=e.fitness.filter(e=>e.subject===t&&e.status===`unknown`).length;return n?(0,Q.jsxs)(P5,{s:`fail`,children:[n,` fail`]}):r?(0,Q.jsxs)(P5,{s:`unknown`,children:[r,` unknown`]}):(0,Q.jsx)(P5,{s:`pass`,children:`No failures`})},{nodes:a,edges:o}=(0,b.useMemo)(()=>{let n=t.all(`AISystem`),r=new Set(n.flatMap(e=>e.data.information??[])),i=new Set(e.fitness.filter(e=>e.status===`fail`&&e.fitnessFunction===`ff-ai-model-clearance`).map(e=>e.key.split(`|`).slice(1).join(`>`))),a=e.fitness.filter(e=>e.fitnessFunction===`ff-ai-use-matches`&&e.status===`fail`);return{nodes:[...[...r].map(e=>({id:e,label:t.name(e),sub:t.name(t.get(e)?.data.classification),tone:`stream`})),...n.map(e=>({id:e.id,label:e.name,sub:e.data.riskClass?`${e.data.riskClass} risk`:`No risk class`,focus:!0})),...t.all(`AIModel`).map(e=>({id:e.id,label:e.name,sub:`Model, cleared for ${t.name(e.data.clearance)}`})),...t.all(`MCPConnector`).map(e=>({id:e.id,label:e.name,sub:`MCP, ${e.data.status??`no status`}`,tone:e.data.status===`approved`?`domain`:`bad`}))],edges:n.flatMap(e=>[...(e.data.information??[]).map(t=>({from:t,to:e.id})),...(e.data.models??[]).map(t=>({from:e.id,to:t,tone:i.has(`${e.id}>${t}`)?`fail`:void 0,label:i.has(`${e.id}>${t}`)?`not cleared`:void 0})),...(e.data.connectors??[]).map(t=>({from:e.id,to:t.connector,label:`${t.tools.length} tools`,tone:a.some(n=>n.subject===e.id&&n.entities.includes(t.connector))?`warning`:void 0}))])}},[t,e.fitness]);return(0,Q.jsxs)(j5,{title:`AI inventory`,lead:`Which AI is in use, on what information, through which models and connectors, and under which recorded processing.`,children:[(0,Q.jsx)(R5,{value:r,onChange:e=>A5(`/ai?tab=${e}`),tabs:[[`systems`,`AI systems`],[`models`,`Models`],[`connectors`,`MCP connectors`],[`processing`,`Processing (behandlingar)`]]}),r===`systems`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(I5,{head:[`AI system`,`Purpose`,`Status`,`Owner`,`Information`,`Autonomy`,`Risk class`,`Checks`],rows:t.all(`AISystem`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`a`),e.data.purpose,e.data.status,(0,Q.jsx)($,{id:e.data.owner},`o`),(0,Q.jsx)(F5,{ids:e.data.information},`i`),(0,Q.jsxs)(Q.Fragment,{children:[e.data.autonomy,(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:e.data.humanOversight??`No oversight stated`})]}),e.data.riskClass??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`},`r`),i(e.id)]}))}),(0,Q.jsx)(`p`,{className:`hint`,children:`The risk class is the owner's own assessment against the EU AI Act. The hub checks that one exists and does not judge whether it is right.`}),(0,Q.jsx)(M5,{title:`What AI reaches`,children:(0,Q.jsx)(m5,{nodes:a,edges:o,height:460,onSelect:e=>A5(`/entity/${e}`),label:`Information, AI systems, models and connectors`})})]}),r===`models`&&(0,Q.jsx)(I5,{head:[`Model`,`Type`,`Provider`,`Runs in`,`Cleared for`,`Trains on input`,`Used by`,`Lifecycle`],rows:t.all(`AIModel`).map(e=>({key:e.id,cells:[(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)($,{id:e.id}),` `,(0,Q.jsx)(`small`,{children:e.data.version})]}),e.data.type,e.data.provider,`${e.data.hosting}, ${e.data.region}`,(0,Q.jsx)($,{id:e.data.clearance},`c`),e.data.trainsOnInput===void 0?(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}):e.data.trainsOnInput?`Yes`:`No`,(0,Q.jsx)(F5,{ids:t.in(e.id,`depends-on`).map(e=>e.from),empty:`Nothing`},`u`),`${e.data.lifecycle?.status??``}${e.data.lifecycle?.endOfLife?` until ${e.data.lifecycle.endOfLife}`:``}`]}))}),r===`connectors`&&t.all(`MCPConnector`).map(e=>(0,Q.jsxs)(M5,{title:e.name,note:(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)($,{id:e.id,children:`Explore`}),`. In front of `,(0,Q.jsx)($,{id:t.in(e.id,`exposes`)[0]?.from}),`.`]}),children:[(0,Q.jsxs)(`p`,{children:[`Status `,e.data.status,`, `,e.data.publisher,` connector. Authentication: `,e.data.authentication??`not stated`,`. Owner: `,(0,Q.jsx)($,{id:e.data.owner}),`. `,i(e.id)]}),(0,Q.jsx)(I5,{head:[`Tool`,`Access`,`Information`,`Declared for`,`Seen in use`],rows:e.data.tools.map(n=>{let r=t.in(e.id,`consumes`).map(e=>t.get(e.from)).filter(t=>t.data.connectors.some(t=>t.connector===e.id&&t.tools.includes(n.name))),i=t.all(`ArchitectureEvidence`).flatMap(e=>e.data.usage??[]).filter(t=>t.connector===e.id&&t.tool===n.name);return{key:n.name,cells:[(0,Q.jsx)(`code`,{children:n.name},`t`),n.access===`write`?(0,Q.jsx)(`strong`,{children:`write`},`w`):`read`,(0,Q.jsx)(F5,{ids:n.information},`i`),(0,Q.jsx)(F5,{ids:r.map(e=>e.id),empty:`Nobody`},`d`),i.length?i.map(e=>(0,Q.jsxs)(`span`,{children:[e.calls,` calls by `,(0,Q.jsx)($,{id:e.system}),` `,!r.some(t=>t.id===e.system)&&(0,Q.jsx)(P5,{s:`fail`,children:`Undeclared`})]},e.system)):`Not seen`]}})})]},e.id)),r===`processing`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(I5,{head:[`Processing activity`,`Purpose`,`Legal basis`,`Information`,`Applications`,`AI systems`,`Retention`,`DPIA`,`Owner`],rows:t.all(`ProcessingActivity`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`p`),e.data.purpose,e.data.legalBasis??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}),(0,Q.jsx)(F5,{ids:e.data.information},`i`),(0,Q.jsx)(F5,{ids:e.data.applications},`a`),(0,Q.jsx)(F5,{ids:t.in(e.id,`implements`).map(e=>e.from).filter(e=>t.get(e)?.kind===`AISystem`),empty:`None`},`s`),e.data.retention??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}),e.data.dpia??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}),(0,Q.jsx)($,{id:e.data.owner},`o`)]}))}),(0,Q.jsx)(`p`,{className:`hint`,children:`A record of what has been decided. Whether the legal basis holds is for a person to judge.`})]})]})}var q5={matched:{s:`pass`,label:`As declared`},undeclared:{s:`fail`,label:`Undeclared`},"not-observed":{s:`warning`,label:`Expected, not seen`},unknown:{s:`unknown`,label:`Not enough evidence`},transformation:{s:`warning`,label:`Other transformation`}},J5=e=>e?e.replace(`T`,` `).slice(0,16):``;function Y5(){let{ev:e}=E5(),t=e.model.graph,{query:n}=k5(),r=n.get(`info`)??``,i=n.get(`asset`)??``,a=n.get(`dir`)??`both`,[o,s]=(0,b.useState)(``),[c,l]=(0,b.useState)(`dataset`),u=(e,t)=>{let r=new URLSearchParams(n);t?r.set(e,t):r.delete(e),A5(`/lineage?${r}`)},d=(0,b.useMemo)(()=>{let t=e.lineage.flows.filter(e=>(!r||e.information.includes(r))&&(!o||e.status===o));if(i){let e=(e,n)=>{let r=new Set([i]),a=[i];for(;a.length;){let i=a.pop();for(let o of t)o[n]===i&&!r.has(o[e])&&(r.add(o[e]),a.push(o[e]))}return r},n=e(`from`,`to`),r=e(`to`,`from`);t=t.filter(e=>a!==`down`&&n.has(e.to)&&n.has(e.from)||a!==`up`&&r.has(e.from)&&r.has(e.to))}return t},[e.lineage.flows,r,o,i,a]),{nodes:f,edges:p}=(0,b.useMemo)(()=>{let n=e=>t.get(e)?.data.application,r=e=>c===`application`?n(e):e;return{nodes:[...new Set(d.flatMap(e=>[r(e.from),r(e.to)]))].map(r=>({id:r,label:t.name(r),sub:c===`dataset`?t.name(n(r)):`collector: ${e.lineage.coverage[r]}`,focus:r===i})),edges:d.map(e=>({from:r(e.from),to:r(e.to),tone:e.status===`matched`?`pass`:q5[e.status].s,dashed:!e.observed,label:e.status===`matched`?e.observed?.transformations.join():q5[e.status].label}))}},[d,t,c,i,e.lineage.coverage]);return(0,Q.jsxs)(j5,{title:`Data lineage`,lead:`Declared flows compared with what collectors saw between ${J5(e.lineage.window?.from)} and ${J5(e.lineage.window?.to)}. The events are synthetic.`,children:[(0,Q.jsxs)(`div`,{className:`filters`,children:[(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Information`,(0,Q.jsxs)(`select`,{value:r,onChange:e=>u(`info`,e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`All`}),t.all(`InformationObject`).map(e=>(0,Q.jsx)(`option`,{value:e.id,children:e.name},e.id))]})]}),(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Follow`,(0,Q.jsxs)(`select`,{value:i,onChange:e=>u(`asset`,e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`Everything`}),t.all(`DataAsset`).map(e=>(0,Q.jsx)(`option`,{value:e.id,children:e.name},e.id))]})]}),i&&(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Direction`,(0,Q.jsxs)(`select`,{value:a,onChange:e=>u(`dir`,e.target.value),children:[(0,Q.jsx)(`option`,{value:`both`,children:`Both`}),(0,Q.jsx)(`option`,{value:`up`,children:`Upstream`}),(0,Q.jsx)(`option`,{value:`down`,children:`Downstream`})]})]}),(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Status`,(0,Q.jsxs)(`select`,{value:o,onChange:e=>s(e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`All`}),Object.entries(q5).map(([e,t])=>(0,Q.jsx)(`option`,{value:e,children:t.label},e))]})]}),(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Level`,(0,Q.jsxs)(`select`,{value:c,onChange:e=>l(e.target.value),children:[(0,Q.jsx)(`option`,{value:`dataset`,children:`Dataset`}),(0,Q.jsx)(`option`,{value:`application`,children:`Application`})]})]})]}),(0,Q.jsx)(m5,{nodes:f,edges:p,height:520,onSelect:e=>c===`dataset`?u(`asset`,e===i?``:e):A5(`/entity/${e}`),label:`Lineage graph`}),(0,Q.jsx)(`p`,{className:`hint`,children:`Dashed has not been observed. At dataset level, select a box to follow it up and down.`}),(0,Q.jsx)(M5,{title:`Every flow`,children:(0,Q.jsx)(I5,{head:[`From`,`To`,`Information`,`Assessment`,`Declared`,`Observed`,`Evidence`],rows:d.map(e=>({key:e.key+(e.declared??``),cells:[(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)($,{id:e.from}),(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:t.name(t.get(e.from)?.data.application)})]}),(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)($,{id:e.to}),(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:t.name(t.get(e.to)?.data.application)})]}),(0,Q.jsx)(F5,{ids:e.information},`i`),(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(P5,{s:q5[e.status].s,children:q5[e.status].label}),(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:e.explanation}),e.classification&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`br`,{}),(0,Q.jsx)(P5,{s:e.classification.status===`violation`?`fail`:`unknown`,children:e.classification.status===`violation`?`Potential classification violation`:`Classification unclear`}),` `,(0,Q.jsx)(`small`,{children:e.classification.message})]}),e.attributeDrift.map(e=>(0,Q.jsxs)(`small`,{children:[(0,Q.jsx)(`br`,{}),`Attribute: `,e]},e))]}),e.declared?(0,Q.jsx)($,{id:e.declared,children:t.get(e.declared)?.data.transformation},`d`):`No`,e.observed?e.observed.transformations.join(`, `):`No`,e.observed?(0,Q.jsxs)(`small`,{children:[e.observed.count,` events`,(0,Q.jsx)(`br`,{}),`last `,J5(e.observed.lastSeen)]},`e`):``]}))})}),(0,Q.jsxs)(M5,{title:`What the collectors can see`,note:`Nothing seen only means something where coverage is full.`,children:[(0,Q.jsx)(I5,{head:[`Coverage`,`Applications`],rows:[`full`,`partial`,`none`].map(t=>({key:t,cells:[t,(0,Q.jsx)(F5,{ids:Object.entries(e.lineage.coverage).filter(([,e])=>e===t).map(([e])=>e),empty:``},`r`)]}))}),e.lineage.unmapped.length>0&&(0,Q.jsxs)(`p`,{children:[`Datasets in the events that the model does not know: `,e.lineage.unmapped.join(`, `)]})]})]})}function X5(){let{ev:e}=E5(),t=e.model.graph,{query:n}=k5(),r=[`completeness`,`uniqueness`,`validity`,`consistency`,`freshness`,`referential-integrity`],i={fail:0,unknown:1,pass:2},a=[...e.quality].sort((e,t)=>i[e.status]-i[t.status]),o=e.quality.find(e=>e.rule===n.get(`rule`))??a[0],s=(0,b.useMemo)(()=>o?cm(t,[o.rule]).filter(e=>e.depth>0):[],[t,o]),c=e=>s.filter(t=>t.kind===e);return(0,Q.jsxs)(j5,{title:`Data quality`,lead:`Calculated now from ${[...e.datasets.values()].reduce((e,t)=>e+t.rows.length,0)} synthetic rows. Change a row and the result changes.`,children:[(0,Q.jsx)(I5,{head:[`Dimension`,`Rules`,`Pass`,`Fail`,`Unknown`],rows:r.map(t=>{let n=e.quality.filter(e=>e.dimension===t),r=e=>n.filter(t=>t.status===e).length;return{key:t,cells:[t.replace(`-`,` `),n.length,r(`pass`),r(`fail`)||``,r(`unknown`)||``]}})}),(0,Q.jsx)(M5,{title:`Rules`,children:(0,Q.jsx)(I5,{head:[`Rule`,`Data asset`,`Dimension`,`Severity`,`Measured`,`Threshold`,`Result`,``],rows:a.map(e=>({key:e.rule,tone:e.rule===o?.rule?`selected`:void 0,cells:[(0,Q.jsx)($,{id:e.rule},`r`),(0,Q.jsx)($,{id:e.asset},`a`),e.dimension,e.severity,e.score===void 0?`Not measured`:`${e.score} %`,`${e.threshold} %`,(0,Q.jsx)(P5,{s:e.status},`s`),(0,Q.jsx)(`a`,{href:`#/quality?rule=${e.rule}`,"aria-label":`Details for ${t.name(e.rule)}`,children:`Details`},`d`)]}))})}),o&&(0,Q.jsxs)(M5,{title:t.name(o.rule),note:(0,Q.jsx)(P5,{s:o.status}),children:[(0,Q.jsxs)(`p`,{children:[o.explanation,` `,o.source&&(0,Q.jsxs)(Q.Fragment,{children:[`Source `,(0,Q.jsx)(`code`,{children:o.source}),`, extracted `,J5(o.measuredAt),`.`]})]}),o.samples.length>0&&(0,Q.jsx)(I5,{head:[`Line`,`Row`,`Value`,`Why it fails`],rows:o.samples.map(e=>({key:`${e.row}`,cells:[e.row,e.key,e.value?(0,Q.jsx)(`code`,{children:e.value},`v`):(0,Q.jsx)(`em`,{children:`empty`},`v`),e.reason]}))}),o.failed>o.samples.length&&(0,Q.jsxs)(`p`,{className:`hint`,children:[`Showing `,o.samples.length,` of `,o.failed,` failing rows.`]}),(0,Q.jsx)(`h3`,{children:o.status===`fail`?`What this affects downstream`:`What a failure here would affect`}),(0,Q.jsx)(I5,{head:[`Reached`,`How`],rows:[`Application`,`DataProduct`,`AISystem`,`BusinessCapability`,`ValueStream`].flatMap(e=>c(e)).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`r`),(0,Q.jsx)(`small`,{children:dm(t,e.path)},`h`)]}))})]})]})}function Z5(){let{ev:e}=E5(),t=e.model.graph,{query:n}=k5(),r=n.get(`tab`)??`functions`,i=n.get(`team`),[a,o]=(0,b.useState)(`fail`),s=(t,n)=>e.fitness.filter(e=>e.status===t&&(!n||e.fitnessFunction===n)).length;return(0,Q.jsxs)(j5,{title:`Architecture assurance`,lead:`${t.all(`FitnessFunction`).length} fitness functions, evaluated against the model and against runtime evidence as of ${J5(e.asOf)}.`,children:[(0,Q.jsx)(R5,{value:r,onChange:e=>A5(`/assurance?tab=${e}`),tabs:[[`functions`,`Fitness functions`],[`results`,`Results and evidence`],[`drift`,`Drift`],[`exceptions`,`Exceptions`],[`teams`,`Feedback to teams`]]}),r===`functions`&&[`design-time`,`runtime`].map(e=>(0,Q.jsx)(M5,{title:e===`design-time`?`Design time`:`Runtime`,note:e===`design-time`?`Answered by the declared model.`:`Answered by evidence. No evidence gives Unknown.`,children:(0,Q.jsx)(I5,{head:[`Fitness function`,`Question`,`Stops the pipeline`,`Pass`,`Fail`,`Warning`,`Unknown`],rows:t.all(`FitnessFunction`).filter(t=>t.data.phase===e).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`f`),e.data.question,e.data.mandatory?`Yes`:`No`,s(`pass`,e.id)||``,s(`fail`,e.id)?(0,Q.jsx)(P5,{s:`fail`,children:s(`fail`,e.id)},`s`):``,s(`warning`,e.id)||``,s(`unknown`,e.id)||``]}))})},e)),r===`results`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`div`,{className:`filters`,children:(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Status`,(0,Q.jsx)(`select`,{value:a,onChange:e=>o(e.target.value),children:[`fail`,`warning`,`unknown`,`pass`,`not-applicable`].map(e=>(0,Q.jsxs)(`option`,{value:e,children:[e,` (`,s(e),`)`]},e))})]})}),(0,Q.jsx)(B5,{items:e.fitness.filter(e=>e.status===a),limit:40})]}),r===`drift`&&(0,Q.jsx)(I5,{head:[`Finding`,`Kind`,`Status`,`Concerns`,`Team`,`Seen`],rows:e.drift.map((e,t)=>({key:`${t}`,cells:[(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`strong`,{children:e.title}),(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:e.detail})]}),e.kind,(0,Q.jsx)(P5,{s:e.status},`s`),(0,Q.jsx)(F5,{ids:e.entities},`e`),(0,Q.jsx)($,{id:e.team},`t`),J5(e.observedAt)]}))}),r===`exceptions`&&(0,Q.jsx)(I5,{head:[`Exception`,`Reason`,`From`,`For`,`Owner`,`Expires`,`Honoured`],rows:t.all(`Exception`).map(t=>{let n=e.fitness.find(e=>e.fitnessFunction===`ff-exceptions-bounded`&&e.subject===t.id);return{key:t.id,cells:[(0,Q.jsx)($,{id:t.id},`x`),t.data.reason,(0,Q.jsx)($,{id:t.data.fitnessFunction},`f`),(0,Q.jsx)(F5,{ids:t.data.entities},`e`),(0,Q.jsx)($,{id:t.data.owner},`o`),t.data.expires??(0,Q.jsx)(`span`,{className:`missing`,children:`Never`}),(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(P5,{s:n?.status??`unknown`,children:n?.status===`pass`?`Yes`:`No`}),` `,(0,Q.jsx)(`small`,{children:n?.explanation})]})]}})}),r===`teams`&&e.feedback.filter(e=>!i||e.team===i).map(e=>(0,Q.jsx)(M5,{title:e.team?t.name(e.team):`Nobody`,note:e.team?t.get(e.team)?.data.contact:`These have no accountable team.`,children:(0,Q.jsx)(B5,{items:[...e.fail,...e.warning,...e.unknown]})},e.team??`none`)),r===`teams`&&i&&(0,Q.jsx)(`p`,{children:(0,Q.jsx)(`a`,{href:`#/assurance?tab=teams`,children:`All teams`})})]})}var Q5=`architecture/data-contracts/product.yaml`,$5=[{label:`Remove the EAN`,op:{op:`remove`,entity:`dc-product`,path:`schema[ean]`}},{label:`Promise 99 % described products`,op:{op:`set`,entity:`dc-product`,path:`quality[qr-product-description].minimum`,value:99}},{label:`Make brand required`,op:{op:`set`,entity:`dc-product`,path:`schema[brand].required`,value:!0}},{label:`Classify as Confidential`,op:{op:`set`,entity:`io-product`,path:`classification`,value:`cls-confidential`}}],e7=(e,t,n=`text/markdown`)=>{let r=document.createElement(`a`);r.href=URL.createObjectURL(new Blob([t],{type:n})),r.download=e,r.click(),setTimeout(()=>URL.revokeObjectURL(r.href),1e3)};function t7(){let{files:e,repo:t,edit:n,assessment:r}=E5(),i=(0,b.useMemo)(()=>Object.keys(e).filter(e=>/^(architecture|runtime)\//.test(e)&&!e.endsWith(`README.md`)).sort(),[e]),a=i.filter(n=>e[n]!==t.baseline[n]),[o,s]=(0,b.useState)(a[0]??Q5),c=(0,b.useRef)(a.join());(0,b.useEffect)(()=>{let e=a.join();e!==c.current&&(c.current=e,a.length&&!a.includes(o)&&s(a[0]))},[a,o]);let l=(0,b.useRef)(null),u=e[o]??``,d=r.proposed.model.issues.filter(e=>e.file===o);return(0,Q.jsxs)(`div`,{className:`editor`,children:[(0,Q.jsxs)(`label`,{className:`field`,children:[`File`,(0,Q.jsx)(`select`,{value:o,onChange:e=>s(e.target.value),children:i.map(e=>(0,Q.jsxs)(`option`,{value:e,children:[e,a.includes(e)?`  (changed)`:``]},e))})]}),(0,Q.jsxs)(`div`,{className:`code`,children:[(0,Q.jsx)(`pre`,{ref:l,"aria-hidden":!0,children:u.split(`
+`}else if(e.op===`append-line`)n[e.file]=`${(n[e.file]??``).trimEnd()}\n${typeof e.line==`string`?e.line:JSON.stringify(e.line)}\n`.trimStart();else if(e.op===`add-entity`){let t=Zr(n[e.file]??`{}`);r.set(e.file,t);let a=t.contents;a.flow&&=!1,ye(a.get(e.kind,!0))?a.get(e.kind,!0).add(t.createNode(e.value)):a.set(e.kind,t.createNode([e.value])),i(e.file)}else if(e.op===`replace-references`)for(let t of _5(n)){if(!n[t].includes(e.from)||e.except?.some(e=>t.includes(e)))continue;let a=Zr(n[t]),o=!1;Ee(a,{Pair:(e,t)=>Y(t.key)&&[`id`,`replaces`].includes(String(t.key.value))?Ee.SKIP:void 0,Scalar:(t,n,r)=>{if(n.value!==e.from||t===`key`)return;o=!0;let i=r.at(-1);if(ye(i)&&i.items.some(t=>Y(t)&&t.value===e.to))return Ee.REMOVE;n.value=e.to}}),o&&(r.set(t,a),i(t))}else{let{file:t,node:a,parent:o}=v5(n,r,e.entity),s=r.get(t);if(e.op===`remove-entity`){o?(o.items.splice(o.items.indexOf(a),1),i(t)):(delete n[t],r.delete(t)),r.clear();continue}let c=y5(e.path),l=c.pop(),u=a;for(let t of c)if(u=b5(u,t),!be(u))throw Error(`"${e.path}" was not found on ${e.entity}.`);if(e.op===`set`){if(typeof l!=`string`||!_e(u))throw Error(`"${e.path}" cannot be set on ${e.entity}.`);u.set(l,s.createNode(e.value))}else if(e.op===`remove`){if(typeof l==`string`){if(!_e(u)||!u.delete(l))throw Error(`"${e.path}" was not found on ${e.entity}.`)}else{let t=b5(u,l);if(!t||!ye(u))throw Error(`"${e.path}" was not found on ${e.entity}.`);u.items.splice(u.items.indexOf(t),1)}}else{let t=b5(u,l);if(ye(t))t.add(s.createNode(e.value));else if(t===void 0&&typeof l==`string`&&_e(u))u.set(l,s.createNode([e.value]));else throw Error(`"${e.path}" is not a list on ${e.entity}.`)}i(t),r.clear()}return n}function C5(e,t){return[{op:`replace-references`,from:e,to:t,except:[`target-architectures`,`risks`,`exceptions`,`solutions.yaml`]},{op:`set`,entity:e,path:`lifecycle.status`,value:`retired`},{op:`set`,entity:t,path:`lifecycle.status`,value:`active`}]}function w5(e){return Object.keys(e).filter(e=>e.startsWith(`pipelines/scenarios/`)&&/\.ya?ml$/.test(e)).sort().map(t=>{let n=Qr(e[t]);return{...n,ops:n.ops??[]}})}var T5=(0,b.createContext)(null),E5=()=>{let e=(0,b.useContext)(T5);if(!e)throw Error(`Outside HubProvider`);return e};function D5({children:e}){let[t,n]=(0,b.useState)(h5),[r,i]=(0,b.useState)(null),a=r?.files??t.working,[o,s]=(0,b.useState)(a);(0,b.useEffect)(()=>{},[]),(0,b.useEffect)(()=>{let e=setTimeout(()=>s(a),180);return()=>clearTimeout(e)},[a]);let c=(0,b.useMemo)(()=>zs(t.baseline,{baselineLabel:t.baselineLabel,isBaseline:!0,commit:t.commit}),[t.baseline,t.baselineLabel,t.commit]),l=(0,b.useMemo)(()=>mm(c,o,{commit:r?`${t.commit??`not committed`}, proposal`:t.commit}),[c,o,t.commit,r===null]),u=(0,b.useMemo)(()=>w5(t.working),[t.working]),d=(0,b.useCallback)((e,n)=>i(r=>{let i={...r?.files??t.working,[e]:n};return Object.keys(i).length===Object.keys(t.working).length&&Object.keys(i).every(e=>i[e]===t.working[e])?null:{files:i,label:r?.label??`Your edit`,scenario:r?.scenario}}),[t.working]),f=(0,b.useCallback)((e,t)=>{try{let n=S5(a,e);i(e=>({files:n,label:e?`${e.label} + ${t}`:t}));return}catch(e){return e.message}},[a]),p=(0,b.useCallback)(e=>i(e.ops.length?{files:S5(t.working,e.ops),label:e.name,scenario:e}:null),[t.working]),m=(0,b.useCallback)(()=>i(null),[]),h={repo:t,ev:l.proposed,base:c,assessment:l,files:a,proposal:r,pending:o!==a,scenarios:u,edit:d,apply:f,start:p,reset:m};return(0,Q.jsx)(T5.Provider,{value:h,children:e})}var O5=()=>{let[e,t]=window.location.hash.replace(/^#/,``).split(`?`);return{path:e.split(`/`).filter(Boolean).map(decodeURIComponent),query:new URLSearchParams(t)}};function k5(){let[e,t]=(0,b.useState)(O5);return(0,b.useEffect)(()=>{let e=()=>{t(O5()),window.scrollTo(0,0)};return window.addEventListener(`hashchange`,e),()=>window.removeEventListener(`hashchange`,e)},[]),e}var A5=e=>{window.location.hash=e};function j5({title:e,lead:t,actions:n,children:r}){return(0,Q.jsxs)(`main`,{id:`main`,children:[(0,Q.jsxs)(`header`,{className:`page-head`,children:[(0,Q.jsxs)(`div`,{children:[(0,Q.jsx)(`h1`,{children:e}),t&&(0,Q.jsx)(`p`,{className:`lead`,children:t})]}),n&&(0,Q.jsx)(`div`,{className:`actions`,children:n})]}),r]})}function M5({title:e,note:t,children:n,id:r}){return(0,Q.jsxs)(`section`,{id:r,children:[(0,Q.jsxs)(`div`,{className:`section-head`,children:[(0,Q.jsx)(`h2`,{children:e}),t&&(0,Q.jsx)(`p`,{children:t})]}),n]})}var N5={pass:`Pass`,fail:`Fail`,warning:`Warning`,unknown:`Unknown`,"not-applicable":`Not applicable`},P5=({s:e,children:t})=>(0,Q.jsx)(`span`,{className:`status ${e}`,children:t??N5[e]});function $({id:e,children:t}){let{ev:n,base:r}=E5();if(!e)return(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`});let i=n.model.graph.get(e);return i?(0,Q.jsx)(`a`,{href:`#/entity/${encodeURIComponent(e)}`,children:t??i.name}):(0,Q.jsxs)(`span`,{className:`missing`,title:`Not in the model`,children:[r.model.graph.get(e)?.name??e,` (removed)`]})}function F5({ids:e,empty:t=(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`})}){return e?.length?(0,Q.jsx)(Q.Fragment,{children:e.map((e,t)=>(0,Q.jsxs)(`span`,{children:[t>0&&`, `,(0,Q.jsx)($,{id:e})]},e))}):(0,Q.jsx)(Q.Fragment,{children:t})}function I5({head:e,rows:t,empty:n=`Nothing to show.`}){return t.length?(0,Q.jsx)(`div`,{className:`table`,children:(0,Q.jsxs)(`table`,{children:[(0,Q.jsx)(`thead`,{children:(0,Q.jsx)(`tr`,{children:e.map(e=>(0,Q.jsx)(`th`,{scope:`col`,children:e},e))})}),(0,Q.jsx)(`tbody`,{children:t.map(t=>(0,Q.jsx)(`tr`,{className:t.tone,children:t.cells.map((t,n)=>(0,Q.jsx)(`td`,{"data-label":e[n],children:t},n))},t.key))})]})}):(0,Q.jsx)(`p`,{className:`empty`,children:n})}function L5({m:e,label:t,href:n,before:r}){let i=r?Math.round((e.value-r.value)*10)/10:0;return(0,Q.jsxs)(`a`,{className:`meter`,href:`#${n}`,children:[(0,Q.jsx)(`span`,{className:`meter-label`,children:t}),(0,Q.jsxs)(`span`,{className:`meter-value`,children:[e.value,(0,Q.jsx)(`small`,{children:` %`}),i!==0&&(0,Q.jsxs)(`em`,{className:i<0?`down`:`up`,children:[i>0?`+`:`−`,Math.abs(i)]})]}),(0,Q.jsxs)(`span`,{className:`bar`,"aria-hidden":!0,children:[(0,Q.jsx)(`i`,{style:{width:`${e.value}%`}}),!!e.unknown&&(0,Q.jsx)(`b`,{style:{width:`${100*e.unknown/e.total}%`}})]}),(0,Q.jsxs)(`span`,{className:`meter-note`,children:[e.part,` of `,e.total,` `,e.label,e.unknown?`, ${e.unknown} unknown`:``]})]})}function R5({tabs:e,value:t,onChange:n}){return(0,Q.jsx)(`div`,{className:`tabs`,role:`group`,"aria-label":`Views`,children:e.map(([e,r])=>(0,Q.jsx)(`button`,{type:`button`,"aria-pressed":e===t,onClick:()=>n(e),children:r},e))})}function z5({r:e}){return(0,Q.jsxs)(`details`,{className:`result`,children:[(0,Q.jsxs)(`summary`,{children:[(0,Q.jsx)(P5,{s:e.status}),(0,Q.jsxs)(`span`,{className:`result-text`,children:[(0,Q.jsx)(`strong`,{children:e.name}),` `,(0,Q.jsx)(`span`,{children:e.explanation})]})]}),(0,Q.jsxs)(`dl`,{className:`facts`,children:[(0,Q.jsx)(`dt`,{children:`Concerns`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:e.entities})}),(0,Q.jsx)(`dt`,{children:`Answers for it`}),(0,Q.jsx)(`dd`,{children:e.team?(0,Q.jsx)($,{id:e.team}):(0,Q.jsx)(`span`,{className:`missing`,children:`Nobody`})}),e.remedy&&e.status!==`pass`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`dt`,{children:`What to do`}),(0,Q.jsx)(`dd`,{children:e.remedy})]}),e.exception&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`dt`,{children:`Exception`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)($,{id:e.exception})})]}),(0,Q.jsx)(`dt`,{children:`Evidence`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(`ul`,{className:`plain`,children:e.evidence.map((e,t)=>(0,Q.jsxs)(`li`,{children:[(0,Q.jsx)(`code`,{children:e.source}),` `,e.detail]},t))})}),(0,Q.jsx)(`dt`,{children:`Rule`}),(0,Q.jsxs)(`dd`,{children:[(0,Q.jsx)($,{id:e.fitnessFunction}),`, `,e.phase,`, `,e.mandatory?`mandatory`:`advisory`]}),(0,Q.jsx)(`dt`,{children:`Evaluated`}),(0,Q.jsx)(`dd`,{children:new Date(e.timestamp).toLocaleString(`sv-SE`)})]})]})}function B5({items:e,empty:t=`Nothing here.`,limit:n=12}){let[r,i]=(0,b.useState)(!1);return e.length?(0,Q.jsxs)(`div`,{className:`results`,children:[(r?e:e.slice(0,n)).map(e=>(0,Q.jsx)(z5,{r:e},e.key)),!r&&e.length>n&&(0,Q.jsxs)(`button`,{type:`button`,className:`link`,onClick:()=>i(!0),children:[`Show all `,e.length]})]}):(0,Q.jsx)(`p`,{className:`empty`,children:t})}var V5=({k:e})=>(0,Q.jsx)(`span`,{className:`kind`,children:gm(e,1)}),H5=({value:e,onChange:t,label:n})=>(0,Q.jsx)(`input`,{type:`search`,className:`search`,"aria-label":n,placeholder:n,value:e,onChange:e=>t(e.target.value)});function U5(){let{ev:e}=E5(),t=e.model.graph,n=t.all(`ValueStream`),r=t.all(`Domain`),[i,a]=(0,b.useState)(``),{nodes:o,edges:s}=(0,b.useMemo)(()=>{let e=t.all(`BusinessCapability`).filter(e=>!i||(e.data.valueStreams??[]).includes(i)),r=e=>t.get(e)?.data.domain??e,a=new Set(e.map(e=>r(e.data.domain))),o=i?n.filter(e=>e.id===i):n;return{nodes:[...[...a].map(e=>({id:e,label:t.name(e),sub:`Domain`,tone:`domain`})),...e.map(e=>({id:e.id,label:e.name,sub:`Capability`})),...o.map(e=>({id:e.id,label:e.name,sub:`Value stream`,tone:`stream`}))],edges:e.flatMap(e=>[{from:r(e.data.domain),to:e.id},...(e.data.valueStreams??[]).map(t=>({from:e.id,to:t}))])}},[t,i,n]);return(0,Q.jsxs)(j5,{title:`Business architecture`,lead:`What customers get, what it takes, and who owns it.`,children:[(0,Q.jsx)(M5,{title:`Value streams`,children:(0,Q.jsx)(I5,{head:[`Value stream`,`Outcome`,`Stages`,`Owner`,`Capabilities`],rows:n.map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`v`),e.data.outcome,(e.data.stages??[]).join(` → `),(0,Q.jsx)($,{id:e.data.owner},`o`),t.in(e.id,`supports`).filter(e=>t.get(e.from)?.kind===`BusinessCapability`).length]}))})}),(0,Q.jsx)(M5,{title:`From domain to value stream`,note:(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Show`,(0,Q.jsxs)(`select`,{value:i,onChange:e=>a(e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`All value streams`}),n.map(e=>(0,Q.jsx)(`option`,{value:e.id,children:e.name},e.id))]})]}),children:(0,Q.jsx)(m5,{nodes:o,edges:s,height:i?420:620,onSelect:e=>A5(`/entity/${e}`),label:`Domains, capabilities and value streams`})}),(0,Q.jsx)(M5,{title:`Domains and value streams`,note:`A domain can take part in several. That is where coordination is needed.`,children:(0,Q.jsx)(`div`,{className:`table`,children:(0,Q.jsxs)(`table`,{className:`matrix`,children:[(0,Q.jsx)(`thead`,{children:(0,Q.jsxs)(`tr`,{children:[(0,Q.jsx)(`th`,{scope:`col`,children:`Domain`}),n.map(e=>(0,Q.jsx)(`th`,{scope:`col`,children:e.name},e.id))]})}),(0,Q.jsx)(`tbody`,{children:r.map(e=>(0,Q.jsxs)(`tr`,{children:[(0,Q.jsxs)(`th`,{scope:`row`,children:[(0,Q.jsx)($,{id:e.id}),(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:t.all(`Subdomain`).filter(t=>t.data.domain===e.id).map(e=>e.name).join(`, `)})]}),n.map(n=>{let r=(e.data.valueStreams??[]).includes(n.id),i=t.all(`BusinessCapability`).filter(r=>(t.get(r.data.domain)?.data.domain??r.data.domain)===e.id&&(r.data.valueStreams??[]).includes(n.id));return(0,Q.jsxs)(`td`,{className:i.length?`on`:``,children:[i.length||``,r&&!i.length?`declared`:``,(0,Q.jsx)(`small`,{children:i.length?i.length===1?` capability`:` capabilities`:``})]},n.id)})]},e.id))})]})})}),(0,Q.jsx)(M5,{title:`Teams`,children:(0,Q.jsx)(I5,{head:[`Team`,`Type`,`Domain`,`Owns`,`Contact`],rows:t.all(`Team`).map(e=>{let n=t.out(e.id,`owns`).map(e=>t.get(e.to)).filter(e=>[`Application`,`Integration`,`DataContract`,`DataProduct`,`API`,`AISystem`].includes(e.kind));return{key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`t`),e.data.type,(0,Q.jsx)($,{id:e.data.domain},`d`),n.length?`${n.filter(e=>e.kind===`Application`).length} applications, ${n.filter(e=>e.kind!==`Application`).length} other`:`Nothing operational`,e.data.contact]}})})})]})}function W5(){let{ev:e}=E5(),t=e.model.graph,[n,r]=(0,b.useState)(``),[i,a]=(0,b.useState)(``),[o,s]=(0,b.useState)(``),c=t.all(`Application`).filter(e=>(!i||e.data.lifecycle?.status===i)&&`${e.name} ${e.data.type} ${t.name(e.data.owner)} ${(e.data.capabilities??[]).map(e=>t.name(e)).join(` `)}`.toLowerCase().includes(n.toLowerCase())),{nodes:l,edges:u}=(0,b.useMemo)(()=>{let n=t.all(`Integration`).filter(e=>!o||(e.data.information??[]).includes(o)),r=new Set(e.fitness.filter(e=>e.status===`fail`).map(e=>e.subject));return{nodes:[...new Set(n.flatMap(e=>[e.data.source,...e.data.targets??[]]))].map(e=>({id:e,label:t.name(e),sub:t.get(e)?.data.type,tone:t.get(e)?.data.lifecycle?.status===`phase-out`?`muted`:``})),edges:n.flatMap(e=>(e.data.targets??[]).map(t=>({from:e.data.source,to:t,label:o?e.data.pattern:void 0,dashed:e.data.pattern===`batch`,tone:r.has(e.id)?`fail`:void 0})))}},[t,o,e.fitness]);return(0,Q.jsxs)(j5,{title:`Application landscape`,lead:`${t.all(`Application`).length} applications and ${t.all(`Integration`).length} integrations.`,actions:(0,Q.jsx)(`a`,{className:`button`,href:`#/analysis?tab=import`,children:`Import a list`}),children:[(0,Q.jsxs)(`div`,{className:`filters`,children:[(0,Q.jsx)(H5,{value:n,onChange:r,label:`Search name, type, owner or capability`}),(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Lifecycle`,(0,Q.jsxs)(`select`,{value:i,onChange:e=>a(e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`All`}),[`planned`,`active`,`phase-out`,`retired`].map(e=>(0,Q.jsx)(`option`,{children:e},e))]})]})]}),(0,Q.jsx)(I5,{head:[`Application`,`Type`,`Criticality`,`Lifecycle`,`Owner`,`Capabilities`,`Information`,`Checks`],empty:`No application matches.`,rows:c.map(n=>{let r=[...new Set([...t.out(n.id,`produces`),...t.out(n.id,`consumes`)].filter(e=>t.get(e.to)?.kind===`Integration`).flatMap(e=>[...t.information(e.to)]))],i=e.fitness.filter(e=>e.subject===n.id&&e.status===`fail`).length;return{key:n.id,cells:[(0,Q.jsx)($,{id:n.id},`a`),n.data.type,n.data.criticality??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}),(0,Q.jsxs)(Q.Fragment,{children:[n.data.lifecycle?.status,n.data.lifecycle?.endOfLife&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`br`,{}),(0,Q.jsxs)(`small`,{children:[`until `,n.data.lifecycle.endOfLife]})]})]}),(0,Q.jsx)($,{id:n.data.owner},`o`),(0,Q.jsx)(F5,{ids:n.data.capabilities,empty:`Shared platform`},`c`),(0,Q.jsx)(F5,{ids:r,empty:``},`i`),i?(0,Q.jsxs)(P5,{s:`fail`,children:[i,` fail`]},`s`):(0,Q.jsx)(P5,{s:`pass`,children:`No failures`},`s`)]}})}),(0,Q.jsxs)(M5,{title:`Integration landscape`,note:(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Information`,(0,Q.jsxs)(`select`,{value:o,onChange:e=>s(e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`All`}),t.all(`InformationObject`).map(e=>(0,Q.jsx)(`option`,{value:e.id,children:e.name},e.id))]})]}),children:[(0,Q.jsx)(m5,{nodes:l,edges:u,height:540,onSelect:e=>A5(`/entity/${e}`),label:`Integration landscape`}),(0,Q.jsx)(`p`,{className:`hint`,children:`Dashed is batch. Red has a failing check. Choose an information object to follow only that.`}),(0,Q.jsx)(I5,{head:[`Integration`,`From`,`To`,`Pattern`,`Through`,`Information`,`Contract`],rows:t.all(`Integration`).filter(e=>!o||(e.data.information??[]).includes(o)).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`i`),(0,Q.jsx)($,{id:e.data.source},`s`),(0,Q.jsx)(F5,{ids:e.data.targets},`t`),e.data.pattern,e.data.mediatedBy?(0,Q.jsx)($,{id:e.data.mediatedBy},`m`):`Direct`,(0,Q.jsx)(F5,{ids:e.data.information},`f`),e.data.contract?(0,Q.jsx)($,{id:e.data.contract},`c`):(0,Q.jsx)(`span`,{className:e.data.critical?`missing`:``,children:`None`},`c`)]}))})]})]})}function G5(){let{ev:e}=E5(),t=e.model.graph,{query:n}=k5(),r=n.get(`tab`)??`objects`;return(0,Q.jsxs)(j5,{title:`Information architecture`,lead:`What the business needs to know, who decides what it means, and what has been promised about it.`,children:[(0,Q.jsx)(R5,{value:r,onChange:e=>A5(`/information?tab=${e}`),tabs:[[`objects`,`Information objects`],[`contracts`,`Data contracts`],[`assets`,`Data assets and products`]]}),r===`objects`&&(0,Q.jsx)(I5,{head:[`Information object`,`Definition`,`Owner`,`Classification`,`Produced by`,`Consumed by`,`Contracts`],rows:t.all(`InformationObject`).map(e=>{let n=t.in(e.id,`carries`).map(e=>t.get(e.from)).filter(e=>e.kind===`Integration`);return{key:e.id,cells:[(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)($,{id:e.id}),e.data.personalData&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:`Personal data`})]})]}),e.data.definition,(0,Q.jsx)($,{id:e.data.owner},`o`),(0,Q.jsx)($,{id:e.data.classification},`c`),(0,Q.jsx)(F5,{ids:[...new Set(n.map(e=>e.data.source))]},`p`),(0,Q.jsx)(F5,{ids:[...new Set(n.flatMap(e=>e.data.targets))]},`t`),(0,Q.jsx)(F5,{ids:t.in(e.id,`carries`).map(e=>e.from).filter(e=>t.get(e)?.kind===`DataContract`),empty:`None`},`d`)]}})}),r===`contracts`&&t.all(`DataContract`).map(t=>(0,Q.jsxs)(M5,{title:`${t.name} ${t.data.version}`,note:(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)($,{id:t.id,children:`Explore`}),`. Produced by `,(0,Q.jsx)($,{id:t.data.producer}),`. Inspired by ODCS, not compliant with it.`]}),children:[(0,Q.jsx)(`p`,{children:t.data.semantics}),(0,Q.jsx)(I5,{head:[`Attribute`,`Type`,`Promise`,`Used by`],rows:(t.data.schema??[]).map(e=>({key:e.name,cells:[(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`code`,{children:e.name}),` `,(0,Q.jsx)(`small`,{children:e.description})]}),e.type,[e.required&&`required`,e.unique&&`unique`,e.enum&&`one of ${e.enum.join(`, `)}`].filter(Boolean).join(`, `)||`optional`,(0,Q.jsx)(F5,{ids:(t.data.consumers??[]).filter(t=>!t.uses||t.uses.includes(e.name)).map(e=>e.application),empty:`Nobody`},`u`)]}))}),(0,Q.jsx)(I5,{head:[`Quality promise`,`Minimum`,`Measured`,`Kept`],rows:(t.data.quality??[]).map(n=>{let r=e.fitness.find(e=>e.key===`ff-quality-meets-contract|${t.id}|${n.rule}`),i=e.quality.find(e=>e.rule===n.rule);return{key:n.rule,cells:[(0,Q.jsx)($,{id:n.rule},`r`),`${n.minimum} %`,i?.score===void 0?`Not measured`:`${i.score} %`,(0,Q.jsx)(P5,{s:r?.status??`unknown`},`s`)]}})})]},t.id)),r===`assets`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(M5,{title:`Data products`,children:(0,Q.jsx)(I5,{head:[`Data product`,`Purpose`,`Owner`,`Assets`,`Consumers`,`Contract`],rows:t.all(`DataProduct`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`d`),e.data.purpose,(0,Q.jsx)($,{id:e.data.owner},`o`),(0,Q.jsx)(F5,{ids:e.data.assets},`a`),(0,Q.jsx)(F5,{ids:e.data.consumers},`c`),(0,Q.jsx)($,{id:e.data.contract},`k`)]}))})}),(0,Q.jsx)(M5,{title:`Data assets`,children:(0,Q.jsx)(I5,{head:[`Data asset`,`Application`,`Type`,`Information`,`Runtime identity`,`Extract collected`],rows:t.all(`DataAsset`).map(t=>({key:t.id,cells:[(0,Q.jsx)($,{id:t.id},`d`),(0,Q.jsx)($,{id:t.data.application},`a`),t.data.type,(0,Q.jsx)(F5,{ids:t.data.information},`i`),(0,Q.jsxs)(`code`,{children:[t.data.dataset?.namespace,`/`,t.data.dataset?.name]},`n`),e.datasets.has(t.id)?`${e.datasets.get(t.id).rows.length} rows`:`No`]}))})})]})]})}function K5(){let{ev:e}=E5(),t=e.model.graph,{query:n}=k5(),r=n.get(`tab`)??`systems`,i=t=>{let n=e.fitness.filter(e=>e.subject===t&&e.status===`fail`).length,r=e.fitness.filter(e=>e.subject===t&&e.status===`unknown`).length;return n?(0,Q.jsxs)(P5,{s:`fail`,children:[n,` fail`]}):r?(0,Q.jsxs)(P5,{s:`unknown`,children:[r,` unknown`]}):(0,Q.jsx)(P5,{s:`pass`,children:`No failures`})},{nodes:a,edges:o}=(0,b.useMemo)(()=>{let n=t.all(`AISystem`),r=new Set(n.flatMap(e=>e.data.information??[])),i=new Set(e.fitness.filter(e=>e.status===`fail`&&e.fitnessFunction===`ff-ai-model-clearance`).map(e=>e.key.split(`|`).slice(1).join(`>`))),a=e.fitness.filter(e=>e.fitnessFunction===`ff-ai-use-matches`&&e.status===`fail`);return{nodes:[...[...r].map(e=>({id:e,label:t.name(e),sub:t.name(t.get(e)?.data.classification),tone:`stream`})),...n.map(e=>({id:e.id,label:e.name,sub:e.data.riskClass?`${e.data.riskClass} risk`:`No risk class`,focus:!0})),...t.all(`AIModel`).map(e=>({id:e.id,label:e.name,sub:`Model, cleared for ${t.name(e.data.clearance)}`})),...t.all(`MCPConnector`).map(e=>({id:e.id,label:e.name,sub:`MCP, ${e.data.status??`no status`}`,tone:e.data.status===`approved`?`domain`:`bad`}))],edges:n.flatMap(e=>[...(e.data.information??[]).map(t=>({from:t,to:e.id})),...(e.data.models??[]).map(t=>({from:e.id,to:t,tone:i.has(`${e.id}>${t}`)?`fail`:void 0,label:i.has(`${e.id}>${t}`)?`not cleared`:void 0})),...(e.data.connectors??[]).map(t=>({from:e.id,to:t.connector,label:`${t.tools.length} tools`,tone:a.some(n=>n.subject===e.id&&n.entities.includes(t.connector))?`warning`:void 0}))])}},[t,e.fitness]);return(0,Q.jsxs)(j5,{title:`AI inventory`,lead:`Which AI is in use, on what information, through which models and connectors, and under which recorded processing.`,children:[(0,Q.jsx)(R5,{value:r,onChange:e=>A5(`/ai?tab=${e}`),tabs:[[`systems`,`AI systems`],[`models`,`Models`],[`connectors`,`MCP connectors`],[`processing`,`Processing (behandlingar)`]]}),r===`systems`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(I5,{head:[`AI system`,`Purpose`,`Status`,`Owner`,`Information`,`Autonomy`,`Risk class`,`Checks`],rows:t.all(`AISystem`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`a`),e.data.purpose,e.data.status,(0,Q.jsx)($,{id:e.data.owner},`o`),(0,Q.jsx)(F5,{ids:e.data.information},`i`),(0,Q.jsxs)(Q.Fragment,{children:[e.data.autonomy,(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:e.data.humanOversight??`No oversight stated`})]}),e.data.riskClass??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`},`r`),i(e.id)]}))}),(0,Q.jsx)(`p`,{className:`hint`,children:`The risk class is the owner's own assessment against the EU AI Act. The hub checks that one exists and does not judge whether it is right.`}),(0,Q.jsx)(M5,{title:`What AI reaches`,children:(0,Q.jsx)(m5,{nodes:a,edges:o,height:460,onSelect:e=>A5(`/entity/${e}`),label:`Information, AI systems, models and connectors`})})]}),r===`models`&&(0,Q.jsx)(I5,{head:[`Model`,`Type`,`Provider`,`Runs in`,`Cleared for`,`Trains on input`,`Used by`,`Lifecycle`],rows:t.all(`AIModel`).map(e=>({key:e.id,cells:[(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)($,{id:e.id}),` `,(0,Q.jsx)(`small`,{children:e.data.version})]}),e.data.type,e.data.provider,`${e.data.hosting}, ${e.data.region}`,(0,Q.jsx)($,{id:e.data.clearance},`c`),e.data.trainsOnInput===void 0?(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}):e.data.trainsOnInput?`Yes`:`No`,(0,Q.jsx)(F5,{ids:t.in(e.id,`depends-on`).map(e=>e.from),empty:`Nothing`},`u`),`${e.data.lifecycle?.status??``}${e.data.lifecycle?.endOfLife?` until ${e.data.lifecycle.endOfLife}`:``}`]}))}),r===`connectors`&&t.all(`MCPConnector`).map(e=>(0,Q.jsxs)(M5,{title:e.name,note:(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)($,{id:e.id,children:`Explore`}),`. In front of `,(0,Q.jsx)($,{id:t.in(e.id,`exposes`)[0]?.from}),`.`]}),children:[(0,Q.jsxs)(`p`,{children:[`Status `,e.data.status,`, `,e.data.publisher,` connector. Authentication: `,e.data.authentication??`not stated`,`. Owner: `,(0,Q.jsx)($,{id:e.data.owner}),`. `,i(e.id)]}),(0,Q.jsx)(I5,{head:[`Tool`,`Access`,`Information`,`Declared for`,`Seen in use`],rows:e.data.tools.map(n=>{let r=t.in(e.id,`consumes`).map(e=>t.get(e.from)).filter(t=>t.data.connectors.some(t=>t.connector===e.id&&t.tools.includes(n.name))),i=t.all(`ArchitectureEvidence`).flatMap(e=>e.data.usage??[]).filter(t=>t.connector===e.id&&t.tool===n.name);return{key:n.name,cells:[(0,Q.jsx)(`code`,{children:n.name},`t`),n.access===`write`?(0,Q.jsx)(`strong`,{children:`write`},`w`):`read`,(0,Q.jsx)(F5,{ids:n.information},`i`),(0,Q.jsx)(F5,{ids:r.map(e=>e.id),empty:`Nobody`},`d`),i.length?i.map(e=>(0,Q.jsxs)(`span`,{children:[e.calls,` calls by `,(0,Q.jsx)($,{id:e.system}),` `,!r.some(t=>t.id===e.system)&&(0,Q.jsx)(P5,{s:`fail`,children:`Undeclared`})]},e.system)):`Not seen`]}})})]},e.id)),r===`processing`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(I5,{head:[`Processing activity`,`Purpose`,`Legal basis`,`Information`,`Applications`,`AI systems`,`Retention`,`DPIA`,`Owner`],rows:t.all(`ProcessingActivity`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`p`),e.data.purpose,e.data.legalBasis??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}),(0,Q.jsx)(F5,{ids:e.data.information},`i`),(0,Q.jsx)(F5,{ids:e.data.applications},`a`),(0,Q.jsx)(F5,{ids:t.in(e.id,`implements`).map(e=>e.from).filter(e=>t.get(e)?.kind===`AISystem`),empty:`None`},`s`),e.data.retention??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}),e.data.dpia??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}),(0,Q.jsx)($,{id:e.data.owner},`o`)]}))}),(0,Q.jsx)(`p`,{className:`hint`,children:`A record of what has been decided. Whether the legal basis holds is for a person to judge.`})]})]})}var q5={matched:{s:`pass`,label:`As declared`},undeclared:{s:`fail`,label:`Undeclared`},"not-observed":{s:`warning`,label:`Expected, not seen`},unknown:{s:`unknown`,label:`Not enough evidence`},transformation:{s:`warning`,label:`Other transformation`}},J5=e=>e?e.replace(`T`,` `).slice(0,16):``;function Y5(){let{ev:e}=E5(),t=e.model.graph,{query:n}=k5(),r=n.get(`info`)??``,i=n.get(`asset`)??``,a=n.get(`dir`)??`both`,[o,s]=(0,b.useState)(``),[c,l]=(0,b.useState)(`dataset`),u=(e,t)=>{let r=new URLSearchParams(n);t?r.set(e,t):r.delete(e),A5(`/lineage?${r}`)},d=(0,b.useMemo)(()=>{let t=e.lineage.flows.filter(e=>(!r||e.information.includes(r))&&(!o||e.status===o));if(i){let e=(e,n)=>{let r=new Set([i]),a=[i];for(;a.length;){let i=a.pop();for(let o of t)o[n]===i&&!r.has(o[e])&&(r.add(o[e]),a.push(o[e]))}return r},n=e(`from`,`to`),r=e(`to`,`from`);t=t.filter(e=>a!==`down`&&n.has(e.to)&&n.has(e.from)||a!==`up`&&r.has(e.from)&&r.has(e.to))}return t},[e.lineage.flows,r,o,i,a]),{nodes:f,edges:p}=(0,b.useMemo)(()=>{let n=e=>t.get(e)?.data.application,r=e=>c===`application`?n(e):e;return{nodes:[...new Set(d.flatMap(e=>[r(e.from),r(e.to)]))].map(r=>({id:r,label:t.name(r),sub:c===`dataset`?t.name(n(r)):`collector: ${e.lineage.coverage[r]}`,focus:r===i})),edges:d.map(e=>({from:r(e.from),to:r(e.to),tone:e.status===`matched`?`pass`:q5[e.status].s,dashed:!e.observed,label:e.status===`matched`?e.observed?.transformations.join():q5[e.status].label}))}},[d,t,c,i,e.lineage.coverage]);return(0,Q.jsxs)(j5,{title:`Data lineage`,lead:`Declared flows compared with what collectors saw between ${J5(e.lineage.window?.from)} and ${J5(e.lineage.window?.to)}. The events are synthetic.`,children:[(0,Q.jsxs)(`div`,{className:`filters`,children:[(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Information`,(0,Q.jsxs)(`select`,{value:r,onChange:e=>u(`info`,e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`All`}),t.all(`InformationObject`).map(e=>(0,Q.jsx)(`option`,{value:e.id,children:e.name},e.id))]})]}),(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Follow`,(0,Q.jsxs)(`select`,{value:i,onChange:e=>u(`asset`,e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`Everything`}),t.all(`DataAsset`).map(e=>(0,Q.jsx)(`option`,{value:e.id,children:e.name},e.id))]})]}),i&&(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Direction`,(0,Q.jsxs)(`select`,{value:a,onChange:e=>u(`dir`,e.target.value),children:[(0,Q.jsx)(`option`,{value:`both`,children:`Both`}),(0,Q.jsx)(`option`,{value:`up`,children:`Upstream`}),(0,Q.jsx)(`option`,{value:`down`,children:`Downstream`})]})]}),(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Status`,(0,Q.jsxs)(`select`,{value:o,onChange:e=>s(e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`All`}),Object.entries(q5).map(([e,t])=>(0,Q.jsx)(`option`,{value:e,children:t.label},e))]})]}),(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Level`,(0,Q.jsxs)(`select`,{value:c,onChange:e=>l(e.target.value),children:[(0,Q.jsx)(`option`,{value:`dataset`,children:`Dataset`}),(0,Q.jsx)(`option`,{value:`application`,children:`Application`})]})]})]}),(0,Q.jsx)(m5,{nodes:f,edges:p,height:520,onSelect:e=>c===`dataset`?u(`asset`,e===i?``:e):A5(`/entity/${e}`),label:`Lineage graph`}),(0,Q.jsx)(`p`,{className:`hint`,children:`Dashed has not been observed. At dataset level, select a box to follow it up and down.`}),(0,Q.jsx)(M5,{title:`Every flow`,children:(0,Q.jsx)(I5,{head:[`From`,`To`,`Information`,`Assessment`,`Declared`,`Observed`,`Evidence`],rows:d.map(e=>({key:e.key+(e.declared??``),cells:[(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)($,{id:e.from}),(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:t.name(t.get(e.from)?.data.application)})]}),(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)($,{id:e.to}),(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:t.name(t.get(e.to)?.data.application)})]}),(0,Q.jsx)(F5,{ids:e.information},`i`),(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(P5,{s:q5[e.status].s,children:q5[e.status].label}),(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:e.explanation}),e.classification&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`br`,{}),(0,Q.jsx)(P5,{s:e.classification.status===`violation`?`fail`:`unknown`,children:e.classification.status===`violation`?`Potential classification violation`:`Classification unclear`}),` `,(0,Q.jsx)(`small`,{children:e.classification.message})]}),e.attributeDrift.map(e=>(0,Q.jsxs)(`small`,{children:[(0,Q.jsx)(`br`,{}),`Attribute: `,e]},e))]}),e.declared?(0,Q.jsx)($,{id:e.declared,children:t.get(e.declared)?.data.transformation},`d`):`No`,e.observed?e.observed.transformations.join(`, `):`No`,e.observed?(0,Q.jsxs)(`small`,{children:[e.observed.count,` events`,(0,Q.jsx)(`br`,{}),`last `,J5(e.observed.lastSeen)]},`e`):``]}))})}),(0,Q.jsxs)(M5,{title:`What the collectors can see`,note:`Nothing seen only means something where coverage is full.`,children:[(0,Q.jsx)(I5,{head:[`Coverage`,`Applications`],rows:[`full`,`partial`,`none`].map(t=>({key:t,cells:[t,(0,Q.jsx)(F5,{ids:Object.entries(e.lineage.coverage).filter(([,e])=>e===t).map(([e])=>e),empty:``},`r`)]}))}),e.lineage.unmapped.length>0&&(0,Q.jsxs)(`p`,{children:[`Datasets in the events that the model does not know: `,e.lineage.unmapped.join(`, `)]})]})]})}function X5(){let{ev:e}=E5(),t=e.model.graph,{query:n}=k5(),r=[`completeness`,`uniqueness`,`validity`,`consistency`,`freshness`,`referential-integrity`],i={fail:0,unknown:1,pass:2},a=[...e.quality].sort((e,t)=>i[e.status]-i[t.status]),o=e.quality.find(e=>e.rule===n.get(`rule`))??a[0],s=(0,b.useMemo)(()=>o?cm(t,[o.rule]).filter(e=>e.depth>0):[],[t,o]),c=e=>s.filter(t=>t.kind===e);return(0,Q.jsxs)(j5,{title:`Data quality`,lead:`Calculated now from ${[...e.datasets.values()].reduce((e,t)=>e+t.rows.length,0)} synthetic rows. Change a row and the result changes.`,children:[(0,Q.jsx)(I5,{head:[`Dimension`,`Rules`,`Pass`,`Fail`,`Unknown`],rows:r.map(t=>{let n=e.quality.filter(e=>e.dimension===t),r=e=>n.filter(t=>t.status===e).length;return{key:t,cells:[t.replace(`-`,` `),n.length,r(`pass`),r(`fail`)||``,r(`unknown`)||``]}})}),(0,Q.jsx)(M5,{title:`Rules`,children:(0,Q.jsx)(I5,{head:[`Rule`,`Data asset`,`Dimension`,`Severity`,`Measured`,`Threshold`,`Result`,``],rows:a.map(e=>({key:e.rule,tone:e.rule===o?.rule?`selected`:void 0,cells:[(0,Q.jsx)($,{id:e.rule},`r`),(0,Q.jsx)($,{id:e.asset},`a`),e.dimension,e.severity,e.score===void 0?`Not measured`:`${e.score} %`,`${e.threshold} %`,(0,Q.jsx)(P5,{s:e.status},`s`),(0,Q.jsx)(`a`,{href:`#/quality?rule=${e.rule}`,"aria-label":`Details for ${t.name(e.rule)}`,children:`Details`},`d`)]}))})}),o&&(0,Q.jsxs)(M5,{title:t.name(o.rule),note:(0,Q.jsx)(P5,{s:o.status}),children:[(0,Q.jsxs)(`p`,{children:[o.explanation,` `,o.source&&(0,Q.jsxs)(Q.Fragment,{children:[`Source `,(0,Q.jsx)(`code`,{children:o.source}),`, extracted `,J5(o.measuredAt),`.`]})]}),o.samples.length>0&&(0,Q.jsx)(I5,{head:[`Line`,`Row`,`Value`,`Why it fails`],rows:o.samples.map(e=>({key:`${e.row}`,cells:[e.row,e.key,e.value?(0,Q.jsx)(`code`,{children:e.value},`v`):(0,Q.jsx)(`em`,{children:`empty`},`v`),e.reason]}))}),o.failed>o.samples.length&&(0,Q.jsxs)(`p`,{className:`hint`,children:[`Showing `,o.samples.length,` of `,o.failed,` failing rows.`]}),(0,Q.jsx)(`h3`,{children:o.status===`fail`?`What this affects downstream`:`What a failure here would affect`}),(0,Q.jsx)(I5,{head:[`Reached`,`How`],rows:[`Application`,`DataProduct`,`AISystem`,`BusinessCapability`,`ValueStream`].flatMap(e=>c(e)).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`r`),(0,Q.jsx)(`small`,{children:dm(t,e.path)},`h`)]}))})]})]})}function Z5(){let{ev:e}=E5(),t=e.model.graph,{query:n}=k5(),r=n.get(`tab`)??`functions`,i=n.get(`team`),[a,o]=(0,b.useState)(`fail`),s=(t,n)=>e.fitness.filter(e=>e.status===t&&(!n||e.fitnessFunction===n)).length;return(0,Q.jsxs)(j5,{title:`Architecture assurance`,lead:`${t.all(`FitnessFunction`).length} fitness functions, evaluated against the model and against runtime evidence as of ${J5(e.asOf)}.`,children:[(0,Q.jsx)(R5,{value:r,onChange:e=>A5(`/assurance?tab=${e}`),tabs:[[`functions`,`Fitness functions`],[`results`,`Results and evidence`],[`drift`,`Drift`],[`exceptions`,`Exceptions`],[`teams`,`Feedback to teams`]]}),r===`functions`&&[`design-time`,`runtime`].map(e=>(0,Q.jsx)(M5,{title:e===`design-time`?`Design time`:`Runtime`,note:e===`design-time`?`Answered by the declared model.`:`Answered by evidence. No evidence gives Unknown.`,children:(0,Q.jsx)(I5,{head:[`Fitness function`,`Question`,`Stops the pipeline`,`Pass`,`Fail`,`Warning`,`Unknown`],rows:t.all(`FitnessFunction`).filter(t=>t.data.phase===e).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`f`),e.data.question,e.data.mandatory?`Yes`:`No`,s(`pass`,e.id)||``,s(`fail`,e.id)?(0,Q.jsx)(P5,{s:`fail`,children:s(`fail`,e.id)},`s`):``,s(`warning`,e.id)||``,s(`unknown`,e.id)||``]}))})},e)),r===`results`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`div`,{className:`filters`,children:(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Status`,(0,Q.jsx)(`select`,{value:a,onChange:e=>o(e.target.value),children:[`fail`,`warning`,`unknown`,`pass`,`not-applicable`].map(e=>(0,Q.jsxs)(`option`,{value:e,children:[e,` (`,s(e),`)`]},e))})]})}),(0,Q.jsx)(B5,{items:e.fitness.filter(e=>e.status===a),limit:40})]}),r===`drift`&&(0,Q.jsx)(I5,{head:[`Finding`,`Kind`,`Status`,`Concerns`,`Team`,`Seen`],rows:e.drift.map((e,t)=>({key:`${t}`,cells:[(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`strong`,{children:e.title}),(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:e.detail})]}),e.kind,(0,Q.jsx)(P5,{s:e.status},`s`),(0,Q.jsx)(F5,{ids:e.entities},`e`),(0,Q.jsx)($,{id:e.team},`t`),J5(e.observedAt)]}))}),r===`exceptions`&&(0,Q.jsx)(I5,{head:[`Exception`,`Reason`,`From`,`For`,`Owner`,`Expires`,`Honoured`],rows:t.all(`Exception`).map(t=>{let n=e.fitness.find(e=>e.fitnessFunction===`ff-exceptions-bounded`&&e.subject===t.id);return{key:t.id,cells:[(0,Q.jsx)($,{id:t.id},`x`),t.data.reason,(0,Q.jsx)($,{id:t.data.fitnessFunction},`f`),(0,Q.jsx)(F5,{ids:t.data.entities},`e`),(0,Q.jsx)($,{id:t.data.owner},`o`),t.data.expires??(0,Q.jsx)(`span`,{className:`missing`,children:`Never`}),(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(P5,{s:n?.status??`unknown`,children:n?.status===`pass`?`Yes`:`No`}),` `,(0,Q.jsx)(`small`,{children:n?.explanation})]})]}})}),r===`teams`&&e.feedback.filter(e=>!i||e.team===i).map(e=>(0,Q.jsx)(M5,{title:e.team?t.name(e.team):`Nobody`,note:e.team?t.get(e.team)?.data.contact:`These have no accountable team.`,children:(0,Q.jsx)(B5,{items:[...e.fail,...e.warning,...e.unknown]})},e.team??`none`)),r===`teams`&&i&&(0,Q.jsx)(`p`,{children:(0,Q.jsx)(`a`,{href:`#/assurance?tab=teams`,children:`All teams`})})]})}var Q5=`architecture/data-contracts/product.yaml`,$5=[{label:`Remove the coverage code`,op:{op:`remove`,entity:`dc-product`,path:`schema[coverage_code]`}},{label:`Promise 99 % described products`,op:{op:`set`,entity:`dc-product`,path:`quality[qr-product-description].minimum`,value:99}},{label:`Require the information document`,op:{op:`set`,entity:`dc-product`,path:`schema[ipid_ref].required`,value:!0}},{label:`Classify as Confidential`,op:{op:`set`,entity:`io-product`,path:`classification`,value:`cls-confidential`}}],e7=(e,t,n=`text/markdown`)=>{let r=document.createElement(`a`);r.href=URL.createObjectURL(new Blob([t],{type:n})),r.download=e,r.click(),setTimeout(()=>URL.revokeObjectURL(r.href),1e3)};function t7(){let{files:e,repo:t,edit:n,assessment:r}=E5(),i=(0,b.useMemo)(()=>Object.keys(e).filter(e=>/^(architecture|runtime)\//.test(e)&&!e.endsWith(`README.md`)).sort(),[e]),a=i.filter(n=>e[n]!==t.baseline[n]),[o,s]=(0,b.useState)(a[0]??Q5),c=(0,b.useRef)(a.join());(0,b.useEffect)(()=>{let e=a.join();e!==c.current&&(c.current=e,a.length&&!a.includes(o)&&s(a[0]))},[a,o]);let l=(0,b.useRef)(null),u=e[o]??``,d=r.proposed.model.issues.filter(e=>e.file===o);return(0,Q.jsxs)(`div`,{className:`editor`,children:[(0,Q.jsxs)(`label`,{className:`field`,children:[`File`,(0,Q.jsx)(`select`,{value:o,onChange:e=>s(e.target.value),children:i.map(e=>(0,Q.jsxs)(`option`,{value:e,children:[e,a.includes(e)?`  (changed)`:``]},e))})]}),(0,Q.jsxs)(`div`,{className:`code`,children:[(0,Q.jsx)(`pre`,{ref:l,"aria-hidden":!0,children:u.split(`
 `).map((e,t)=>t+1).join(`
 `)}),(0,Q.jsx)(`textarea`,{"aria-label":`Contents of ${o}`,spellCheck:!1,wrap:`off`,value:u,onChange:e=>n(o,e.target.value),onScroll:e=>{l.current&&(l.current.scrollTop=e.currentTarget.scrollTop)}})]}),d.map((e,t)=>(0,Q.jsxs)(`p`,{className:`issue`,children:[(0,Q.jsx)(P5,{s:`fail`,children:`Not valid`}),` `,e.entity&&(0,Q.jsx)(`code`,{children:e.entity}),` `,e.path&&(0,Q.jsx)(`code`,{children:e.path}),` `,e.message]},t)),a.includes(o)&&(0,Q.jsxs)(`details`,{open:!0,children:[(0,Q.jsx)(`summary`,{children:`What you changed in this file`}),(0,Q.jsx)(`pre`,{className:`diff`,children:K(o,t.baseline[o]??``,u,``,``,{context:1}).split(`
 `).slice(4).map((e,t)=>(0,Q.jsxs)(`span`,{className:e[0]===`+`?`add`:e[0]===`-`?`del`:``,children:[e,`
 `]},t))})]}),(0,Q.jsx)(`p`,{className:`hint`,children:`Changes here stay in the browser. Run the hub locally and you can edit the file in your own editor, and this page follows along.`})]})}function n7({items:e}){let{assessment:t}=E5();return e.length?(0,Q.jsx)(`ul`,{className:`reach`,children:e.map(e=>(0,Q.jsx)(`li`,{children:(0,Q.jsxs)(`details`,{children:[(0,Q.jsx)(`summary`,{children:e.name}),(0,Q.jsxs)(`p`,{children:[dm(t.graphOf(e.id),e.path),`. `,(0,Q.jsx)($,{id:e.id,children:`Open`})]})]})},e.id))}):(0,Q.jsx)(`p`,{className:`empty`,children:`None.`})}function r7(){let{assessment:e,apply:t,pending:n}=E5(),[r,i]=(0,b.useState)(),a=e.proposed.model.graph,o=e.baseline.model.graph,s=t=>e.impact.filter(e=>e.kind===t&&e.depth>0),c=new Set(e.contracts.flatMap(e=>e.notAccepted)),l=e=>(a.get(e)??o.get(e))?.name??e,u=e=>a.team(e)??o.team(e),d=new Set([...c].map(u)),f=e.proposed.fitness.filter(t=>[`ff-quality-meets-contract`,`ff-data-matches-schema`].includes(t.fitnessFunction)&&e.newFailures.some(e=>e.key===t.key)),p=e.proposed.fitness.filter(t=>t.fitnessFunction===`ff-contract-consistent`&&e.newFailures.some(e=>e.key===t.key)).flatMap(e=>e.entities.filter(e=>e.startsWith(`qr-`))),m=e.newFailures.filter(e=>!f.includes(e)),h=e.verdict!==`no-change`,g=s(`Application`);return(0,Q.jsxs)(j5,{title:`Change`,lead:`Edit the model and see what follows, before anything is deployed.`,actions:(0,Q.jsx)(Q.Fragment,{children:h&&(0,Q.jsx)(`button`,{type:`button`,onClick:()=>e7(`architecture-assessment.md`,_m(e)),children:`Download assessment`})}),children:[(0,Q.jsxs)(`div`,{className:`quick`,children:[(0,Q.jsx)(`span`,{children:`Try on the Product contract:`}),$5.map(e=>(0,Q.jsx)(`button`,{type:`button`,onClick:()=>i(t([e.op],e.label)),children:e.label},e.label))]}),r&&(0,Q.jsxs)(`p`,{className:`issue`,role:`alert`,children:[(0,Q.jsx)(P5,{s:`warning`,children:`Already done`}),` `,r]}),(0,Q.jsxs)(`div`,{className:`workbench`,children:[(0,Q.jsx)(t7,{}),(0,Q.jsxs)(`div`,{className:`consequences`,"aria-busy":n,children:[(0,Q.jsxs)(`div`,{className:`verdict ${e.verdict}`,role:`status`,children:[(0,Q.jsx)(`strong`,{children:{stop:`Stop`,review:`Look at this first`,clear:`Clear to go`,"no-change":`No change yet`}[e.verdict]}),(0,Q.jsx)(`p`,{children:e.reasons.join(` `)||`The model is the same as ${e.baseline.baselineLabel}. Edit the file, or use one of the buttons above.`})]}),h&&(0,Q.jsxs)(Q.Fragment,{children:[e.proposed.model.issues.length>0&&(0,Q.jsx)(M5,{title:`The model is not valid`,children:(0,Q.jsx)(`ul`,{className:`plain`,children:e.proposed.model.issues.map((e,t)=>(0,Q.jsxs)(`li`,{children:[(0,Q.jsx)(`code`,{children:e.file.replace(`architecture/`,``)}),` `,e.entity&&(0,Q.jsx)($,{id:e.entity}),` `,e.message]},t))})}),(0,Q.jsxs)(M5,{title:`Which systems and teams are affected`,note:c.size?`${c.size} of them break. The rest are reached and should know.`:`Reached through the graph. Open one to see the path.`,children:[c.size>0&&(0,Q.jsx)(I5,{head:[`Breaks`,`Team`,`Because it uses`],rows:[...c].map(t=>({key:t,cells:[(0,Q.jsx)($,{id:t},`a`),(0,Q.jsx)($,{id:u(t)},`b`),e.contracts.flatMap(e=>e.changes.filter(e=>e.level===`breaking`&&e.consumers.includes(t)).map(e=>e.attribute??`the contract`)).join(`, `)]}))}),(0,Q.jsxs)(`div`,{className:`cols`,children:[(0,Q.jsxs)(`div`,{children:[(0,Q.jsxs)(`h3`,{children:[c.size?`Also reached`:`Systems`,` (`,g.filter(e=>!c.has(e.id)).length,`)`]}),(0,Q.jsx)(n7,{items:g.filter(e=>!c.has(e.id))})]}),(0,Q.jsxs)(`div`,{children:[(0,Q.jsxs)(`h3`,{children:[c.size?`Other teams`:`Teams`,` (`,s(`Team`).filter(e=>!d.has(e.id)).length,`)`]}),(0,Q.jsx)(n7,{items:s(`Team`).filter(e=>!d.has(e.id))})]})]})]}),(0,Q.jsx)(M5,{title:`Which value streams are at risk`,children:(0,Q.jsx)(n7,{items:s(`ValueStream`)})}),(0,Q.jsxs)(M5,{title:`Which quality requirements are no longer met`,children:[(0,Q.jsx)(B5,{items:f,empty:p.length?``:`None. Every promise that was kept before is still kept.`}),p.length>0&&(0,Q.jsxs)(`p`,{children:[`No longer backed by the contract: `,[...new Set(p)].map((e,t)=>(0,Q.jsxs)(`span`,{children:[t>0&&`, `,(0,Q.jsx)($,{id:e})]},e)),`.`]})]}),(0,Q.jsxs)(M5,{title:`Which architecture rules are broken`,children:[(0,Q.jsx)(B5,{items:[...m,...e.newWarnings,...e.newUnknown],empty:`None that were not already broken.`}),e.resolved.length>0&&(0,Q.jsxs)(`p`,{children:[(0,Q.jsx)(P5,{s:`pass`,children:`Better`}),` `,e.resolved.map(e=>`${e.name} (${l(e.subject)})`).join(`, `)]})]}),(0,Q.jsx)(M5,{title:`How the solution architecture changes`,note:`The generated documents, before and after.`,children:e.documents.length?e.documents.map(e=>(0,Q.jsxs)(`details`,{className:`docdiff`,children:[(0,Q.jsxs)(`summary`,{children:[(0,Q.jsx)(`strong`,{children:e.name}),` +`,e.added,` −`,e.removed,` lines in `,e.sections.length,` section`,e.sections.length>1?`s`:``]}),(0,Q.jsx)(`pre`,{className:`diff`,children:e.parts.filter(e=>e.added||e.removed).map((e,t)=>(0,Q.jsx)(`span`,{className:e.added?`add`:`del`,children:e.value.trimEnd().split(`
-`).map(t=>`${e.added?`+`:`-`} ${t}\n`).join(``)},t))}),(0,Q.jsx)(`p`,{children:(0,Q.jsx)(`a`,{href:`#/solutions/${e.solution}?tab=sad`,children:`Open the full document`})})]},e.solution)):(0,Q.jsx)(`p`,{className:`empty`,children:`No generated document changes.`})}),(0,Q.jsx)(M5,{title:`Also reached`,children:(0,Q.jsx)(`div`,{className:`cols three`,children:[`BusinessCapability`,`Integration`,`DataContract`,`InformationObject`,`Solution`,`DataProduct`,`AISystem`,`AIModel`,`MCPConnector`,`ProcessingActivity`,`Domain`,`Policy`,`NonFunctionalRequirement`,`ArchitectureDecisionRecord`,`Risk`,`Exception`].filter(e=>s(e).length).map(e=>(0,Q.jsxs)(`div`,{children:[(0,Q.jsxs)(`h3`,{children:[gm(e),` (`,s(e).length,`)`]}),(0,Q.jsx)(n7,{items:s(e)})]},e))})})]})]})]})]})}function i7(e){let t=e.model.graph;return{asOf:e.asOf,modelVersion:e.version,entities:[...t.nodes.values()].map(({id:e,kind:t,name:n,provenance:r})=>({id:e,kind:t,name:n,provenance:r})),relationships:t.edges.map(({from:e,type:t,to:n,provenance:r})=>({from:e,type:t,to:n,provenance:r})),findings:e.fitness.filter(e=>![`pass`,`not-applicable`].includes(e.status)).map(e=>({check:e.name,status:e.status,subject:e.subject,explanation:e.explanation})),gaps:s7(e).map(e=>e.text)}}var a7=[`What happens if we replace the ERP system?`,`Which value streams are affected by incorrect product information?`,`Which information objects lack ownership?`,`Which integrations violate architecture policies?`,`Which systems consume information outside declared flows?`,`What are the gaps between current and target architecture?`,`Which AI systems use personal data?`,`What can AI agents change through MCP connectors?`,`What information is missing to complete an architecture analysis?`],o7=(e,t,n=[],r)=>({type:e,text:t,entities:n,source:r});function s7(e){let t=e.model.graph;return[...e.fitness.filter(e=>e.status===`unknown`).map(e=>o7(`missing`,`${e.name}, ${t.name(e.subject)}: ${e.explanation}`,[e.subject],e.evidence[0]?.source)),...e.environments.filter(e=>e.missing.length).map(e=>o7(`missing`,`${t.name(e.solution)}: ${e.missing.join(` `)}`,[e.solution],t.get(e.solution)?.file)),...e.lineage.unmapped.map(e=>o7(`missing`,`Runtime events mention the dataset ${e}, and no data asset in the model has that identity.`,[],`runtime/lineage-events`))]}function c7(e,t,n){let r=e=>RegExp(`(^|[^\\p{L}\\p{N}])${e.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,`\\$&`)}(?=$|[^\\p{L}\\p{N}])`,`u`).test(t),i=[...e.model.graph.nodes.values()].filter(e=>e.provenance===`declared`&&(!n||n.includes(e.kind)));return i.filter(e=>r(e.name)||r(e.id)).sort((e,t)=>t.name.length-e.name.length)[0]??i.find(e=>e.kind===`Application`&&e.data.lifecycle?.status!==`planned`&&r(String(e.data.type).replace(`-`,` `)))}function l7(e,t){let n=e.model.graph,r=t.toLowerCase(),i=(e,n)=>({question:t,understoodAs:e,statements:n,answered:!0}),a=(...e)=>e.some(e=>r.includes(e)),o=e=>e.map(e=>n.name(e)).join(`, `);if(a(`replace`,`retire`,`remove`,`what happens if`,`change the`)){let t=c7(e,r);if(t){let r=cm(n,[t.id]).filter(e=>e.depth>0),a=e=>r.filter(t=>t.kind===e),s=[...n.out(t.id,`produces`),...n.out(t.id,`consumes`),...n.in(t.id,`depends-on`)].map(e=>e.from===t.id?e.to:e.from).filter(e=>n.get(e)?.kind===`Integration`),c=e.lineage.flows.filter(e=>e.observed&&[e.from,e.to].some(e=>n.get(e)?.data.application===t.id));return i(`Impact of changing ${t.name}`,[o7(`fact`,`${t.name} is a ${t.kind===`Application`?`${t.data.criticality??`criticality not stated`} application`:t.kind}${n.team(t.id)?`, and ${n.name(n.team(t.id))} answers for it`:` that nobody owns`}.`,[t.id],t.file),...s.length?[o7(`fact`,`${s.length} declared integrations touch it: ${o(s)}.`,s,`architecture/integrations.yaml`)]:[],...c.length?[o7(`observation`,`${c.length} flows to or from it were seen at runtime.`,c.flatMap(e=>[e.from,e.to]),`runtime/lineage-events`)]:[o7(`missing`,`No runtime flow has been seen for it, so actual use is not confirmed.`,[t.id])],...a(`ValueStream`).map(e=>o7(`inference`,`${e.name} may be affected: ${dm(n,e.path)}.`,[e.id])),o7(`inference`,`Teams to involve: ${a(`Team`).map(e=>e.name).join(`, `)}.`,a(`Team`).map(e=>e.id)),o7(`recommendation`,a(`DataContract`).length?`Keep the contracts stable during the change (${a(`DataContract`).map(e=>e.name).join(`, `)}), so consumers do not have to move at the same time.`:`Put contracts on its flows first, so a successor has something to conform to.`,a(`DataContract`).map(e=>e.id))])}}if(a(`value stream`)&&a(`affected`,`incorrect`,`wrong`,`depend`)){let t=c7(e,r,[`InformationObject`])??c7(e,r);if(t){let r=cm(n,[t.id]).filter(e=>e.kind===`ValueStream`),a=e.quality.filter(e=>n.get(e.rule)?.data.informationObject===t.id);return i(`Value streams that depend on ${t.name}`,[...r.map(e=>o7(`inference`,`${e.name}: ${dm(n,e.path)}.`,[e.id])),...a.map(e=>o7(e.status===`unknown`?`missing`:`observation`,`${n.name(e.rule)}: ${e.explanation}`,[e.rule],e.source)),...a.length?[]:[o7(`missing`,`No quality rule measures ${t.name}, so it is not known whether it is correct.`,[t.id])]])}}if(a(`ownership`,`owner`,`lack`)){let t=a(`information`)?[`InformationObject`]:a(`application`,`system`)?[`Application`]:a(`ai `)?[`AISystem`,`AIModel`,`MCPConnector`]:[`InformationObject`,`Application`,`Integration`,`API`,`AISystem`,`MCPConnector`],o=a(`lack`,`missing`,`without`,`no owner`)?void 0:c7(e,r);if(o)return i(`Who owns ${o.name}`,[o.data.owner?o7(`fact`,`${n.name(o.data.owner)} owns ${o.name}.`,[o.id,o.data.owner],o.file):o7(`missing`,`${o.name} has no stated owner.${n.team(o.id)?` The closest accountable team is ${n.name(n.team(o.id))}.`:``}`,[o.id],o.file)]);let s=n.all(...t).filter(e=>!e.data.owner);return i(`Elements without an owner`,s.length?[...s.map(e=>o7(`missing`,`${e.name} has no owner${e.data.critical||e.data.criticality===`critical`?` and is critical`:``}.`,[e.id],e.file)),o7(`recommendation`,`Start with the critical ones. Suggested first contact: ${[...new Set(s.map(e=>n.team(e.id)).filter(Boolean))].map(e=>n.name(e)).join(`, `)||`Architecture enablement`}.`)]:[o7(`fact`,`Everything of that kind has an owner.`)])}if(a(`mcp`,`agent`)&&a(`change`,`write`,`do`,`can`,`tool`))return i(`Write access through MCP connectors`,[...n.all(`AISystem`).filter(e=>e.data.connectors?.length).flatMap(e=>e.data.connectors.flatMap(t=>{let r=(n.get(t.connector)?.data.tools??[]).filter(e=>e.access===`write`&&t.tools.includes(e.name)).map(e=>e.name);return r.length?[o7(`fact`,`${e.name} may use ${r.join(`, `)} on ${n.name(t.connector)}. Autonomy: ${e.data.autonomy??`not stated`}.`,[e.id,t.connector],e.file)]:[]})),...e.fitness.filter(e=>e.fitnessFunction===`ff-ai-use-matches`&&e.status===`fail`).map(e=>o7(`observation`,`${n.name(e.subject)}: ${e.explanation}`,e.entities,`runtime/ai-usage.yaml`)),...e.fitness.filter(e=>e.fitnessFunction===`ff-ai-use-matches`&&e.status===`unknown`).map(e=>o7(`missing`,`${n.name(e.subject)}: ${e.explanation}`,[e.subject],`runtime/ai-usage.yaml`)),...e.fitness.filter(e=>e.fitnessFunction===`ff-mcp-governed`&&e.status===`fail`).map(e=>o7(`recommendation`,`${e.explanation} ${e.remedy}`,[e.subject]))]);if(/\bai\b/.test(r))return i(`AI systems that use personal data`,[...n.all(`AISystem`).map(e=>({a:e,p:(e.data.information??[]).filter(e=>n.get(e)?.data.personalData)})).filter(e=>e.p.length).map(({a:e,p:t})=>o7(`fact`,`${e.name} uses ${o(t)} with ${o(e.data.models??[])}. Processing activity: ${o(e.data.processingActivities??[])||`none`}.`,[e.id,...t],e.file)),...e.fitness.filter(e=>[`ff-processing-recorded`,`ff-ai-model-clearance`].includes(e.fitnessFunction)&&e.status===`fail`&&n.get(e.subject)?.kind===`AISystem`).map(e=>o7(`inference`,`${n.name(e.subject)}: ${e.explanation}`,e.entities))]);if(a(`violat`,`policy`,`policies`)){let t=a(`integration`)?`Integration`:a(`application`,`system`)?`Application`:void 0,r=e.fitness.filter(e=>e.status===`fail`&&(!t||n.get(e.subject)?.kind===t));return i(`${t??`Elements`} in breach of policy`,r.length?r.map(e=>o7(e.phase===`runtime`?`observation`:`fact`,`${n.name(e.subject)} violates "${n.name(n.get(e.fitnessFunction)?.data.policy)}": ${e.explanation}`,[e.subject],e.evidence[0]?.source)):[o7(`fact`,`No failing check.`)])}if(a(`outside declared`,`undeclared`,`drift`,`hidden`)){let t=e.lineage.flows.filter(e=>e.status===`undeclared`),n=Object.entries(e.lineage.coverage).filter(([,e])=>e===`none`).map(([e])=>e);return i(`Information moving outside declared flows`,[...t.map(e=>o7(`observation`,e.explanation,[e.from,e.to],e.observed?.files[0])),...t.filter(e=>e.classification).map(e=>o7(`inference`,e.classification.message,e.information)),...t.length?[]:[o7(`observation`,`No undeclared flow was seen in the window.`,[],`runtime/lineage-events`)],o7(`missing`,`${o(n)} ${n.length>1?`have`:`has`} no collector. Undeclared flows between them would not be seen.`,n,`runtime/collectors.yaml`)])}if(a(`target`,`gap`))return i(`Current architecture compared with target`,e.target.flatMap(e=>[o7(`fact`,`${e.id} ${e.statement} ${e.explanation} Progress ${e.progress} %.`,e.remaining,`architecture/target-architectures.yaml`),...!e.done&&!e.initiatives.length?[o7(`missing`,`No initiative closes ${e.id}.`,[e.target])]:[]]));if(a(`missing`,`unknown`,`incomplete`))return i(`What is not known`,s7(e));let s=c7(e,r);return s?i(`What is known about ${s.name}`,[o7(`fact`,`${s.name} is a ${s.kind}. ${s.description??s.data.definition??s.data.purpose??``}`,[s.id],s.file),...e.fitness.filter(e=>e.subject===s.id&&e.status!==`not-applicable`).map(e=>o7(e.status===`unknown`?`missing`:e.phase===`runtime`?`observation`:`fact`,`${e.name}: ${e.explanation}`,e.entities))]):{question:t,understoodAs:`Not understood`,answered:!1,statements:[o7(`missing`,`This question does not match any analysis template, and no element in the model is mentioned by name. Try one of the examples, or name an element.`)]}}var u7={name:[`name`,`namn`,`application`,`applikation`,`system`,`integration`,`integrationsnamn`],type:[`type`,`typ`,`systemtyp`],owner:[`owner`,`team`,`ägare`,`förvaltning`,`ansvarig`],criticality:[`criticality`,`kritikalitet`],lifecycle:[`lifecycle`,`status`,`livscykel`],hosting:[`hosting`,`drift`],source:[`source`,`from`,`från`,`källa`,`avsändare`],target:[`target`,`to`,`till`,`mål`,`mottagare`],pattern:[`pattern`,`mönster`,`integrationstyp`],information:[`information`,`data`,`informationsobjekt`],description:[`description`,`beskrivning`]},d7=e=>e.toLowerCase().normalize(`NFD`).replace(/[̀-ͯ]/g,``).replace(/[^a-z0-9]+/g,`-`).replace(/^-|-$/g,``),f7=(e,t)=>d7(e)===d7(t);function p7(e,t,n){let r=n.split(`
-`,1)[0]??``,{columns:i,rows:a}=Ms(!r.includes(`,`)&&r.includes(`;`)?n.replaceAll(`;`,`,`):n),o=e=>i.find(t=>u7[e].includes(t.trim().toLowerCase())),s=e.graph,c=e.metamodel.kinds[t].schema.properties,l={rows:[],ops:[]},u=new Set(s.nodes.keys()),d=(e,t)=>s.all(...e).find(e=>f7(e.name,t)||e.id===t||e.id.endsWith(`-${d7(t)}`))?.id;return a.forEach((n,r)=>{let i=e=>{let t=o(e);return t?n[t]:``},a=i(`name`)||(t===`Integration`&&i(`source`)&&i(`target`)?`${i(`source`)} to ${i(`target`)}`:``),s=[],f=(e,t)=>l.rows.push({row:r+2,name:a||`(no name)`,id:t,action:e,notes:s});if(!a)return s.push(`No name column or value.`),f(`skipped`);let p=d([t],a);if(p)return s.push(`Already in the model. Nothing is overwritten.`),f(`exists`,p);let m={id:`${e.metamodel.kinds[t].prefix}-${d7(a)}`,name:a};if(u.has(m.id))return s.push(`The id ${m.id} is taken.`),f(`skipped`);let h=(e,t)=>{let n=i(e);if(!n){s.push(`No ${e}.`);return}let r=t.find(e=>f7(e,n));return r||s.push(`"${n}" is not a known ${e}. Allowed: ${t.join(`, `)}.`),r};i(`description`)&&(m.description=i(`description`));let g=(e,t)=>{let n=i(e);if(!n){s.push(`No ${e}.`);return}let r=d(t,n);return r||s.push(`${e} "${n}" is not in the model.`),r};if(t===`Application`){let e=h(`type`,c.type.enum);if(!e)return f(`skipped`);m.type=e;for(let e of[`criticality`,`hosting`]){let t=h(e,c[e].enum);t&&(m[e]=t)}let t=g(`owner`,[`Team`]);t&&(m.owner=t);let n=h(`lifecycle`,c.lifecycle.properties.status.enum);n&&(m.lifecycle={status:n})}else{let e=g(`source`,[`Application`]),t=h(`pattern`,c.pattern.enum),n=i(`target`).split(/[|/]/).map(e=>e.trim()).filter(Boolean).map(e=>{let t=d([`Application`],e);return t||s.push(`target "${e}" is not in the model.`),t}).filter(Boolean);if(!e||!n.length||!t)return f(`skipped`);Object.assign(m,{source:e,targets:n,pattern:t});let r=i(`information`).split(/[|/]/).map(e=>e.trim()).filter(Boolean).map(e=>d([`InformationObject`],e)??(s.push(`information "${e}" is not in the model.`),void 0)).filter(Boolean);r.length?m.information=r:s.push(`No information stated.`);let a=g(`owner`,[`Team`]);a&&(m.owner=a)}u.add(m.id),l.ops.push({op:`add-entity`,file:t===`Application`?`architecture/applications.yaml`:`architecture/integrations.yaml`,kind:t,value:m}),f(`new`,m.id)}),l}function m7(){let{ev:e}=E5(),t=e.model.graph;return(0,Q.jsxs)(j5,{title:`Architecture direction`,lead:`Where the architecture is heading, and how far the model says it has come.`,children:[t.all(`TargetArchitecture`).map(t=>(0,Q.jsxs)(M5,{title:t.name,note:(0,Q.jsxs)(Q.Fragment,{children:[`By `,t.data.horizon,`. Owner `,(0,Q.jsx)($,{id:t.data.owner})]}),children:[(0,Q.jsx)(`p`,{children:t.description}),(0,Q.jsx)(I5,{head:[`Goal`,`Progress`,`Current state`,`Remaining`,`Initiative`],rows:e.target.filter(e=>e.target===t.id).map(e=>({key:e.id,cells:[`${e.id}. ${e.statement}`,(0,Q.jsxs)(`span`,{className:`progress`,children:[(0,Q.jsx)(`span`,{className:`bar`,"aria-hidden":!0,children:(0,Q.jsx)(`i`,{style:{width:`${e.progress}%`}})}),e.progress,` %`]},`p`),e.explanation,e.remaining.length>4?(0,Q.jsxs)(`details`,{children:[(0,Q.jsxs)(`summary`,{children:[e.remaining.length,` elements`]}),(0,Q.jsx)(F5,{ids:e.remaining})]},`r`):(0,Q.jsx)(F5,{ids:e.remaining,empty:`Done`},`r`),(0,Q.jsx)(F5,{ids:e.initiatives,empty:e.done?``:(0,Q.jsx)(`span`,{className:`missing`,children:`No initiative`})},`i`)]}))})]},t.id)),(0,Q.jsx)(M5,{title:`Transition initiatives`,children:(0,Q.jsx)(I5,{head:[`Initiative`,`Closes`,`Owner`,`Due`,`Affects`],rows:t.all(`TransitionInitiative`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`i`),(e.data.closes??[]).join(`, `),(0,Q.jsx)($,{id:e.data.owner},`o`),e.data.due,(0,Q.jsx)(F5,{ids:e.data.affects},`a`)]}))})}),(0,Q.jsx)(M5,{title:`Principles`,children:(0,Q.jsx)(I5,{head:[`Principle`,`Statement`,`Why`,`Put into effect by`],rows:t.all(`ArchitecturePrinciple`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`p`),e.data.statement,e.data.rationale??``,(0,Q.jsx)(F5,{ids:t.in(e.id,`implements`).map(e=>e.from),empty:`Nothing yet`},`r`)]}))})}),(0,Q.jsx)(M5,{title:`Reference architectures`,children:(0,Q.jsx)(I5,{head:[`Reference`,`Use when`,`Patterns`,`Platform capabilities`,`Used by`],rows:t.all(`ReferenceArchitecture`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`r`),e.data.useWhen,(e.data.patterns??[]).join(`, `),(0,Q.jsx)(F5,{ids:e.data.platformCapabilities},`p`),(0,Q.jsx)(F5,{ids:t.in(e.id,`conforms-to`).map(e=>e.from),empty:`Nobody`},`u`)]}))})})]})}var h7=new eu({gfm:!0,renderer:{html:({text:e})=>e.replace(/[<>&]/g,e=>({"<":`&lt;`,">":`&gt;`,"&":`&amp;`})[e]),link:({text:e})=>e,image:({text:e})=>e}}),g7=({text:e})=>(0,Q.jsx)(`div`,{className:`prose`,dangerouslySetInnerHTML:{__html:h7.parse(e)}});function _7(){let{ev:e}=E5(),t=e.model.graph.all(`ArchitectureDecisionRecord`);return(0,Q.jsx)(j5,{title:`Architecture decisions`,lead:`Why things are the way they are. The first three belong to the fictional pharmacy, and the rest are about how this hub is built.`,children:t.map(e=>(0,Q.jsxs)(`details`,{className:`adr`,children:[(0,Q.jsxs)(`summary`,{children:[(0,Q.jsx)(`strong`,{children:e.name}),(0,Q.jsxs)(`span`,{children:[e.data.status,`, `,e.data.date]})]}),(0,Q.jsx)(g7,{text:String(e.data.body??``).replace(/^## /gm,`### `)}),(0,Q.jsxs)(`p`,{children:[`Concerns: `,(0,Q.jsx)(F5,{ids:e.data.relatesTo,empty:`the hub itself`}),`. Source `,(0,Q.jsx)(`code`,{children:e.file})]})]},e.id))})}function v7(){let{ev:e}=E5(),{path:t}=k5(),n=e.model.graph;return t[1]?(0,Q.jsx)(y7,{id:t[1]}):(0,Q.jsx)(j5,{title:`Solutions`,lead:`A solution puts existing elements in context. It refers to them and does not repeat them.`,children:(0,Q.jsx)(I5,{head:[`Solution`,`State`,`Purpose`,`Team`,`Applications`,`Checks`,`Documents`],rows:n.all(`Solution`).map(t=>{let n=e.fitness.filter(e=>e.status===`fail`&&[...t.data.integrations??[],...t.data.applications??[],...t.data.information??[],...t.data.contracts??[],...t.data.aiSystems??[]].includes(e.subject)).length;return{key:t.id,cells:[(0,Q.jsx)(`a`,{href:`#/solutions/${t.id}`,children:t.name},`s`),t.data.state,t.data.purpose,(0,Q.jsx)($,{id:t.data.owner},`o`),(t.data.applications??[]).length,n?(0,Q.jsxs)(P5,{s:`fail`,children:[n,` fail`]},`f`):(0,Q.jsx)(P5,{s:`pass`,children:`No failures`},`f`),(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`a`,{href:`#/solutions/${t.id}?tab=sad`,children:`SAD`}),`, `,(0,Q.jsx)(`a`,{href:`#/solutions/${t.id}?tab=environment`,children:`Environment`})]})]}})})})}function y7({id:e}){let{ev:t}=E5(),{query:n}=k5(),r=t.model.graph,i=r.get(e),a=n.get(`tab`)??`overview`,o=(0,b.useMemo)(()=>i?a===`sad`?$p(t,e):a===`environment`?em(t,e):void 0:void 0,[t,e,i,a]),{nodes:s,edges:c}=(0,b.useMemo)(()=>{let e=(i?.data.integrations??[]).map(e=>r.get(e)).filter(Boolean);return{nodes:[...new Set([...i?.data.applications??[],...e.flatMap(e=>[e.data.source,...e.data.targets])])].map(e=>({id:e,label:r.name(e),sub:r.get(e)?.data.type,tone:(i?.data.applications??[]).includes(e)?``:`muted`})),edges:e.flatMap(e=>e.data.targets.map(t=>({from:e.data.source,to:t,label:(e.data.information??[]).map(e=>r.name(e)).join(`, `),dashed:e.data.pattern===`batch`})))}},[r,i]);if(!i)return(0,Q.jsx)(j5,{title:`Not found`,children:(0,Q.jsxs)(`p`,{children:[`There is no solution with the id `,e,`.`]})});let l=i.data,u=t.environments.find(t=>t.solution===e),d=new Set([e,...[`applications`,`integrations`,`information`,`contracts`,`apis`,`aiSystems`,`processingActivities`].flatMap(e=>l[e]??[])]),f=o&&tm(o);return(0,Q.jsxs)(j5,{title:i.name,lead:l.purpose,actions:o&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`button`,{type:`button`,onClick:()=>{let e=document.querySelector(`iframe.doc`);e?.contentWindow?.focus(),e?.contentWindow?.print()},children:`Print`}),(0,Q.jsx)(`button`,{type:`button`,onClick:()=>e7(`${o.filename}.md`,o.markdown),children:`Markdown`}),(0,Q.jsx)(`button`,{type:`button`,onClick:()=>e7(`${o.filename}.html`,f,`text/html`),children:`HTML`})]}),children:[(0,Q.jsx)(R5,{value:a,onChange:t=>A5(`/solutions/${e}?tab=${t}`),tabs:[[`overview`,`Overview`],[`security`,`Security and requirements`],[`checks`,`Checks and decisions`],[`sad`,`Generate SAD`],[`environment`,`Environment build`]]}),a===`overview`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsxs)(`dl`,{className:`facts wide`,children:[(0,Q.jsx)(`dt`,{children:`State`}),(0,Q.jsxs)(`dd`,{children:[l.state,l.evolvesTo&&(0,Q.jsxs)(Q.Fragment,{children:[`, evolves to `,(0,Q.jsx)(`a`,{href:`#/solutions/${l.evolvesTo}`,children:r.name(l.evolvesTo)})]})]}),(0,Q.jsx)(`dt`,{children:`Context`}),(0,Q.jsx)(`dd`,{children:l.businessContext??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`})}),(0,Q.jsx)(`dt`,{children:`Business owner`}),(0,Q.jsx)(`dd`,{children:l.businessOwner??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`})}),(0,Q.jsx)(`dt`,{children:`Architect`}),(0,Q.jsx)(`dd`,{children:l.architect??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`})}),(0,Q.jsx)(`dt`,{children:`Team`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)($,{id:l.owner})}),(0,Q.jsx)(`dt`,{children:`Value streams`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.valueStreams})}),(0,Q.jsx)(`dt`,{children:`Capabilities`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.capabilities})}),(0,Q.jsx)(`dt`,{children:`Information`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.information})}),(0,Q.jsx)(`dt`,{children:`Contracts`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.contracts})}),(0,Q.jsx)(`dt`,{children:`AI systems`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.aiSystems,empty:`None`})})]}),(0,Q.jsx)(M5,{title:`Applications and integrations`,children:(0,Q.jsx)(m5,{nodes:s,edges:c,height:380,onSelect:e=>A5(`/entity/${e}`),label:`Solution view`})})]}),a===`security`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsxs)(`dl`,{className:`facts wide`,children:[(0,Q.jsx)(`dt`,{children:`Highest classification`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)($,{id:u.classification})}),(0,Q.jsx)(`dt`,{children:`Exposure`}),(0,Q.jsx)(`dd`,{children:u.exposure??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`})}),(0,Q.jsx)(`dt`,{children:`Policies`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.policies})}),(0,Q.jsx)(`dt`,{children:`Processing activities`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.processingActivities,empty:`None`})}),(0,Q.jsx)(`dt`,{children:`Derived environment`}),(0,Q.jsxs)(`dd`,{children:[(0,Q.jsx)($,{id:u.profile}),` `,u.exceptions.join(` `)]})]}),(0,Q.jsx)(M5,{title:`Non-functional requirements`,children:(0,Q.jsx)(I5,{head:[`Requirement`,`Category`,`Target`,`Statement`],empty:`No requirements are stated. That is a gap and not a pass.`,rows:(l.nfrs??[]).map(e=>({key:e,cells:[(0,Q.jsx)($,{id:e},`n`),r.get(e)?.data.category,r.get(e)?.data.target??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}),r.get(e)?.data.statement]}))})})]}),a===`checks`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(M5,{title:`Checks that need attention`,children:(0,Q.jsx)(B5,{items:t.fitness.filter(e=>d.has(e.subject)&&[`fail`,`warning`,`unknown`].includes(e.status)),empty:`None.`})}),(0,Q.jsx)(M5,{title:`Decisions`,children:(0,Q.jsx)(F5,{ids:r.all(`ArchitectureDecisionRecord`).filter(e=>(e.data.relatesTo??[]).some(e=>d.has(e))).map(e=>e.id),empty:`None recorded.`})})]}),o&&(0,Q.jsxs)(Q.Fragment,{children:[o.missing.length>0&&(0,Q.jsxs)(`details`,{className:`callout`,children:[(0,Q.jsxs)(`summary`,{children:[o.missing.length,` things are missing from the model`]}),(0,Q.jsx)(`ul`,{children:o.missing.map(e=>(0,Q.jsx)(`li`,{children:e},e))})]}),(0,Q.jsx)(`iframe`,{className:`doc`,title:o.title,sandbox:`allow-same-origin allow-modals`,srcDoc:f})]})]})}var b7={fact:`Fact`,observation:`Observation`,inference:`Inference`,recommendation:`Recommendation`,missing:`Missing`};function x7(){let{query:e}=k5(),t=e.get(`tab`)??`impact`;return(0,Q.jsxs)(j5,{title:`Analysis`,lead:`Ask what follows from a change, without changing anything.`,children:[(0,Q.jsx)(R5,{value:t,onChange:e=>A5(`/analysis?tab=${e}`),tabs:[[`impact`,`Change impact`],[`propose`,`Propose a change`],[`ask`,`Ask`],[`risk`,`Risk`],[`import`,`Import`]]}),t===`impact`&&(0,Q.jsx)(C7,{}),t===`propose`&&(0,Q.jsx)(w7,{}),t===`ask`&&(0,Q.jsx)(T7,{}),t===`risk`&&(0,Q.jsx)(E7,{}),t===`import`&&(0,Q.jsx)(O7,{})]})}function S7({kinds:e,value:t,onChange:n,label:r}){let{ev:i}=E5();return(0,Q.jsxs)(`label`,{className:`field`,children:[r,(0,Q.jsxs)(`select`,{value:t,onChange:e=>n(e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`Choose`}),e.map(e=>(0,Q.jsx)(`optgroup`,{label:gm(e),children:i.model.graph.all(e).map(e=>(0,Q.jsx)(`option`,{value:e.id,children:e.name},e.id))},e))]})]})}function C7(){let{ev:e}=E5(),{query:t}=k5(),n=t.get(`id`)??`app-pim`,r=e.model.graph,i=(0,b.useMemo)(()=>cm(r,[n]).filter(e=>e.depth>0),[r,n]);return(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(S7,{label:`If this changes`,kinds:[`Application`,`InformationObject`,`DataContract`,`Integration`,`QualityRule`,`API`,`AISystem`,`AIModel`,`MCPConnector`,`Policy`,`InformationClassification`],value:n,onChange:e=>A5(`/analysis?tab=impact&id=${e}`)}),(0,Q.jsxs)(`p`,{children:[i.length,` elements are reached from `,(0,Q.jsx)($,{id:n}),`. Depth is the number of relationships between them.`]}),(0,Q.jsx)(I5,{head:[`Kind`,`Element`,`Depth`,`Why`],rows:hm.flatMap(e=>i.filter(t=>t.kind===e).map(t=>({key:t.id,cells:[gm(e,1),(0,Q.jsx)($,{id:t.id},`r`),t.depth,(0,Q.jsx)(`small`,{children:dm(r,t.path)},`w`)]})))})]})}function w7(){let{apply:e,ev:t}=E5(),n=t.model.graph,[r,i]=(0,b.useState)(``),[a,o]=(0,b.useState)(``),[s,c]=(0,b.useState)(``),[l,u]=(0,b.useState)(``),[d,f]=(0,b.useState)(``),[p,m]=(0,b.useState)(``),[h,g]=(0,b.useState)(``),[_,v]=(0,b.useState)(),y=(t,n)=>{let r=e(t,n);v(r),r||A5(`/change`)};return(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`p`,{children:`The proposal is kept apart from the model until you reset it. Every page shows the proposed state.`}),_&&(0,Q.jsx)(`p`,{className:`issue`,role:`alert`,children:_}),(0,Q.jsxs)(`div`,{className:`forms`,children:[(0,Q.jsxs)(`fieldset`,{children:[(0,Q.jsx)(`legend`,{children:`Replace an application`}),(0,Q.jsx)(S7,{label:`Replace`,kinds:[`Application`],value:r,onChange:i}),(0,Q.jsx)(S7,{label:`With`,kinds:[`Application`],value:a,onChange:o}),(0,Q.jsx)(`button`,{type:`button`,disabled:!r||!a||r===a,onClick:()=>y(C5(r,a),`Replace ${n.name(r)}`),children:`Assess`})]}),(0,Q.jsxs)(`fieldset`,{children:[(0,Q.jsx)(`legend`,{children:`Remove an integration`}),(0,Q.jsx)(S7,{label:`Remove`,kinds:[`Integration`],value:s,onChange:c}),(0,Q.jsx)(`button`,{type:`button`,disabled:!s,onClick:()=>y([{op:`remove-entity`,entity:s}],`Remove ${n.name(s)}`),children:`Assess`})]}),(0,Q.jsxs)(`fieldset`,{children:[(0,Q.jsx)(`legend`,{children:`Change a classification`}),(0,Q.jsx)(S7,{label:`Information`,kinds:[`InformationObject`],value:l,onChange:u}),(0,Q.jsx)(S7,{label:`New level`,kinds:[`InformationClassification`],value:d,onChange:f}),(0,Q.jsx)(`button`,{type:`button`,disabled:!l||!d,onClick:()=>y([{op:`set`,entity:l,path:`classification`,value:d}],`${n.name(l)} becomes ${n.name(d)}`),children:`Assess`})]}),(0,Q.jsxs)(`fieldset`,{children:[(0,Q.jsx)(`legend`,{children:`Add a consumer to a contract`}),(0,Q.jsx)(S7,{label:`Contract`,kinds:[`DataContract`],value:p,onChange:m}),(0,Q.jsx)(S7,{label:`Consumer`,kinds:[`Application`],value:h,onChange:g}),(0,Q.jsx)(`button`,{type:`button`,disabled:!p||!h,onClick:()=>y([{op:`append`,entity:p,path:`consumers`,value:{application:h}}],`${n.name(h)} consumes ${n.name(p)}`),children:`Assess`})]})]})]})}function T7(){let{ev:e}=E5(),[t,n]=(0,b.useState)(``),[r,i]=(0,b.useState)(),a=t=>{n(t),i(l7(e,t))};return(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsxs)(`form`,{className:`ask`,onSubmit:e=>{e.preventDefault(),t.trim()&&a(t)},children:[(0,Q.jsx)(`input`,{"aria-label":`Your question`,placeholder:`What happens if we replace the ERP system?`,value:t,onChange:e=>n(e.target.value)}),(0,Q.jsx)(`button`,{type:`submit`,className:`primary`,children:`Ask`})]}),(0,Q.jsx)(`div`,{className:`examples`,children:a7.map(e=>(0,Q.jsx)(`button`,{type:`button`,className:`link`,onClick:()=>a(e),children:e},e))}),r&&(0,Q.jsx)(M5,{title:r.understoodAs,children:(0,Q.jsx)(`ul`,{className:`statements`,children:r.statements.map((e,t)=>(0,Q.jsxs)(`li`,{children:[(0,Q.jsx)(`span`,{className:`stype ${e.type}`,children:b7[e.type]}),(0,Q.jsxs)(`div`,{children:[e.text,` `,e.entities.length>0&&(0,Q.jsx)(`small`,{children:(0,Q.jsx)(F5,{ids:[...new Set(e.entities)].slice(0,6)})}),e.source&&(0,Q.jsxs)(`small`,{children:[` `,(0,Q.jsx)(`code`,{children:e.source})]})]})]},t))})}),(0,Q.jsxs)(`p`,{className:`hint`,children:[`Answers come from fixed graph queries. There is no language model here. `,(0,Q.jsx)(`button`,{type:`button`,className:`link`,onClick:()=>e7(`agent-context.json`,JSON.stringify(i7(e),null,2),`application/json`),children:`Download the context a future model would get`})]})]})}function E7(){let{ev:e}=E5(),t=e.model.graph,n={low:1,medium:2,high:3},r=t.all(`Risk`).map(r=>({r,score:n[r.data.likelihood]*n[r.data.impact],vs:[...new Set((r.data.affects??[]).flatMap(e=>cm(t,[e]).filter(e=>e.kind===`ValueStream`).map(e=>e.id)))],fails:e.fitness.filter(e=>e.status===`fail`&&(r.data.affects??[]).includes(e.subject))})).sort((e,t)=>t.score-e.score||t.fails.length-e.fails.length);return(0,Q.jsx)(I5,{head:[`Risk`,`Likelihood × impact`,`Affects`,`Value streams in reach`,`Failing checks on the same elements`,`Mitigation`,`Owner`],rows:r.map(({r:e,score:t,vs:n,fails:r})=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`r`),`${e.data.likelihood} × ${e.data.impact} (${t})`,(0,Q.jsx)(F5,{ids:e.data.affects},`a`),(0,Q.jsx)(F5,{ids:n,empty:`None`},`v`),r.length?(0,Q.jsx)(P5,{s:`fail`,children:r.length},`f`):`None`,e.data.mitigation??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}),(0,Q.jsx)($,{id:e.data.owner},`o`)]}))})}var D7={Application:`Namn,Typ,Ägare,Kritikalitet,Livscykel,Drift
-Granit ERP,erp,ERP team,critical,active,on-premises
+`).map(t=>`${e.added?`+`:`-`} ${t}\n`).join(``)},t))}),(0,Q.jsx)(`p`,{children:(0,Q.jsx)(`a`,{href:`#/solutions/${e.solution}?tab=sad`,children:`Open the full document`})})]},e.solution)):(0,Q.jsx)(`p`,{className:`empty`,children:`No generated document changes.`})}),(0,Q.jsx)(M5,{title:`Also reached`,children:(0,Q.jsx)(`div`,{className:`cols three`,children:[`BusinessCapability`,`Integration`,`DataContract`,`InformationObject`,`Solution`,`DataProduct`,`AISystem`,`AIModel`,`MCPConnector`,`ProcessingActivity`,`Domain`,`Policy`,`NonFunctionalRequirement`,`ArchitectureDecisionRecord`,`Risk`,`Exception`].filter(e=>s(e).length).map(e=>(0,Q.jsxs)(`div`,{children:[(0,Q.jsxs)(`h3`,{children:[gm(e),` (`,s(e).length,`)`]}),(0,Q.jsx)(n7,{items:s(e)})]},e))})})]})]})]})]})}function i7(e){let t=e.model.graph;return{asOf:e.asOf,modelVersion:e.version,entities:[...t.nodes.values()].map(({id:e,kind:t,name:n,provenance:r})=>({id:e,kind:t,name:n,provenance:r})),relationships:t.edges.map(({from:e,type:t,to:n,provenance:r})=>({from:e,type:t,to:n,provenance:r})),findings:e.fitness.filter(e=>![`pass`,`not-applicable`].includes(e.status)).map(e=>({check:e.name,status:e.status,subject:e.subject,explanation:e.explanation})),gaps:s7(e).map(e=>e.text)}}var a7=[`What happens if we replace the policy administration system?`,`Which value streams are affected by incorrect product information?`,`Which information objects lack ownership?`,`Which integrations violate architecture policies?`,`Which systems consume information outside declared flows?`,`What are the gaps between current and target architecture?`,`Which AI systems use personal data?`,`What can AI agents change through MCP connectors?`,`What information is missing to complete an architecture analysis?`],o7=(e,t,n=[],r)=>({type:e,text:t,entities:n,source:r});function s7(e){let t=e.model.graph;return[...e.fitness.filter(e=>e.status===`unknown`).map(e=>o7(`missing`,`${e.name}, ${t.name(e.subject)}: ${e.explanation}`,[e.subject],e.evidence[0]?.source)),...e.environments.filter(e=>e.missing.length).map(e=>o7(`missing`,`${t.name(e.solution)}: ${e.missing.join(` `)}`,[e.solution],t.get(e.solution)?.file)),...e.lineage.unmapped.map(e=>o7(`missing`,`Runtime events mention the dataset ${e}, and no data asset in the model has that identity.`,[],`runtime/lineage-events`))]}function c7(e,t,n){let r=e=>RegExp(`(^|[^\\p{L}\\p{N}])${e.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,`\\$&`)}(?=$|[^\\p{L}\\p{N}])`,`u`).test(t),i=[...e.model.graph.nodes.values()].filter(e=>e.provenance===`declared`&&(!n||n.includes(e.kind))),a=e=>i.find(t=>t.kind===`Application`&&t.data.lifecycle?.status!==`planned`&&r(String(t.data.type).replaceAll(`-`,` `)+e));return a(` system`)??i.filter(e=>r(e.name)||r(e.id)).sort((e,t)=>t.name.length-e.name.length)[0]??a(``)}function l7(e,t){let n=e.model.graph,r=t.toLowerCase(),i=(e,n)=>({question:t,understoodAs:e,statements:n,answered:!0}),a=(...e)=>e.some(e=>r.includes(e)),o=e=>e.map(e=>n.name(e)).join(`, `);if(a(`replace`,`retire`,`remove`,`what happens if`,`change the`)){let t=c7(e,r);if(t){let r=cm(n,[t.id]).filter(e=>e.depth>0),a=e=>r.filter(t=>t.kind===e),s=[...n.out(t.id,`produces`),...n.out(t.id,`consumes`),...n.in(t.id,`depends-on`)].map(e=>e.from===t.id?e.to:e.from).filter(e=>n.get(e)?.kind===`Integration`),c=e.lineage.flows.filter(e=>e.observed&&[e.from,e.to].some(e=>n.get(e)?.data.application===t.id));return i(`Impact of changing ${t.name}`,[o7(`fact`,`${t.name} is a ${t.kind===`Application`?`${t.data.criticality??`criticality not stated`} application`:t.kind}${n.team(t.id)?`, and ${n.name(n.team(t.id))} answers for it`:` that nobody owns`}.`,[t.id],t.file),...s.length?[o7(`fact`,`${s.length} declared integrations touch it: ${o(s)}.`,s,`architecture/integrations.yaml`)]:[],...c.length?[o7(`observation`,`${c.length} flows to or from it were seen at runtime.`,c.flatMap(e=>[e.from,e.to]),`runtime/lineage-events`)]:[o7(`missing`,`No runtime flow has been seen for it, so actual use is not confirmed.`,[t.id])],...a(`ValueStream`).map(e=>o7(`inference`,`${e.name} may be affected: ${dm(n,e.path)}.`,[e.id])),o7(`inference`,`Teams to involve: ${a(`Team`).map(e=>e.name).join(`, `)}.`,a(`Team`).map(e=>e.id)),o7(`recommendation`,a(`DataContract`).length?`Keep the contracts stable during the change (${a(`DataContract`).map(e=>e.name).join(`, `)}), so consumers do not have to move at the same time.`:`Put contracts on its flows first, so a successor has something to conform to.`,a(`DataContract`).map(e=>e.id))])}}if(a(`value stream`)&&a(`affected`,`incorrect`,`wrong`,`depend`)){let t=c7(e,r,[`InformationObject`])??c7(e,r);if(t){let r=cm(n,[t.id]).filter(e=>e.kind===`ValueStream`),a=e.quality.filter(e=>n.get(e.rule)?.data.informationObject===t.id);return i(`Value streams that depend on ${t.name}`,[...r.map(e=>o7(`inference`,`${e.name}: ${dm(n,e.path)}.`,[e.id])),...a.map(e=>o7(e.status===`unknown`?`missing`:`observation`,`${n.name(e.rule)}: ${e.explanation}`,[e.rule],e.source)),...a.length?[]:[o7(`missing`,`No quality rule measures ${t.name}, so it is not known whether it is correct.`,[t.id])]])}}if(a(`ownership`,`owner`,`lack`)){let t=a(`information`)?[`InformationObject`]:a(`application`,`system`)?[`Application`]:a(`ai `)?[`AISystem`,`AIModel`,`MCPConnector`]:[`InformationObject`,`Application`,`Integration`,`API`,`AISystem`,`MCPConnector`],o=a(`lack`,`missing`,`without`,`no owner`)?void 0:c7(e,r);if(o)return i(`Who owns ${o.name}`,[o.data.owner?o7(`fact`,`${n.name(o.data.owner)} owns ${o.name}.`,[o.id,o.data.owner],o.file):o7(`missing`,`${o.name} has no stated owner.${n.team(o.id)?` The closest accountable team is ${n.name(n.team(o.id))}.`:``}`,[o.id],o.file)]);let s=n.all(...t).filter(e=>!e.data.owner);return i(`Elements without an owner`,s.length?[...s.map(e=>o7(`missing`,`${e.name} has no owner${e.data.critical||e.data.criticality===`critical`?` and is critical`:``}.`,[e.id],e.file)),o7(`recommendation`,`Start with the critical ones. Suggested first contact: ${[...new Set(s.map(e=>n.team(e.id)).filter(Boolean))].map(e=>n.name(e)).join(`, `)||`Architecture enablement`}.`)]:[o7(`fact`,`Everything of that kind has an owner.`)])}if(a(`mcp`,`agent`)&&a(`change`,`write`,`do`,`can`,`tool`))return i(`Write access through MCP connectors`,[...n.all(`AISystem`).filter(e=>e.data.connectors?.length).flatMap(e=>e.data.connectors.flatMap(t=>{let r=(n.get(t.connector)?.data.tools??[]).filter(e=>e.access===`write`&&t.tools.includes(e.name)).map(e=>e.name);return r.length?[o7(`fact`,`${e.name} may use ${r.join(`, `)} on ${n.name(t.connector)}. Autonomy: ${e.data.autonomy??`not stated`}.`,[e.id,t.connector],e.file)]:[]})),...e.fitness.filter(e=>e.fitnessFunction===`ff-ai-use-matches`&&e.status===`fail`).map(e=>o7(`observation`,`${n.name(e.subject)}: ${e.explanation}`,e.entities,`runtime/ai-usage.yaml`)),...e.fitness.filter(e=>e.fitnessFunction===`ff-ai-use-matches`&&e.status===`unknown`).map(e=>o7(`missing`,`${n.name(e.subject)}: ${e.explanation}`,[e.subject],`runtime/ai-usage.yaml`)),...e.fitness.filter(e=>e.fitnessFunction===`ff-mcp-governed`&&e.status===`fail`).map(e=>o7(`recommendation`,`${e.explanation} ${e.remedy}`,[e.subject]))]);if(/\bai\b/.test(r))return i(`AI systems that use personal data`,[...n.all(`AISystem`).map(e=>({a:e,p:(e.data.information??[]).filter(e=>n.get(e)?.data.personalData)})).filter(e=>e.p.length).map(({a:e,p:t})=>o7(`fact`,`${e.name} uses ${o(t)} with ${o(e.data.models??[])}. Processing activity: ${o(e.data.processingActivities??[])||`none`}.`,[e.id,...t],e.file)),...e.fitness.filter(e=>[`ff-processing-recorded`,`ff-ai-model-clearance`].includes(e.fitnessFunction)&&e.status===`fail`&&n.get(e.subject)?.kind===`AISystem`).map(e=>o7(`inference`,`${n.name(e.subject)}: ${e.explanation}`,e.entities))]);if(a(`violat`,`policy`,`policies`)){let t=a(`integration`)?`Integration`:a(`application`,`system`)?`Application`:void 0,r=e.fitness.filter(e=>e.status===`fail`&&(!t||n.get(e.subject)?.kind===t));return i(`${t??`Elements`} in breach of policy`,r.length?r.map(e=>o7(e.phase===`runtime`?`observation`:`fact`,`${n.name(e.subject)} violates "${n.name(n.get(e.fitnessFunction)?.data.policy)}": ${e.explanation}`,[e.subject],e.evidence[0]?.source)):[o7(`fact`,`No failing check.`)])}if(a(`outside declared`,`undeclared`,`drift`,`hidden`)){let t=e.lineage.flows.filter(e=>e.status===`undeclared`),n=Object.entries(e.lineage.coverage).filter(([,e])=>e===`none`).map(([e])=>e);return i(`Information moving outside declared flows`,[...t.map(e=>o7(`observation`,e.explanation,[e.from,e.to],e.observed?.files[0])),...t.filter(e=>e.classification).map(e=>o7(`inference`,e.classification.message,e.information)),...t.length?[]:[o7(`observation`,`No undeclared flow was seen in the window.`,[],`runtime/lineage-events`)],o7(`missing`,`${o(n)} ${n.length>1?`have`:`has`} no collector. Undeclared flows between them would not be seen.`,n,`runtime/collectors.yaml`)])}if(a(`target`,`gap`))return i(`Current architecture compared with target`,e.target.flatMap(e=>[o7(`fact`,`${e.id} ${e.statement} ${e.explanation} Progress ${e.progress} %.`,e.remaining,`architecture/target-architectures.yaml`),...!e.done&&!e.initiatives.length?[o7(`missing`,`No initiative closes ${e.id}.`,[e.target])]:[]]));if(a(`missing`,`unknown`,`incomplete`))return i(`What is not known`,s7(e));let s=c7(e,r);return s?i(`What is known about ${s.name}`,[o7(`fact`,`${s.name} is a ${s.kind}. ${s.description??s.data.definition??s.data.purpose??``}`,[s.id],s.file),...e.fitness.filter(e=>e.subject===s.id&&e.status!==`not-applicable`).map(e=>o7(e.status===`unknown`?`missing`:e.phase===`runtime`?`observation`:`fact`,`${e.name}: ${e.explanation}`,e.entities))]):{question:t,understoodAs:`Not understood`,answered:!1,statements:[o7(`missing`,`This question does not match any analysis template, and no element in the model is mentioned by name. Try one of the examples, or name an element.`)]}}var u7={name:[`name`,`namn`,`application`,`applikation`,`system`,`integration`,`integrationsnamn`],type:[`type`,`typ`,`systemtyp`],owner:[`owner`,`team`,`ägare`,`förvaltning`,`ansvarig`],criticality:[`criticality`,`kritikalitet`],lifecycle:[`lifecycle`,`status`,`livscykel`],hosting:[`hosting`,`drift`],source:[`source`,`from`,`från`,`källa`,`avsändare`],target:[`target`,`to`,`till`,`mål`,`mottagare`],pattern:[`pattern`,`mönster`,`integrationstyp`],information:[`information`,`data`,`informationsobjekt`],description:[`description`,`beskrivning`]},d7=e=>e.toLowerCase().normalize(`NFD`).replace(/[̀-ͯ]/g,``).replace(/[^a-z0-9]+/g,`-`).replace(/^-|-$/g,``),f7=(e,t)=>d7(e)===d7(t);function p7(e,t,n){let r=n.split(`
+`,1)[0]??``,{columns:i,rows:a}=Ms(!r.includes(`,`)&&r.includes(`;`)?n.replaceAll(`;`,`,`):n),o=e=>i.find(t=>u7[e].includes(t.trim().toLowerCase())),s=e.graph,c=e.metamodel.kinds[t].schema.properties,l={rows:[],ops:[]},u=new Set(s.nodes.keys()),d=(e,t)=>s.all(...e).find(e=>f7(e.name,t)||e.id===t||e.id.endsWith(`-${d7(t)}`))?.id;return a.forEach((n,r)=>{let i=e=>{let t=o(e);return t?n[t]:``},a=i(`name`)||(t===`Integration`&&i(`source`)&&i(`target`)?`${i(`source`)} to ${i(`target`)}`:``),s=[],f=(e,t)=>l.rows.push({row:r+2,name:a||`(no name)`,id:t,action:e,notes:s});if(!a)return s.push(`No name column or value.`),f(`skipped`);let p=d([t],a);if(p)return s.push(`Already in the model. Nothing is overwritten.`),f(`exists`,p);let m={id:`${e.metamodel.kinds[t].prefix}-${d7(a)}`,name:a};if(u.has(m.id))return s.push(`The id ${m.id} is taken.`),f(`skipped`);let h=(e,t)=>{let n=i(e);if(!n){s.push(`No ${e}.`);return}let r=t.find(e=>f7(e,n));return r||s.push(`"${n}" is not a known ${e}. Allowed: ${t.join(`, `)}.`),r};i(`description`)&&(m.description=i(`description`));let g=(e,t)=>{let n=i(e);if(!n){s.push(`No ${e}.`);return}let r=d(t,n);return r||s.push(`${e} "${n}" is not in the model.`),r};if(t===`Application`){let e=h(`type`,c.type.enum);if(!e)return f(`skipped`);m.type=e;for(let e of[`criticality`,`hosting`]){let t=h(e,c[e].enum);t&&(m[e]=t)}let t=g(`owner`,[`Team`]);t&&(m.owner=t);let n=h(`lifecycle`,c.lifecycle.properties.status.enum);n&&(m.lifecycle={status:n})}else{let e=g(`source`,[`Application`]),t=h(`pattern`,c.pattern.enum),n=i(`target`).split(/[|/]/).map(e=>e.trim()).filter(Boolean).map(e=>{let t=d([`Application`],e);return t||s.push(`target "${e}" is not in the model.`),t}).filter(Boolean);if(!e||!n.length||!t)return f(`skipped`);Object.assign(m,{source:e,targets:n,pattern:t});let r=i(`information`).split(/[|/]/).map(e=>e.trim()).filter(Boolean).map(e=>d([`InformationObject`],e)??(s.push(`information "${e}" is not in the model.`),void 0)).filter(Boolean);r.length?m.information=r:s.push(`No information stated.`);let a=g(`owner`,[`Team`]);a&&(m.owner=a)}u.add(m.id),l.ops.push({op:`add-entity`,file:t===`Application`?`architecture/applications.yaml`:`architecture/integrations.yaml`,kind:t,value:m}),f(`new`,m.id)}),l}function m7(){let{ev:e}=E5(),t=e.model.graph;return(0,Q.jsxs)(j5,{title:`Architecture direction`,lead:`Where the architecture is heading, and how far the model says it has come.`,children:[t.all(`TargetArchitecture`).map(t=>(0,Q.jsxs)(M5,{title:t.name,note:(0,Q.jsxs)(Q.Fragment,{children:[`By `,t.data.horizon,`. Owner `,(0,Q.jsx)($,{id:t.data.owner})]}),children:[(0,Q.jsx)(`p`,{children:t.description}),(0,Q.jsx)(I5,{head:[`Goal`,`Progress`,`Current state`,`Remaining`,`Initiative`],rows:e.target.filter(e=>e.target===t.id).map(e=>({key:e.id,cells:[`${e.id}. ${e.statement}`,(0,Q.jsxs)(`span`,{className:`progress`,children:[(0,Q.jsx)(`span`,{className:`bar`,"aria-hidden":!0,children:(0,Q.jsx)(`i`,{style:{width:`${e.progress}%`}})}),e.progress,` %`]},`p`),e.explanation,e.remaining.length>4?(0,Q.jsxs)(`details`,{children:[(0,Q.jsxs)(`summary`,{children:[e.remaining.length,` elements`]}),(0,Q.jsx)(F5,{ids:e.remaining})]},`r`):(0,Q.jsx)(F5,{ids:e.remaining,empty:`Done`},`r`),(0,Q.jsx)(F5,{ids:e.initiatives,empty:e.done?``:(0,Q.jsx)(`span`,{className:`missing`,children:`No initiative`})},`i`)]}))})]},t.id)),(0,Q.jsx)(M5,{title:`Transition initiatives`,children:(0,Q.jsx)(I5,{head:[`Initiative`,`Closes`,`Owner`,`Due`,`Affects`],rows:t.all(`TransitionInitiative`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`i`),(e.data.closes??[]).join(`, `),(0,Q.jsx)($,{id:e.data.owner},`o`),e.data.due,(0,Q.jsx)(F5,{ids:e.data.affects},`a`)]}))})}),(0,Q.jsx)(M5,{title:`Principles`,children:(0,Q.jsx)(I5,{head:[`Principle`,`Statement`,`Why`,`Put into effect by`],rows:t.all(`ArchitecturePrinciple`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`p`),e.data.statement,e.data.rationale??``,(0,Q.jsx)(F5,{ids:t.in(e.id,`implements`).map(e=>e.from),empty:`Nothing yet`},`r`)]}))})}),(0,Q.jsx)(M5,{title:`Reference architectures`,children:(0,Q.jsx)(I5,{head:[`Reference`,`Use when`,`Patterns`,`Platform capabilities`,`Used by`],rows:t.all(`ReferenceArchitecture`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`r`),e.data.useWhen,(e.data.patterns??[]).join(`, `),(0,Q.jsx)(F5,{ids:e.data.platformCapabilities},`p`),(0,Q.jsx)(F5,{ids:t.in(e.id,`conforms-to`).map(e=>e.from),empty:`Nobody`},`u`)]}))})})]})}var h7=new eu({gfm:!0,renderer:{html:({text:e})=>e.replace(/[<>&]/g,e=>({"<":`&lt;`,">":`&gt;`,"&":`&amp;`})[e]),link:({text:e})=>e,image:({text:e})=>e}}),g7=({text:e})=>(0,Q.jsx)(`div`,{className:`prose`,dangerouslySetInnerHTML:{__html:h7.parse(e)}});function _7(){let{ev:e}=E5(),t=e.model.graph.all(`ArchitectureDecisionRecord`);return(0,Q.jsx)(j5,{title:`Architecture decisions`,lead:`Why things are the way they are. The first three belong to the fictional insurer, and the rest are about how this hub is built.`,children:t.map(e=>(0,Q.jsxs)(`details`,{className:`adr`,children:[(0,Q.jsxs)(`summary`,{children:[(0,Q.jsx)(`strong`,{children:e.name}),(0,Q.jsxs)(`span`,{children:[e.data.status,`, `,e.data.date]})]}),(0,Q.jsx)(g7,{text:String(e.data.body??``).replace(/^## /gm,`### `)}),(0,Q.jsxs)(`p`,{children:[`Concerns: `,(0,Q.jsx)(F5,{ids:e.data.relatesTo,empty:`the hub itself`}),`. Source `,(0,Q.jsx)(`code`,{children:e.file})]})]},e.id))})}function v7(){let{ev:e}=E5(),{path:t}=k5(),n=e.model.graph;return t[1]?(0,Q.jsx)(y7,{id:t[1]}):(0,Q.jsx)(j5,{title:`Solutions`,lead:`A solution puts existing elements in context. It refers to them and does not repeat them.`,children:(0,Q.jsx)(I5,{head:[`Solution`,`State`,`Purpose`,`Team`,`Applications`,`Checks`,`Documents`],rows:n.all(`Solution`).map(t=>{let n=e.fitness.filter(e=>e.status===`fail`&&[...t.data.integrations??[],...t.data.applications??[],...t.data.information??[],...t.data.contracts??[],...t.data.aiSystems??[]].includes(e.subject)).length;return{key:t.id,cells:[(0,Q.jsx)(`a`,{href:`#/solutions/${t.id}`,children:t.name},`s`),t.data.state,t.data.purpose,(0,Q.jsx)($,{id:t.data.owner},`o`),(t.data.applications??[]).length,n?(0,Q.jsxs)(P5,{s:`fail`,children:[n,` fail`]},`f`):(0,Q.jsx)(P5,{s:`pass`,children:`No failures`},`f`),(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`a`,{href:`#/solutions/${t.id}?tab=sad`,children:`SAD`}),`, `,(0,Q.jsx)(`a`,{href:`#/solutions/${t.id}?tab=environment`,children:`Environment`})]})]}})})})}function y7({id:e}){let{ev:t}=E5(),{query:n}=k5(),r=t.model.graph,i=r.get(e),a=n.get(`tab`)??`overview`,o=(0,b.useMemo)(()=>i?a===`sad`?$p(t,e):a===`environment`?em(t,e):void 0:void 0,[t,e,i,a]),{nodes:s,edges:c}=(0,b.useMemo)(()=>{let e=(i?.data.integrations??[]).map(e=>r.get(e)).filter(Boolean);return{nodes:[...new Set([...i?.data.applications??[],...e.flatMap(e=>[e.data.source,...e.data.targets])])].map(e=>({id:e,label:r.name(e),sub:r.get(e)?.data.type,tone:(i?.data.applications??[]).includes(e)?``:`muted`})),edges:e.flatMap(e=>e.data.targets.map(t=>({from:e.data.source,to:t,label:(e.data.information??[]).map(e=>r.name(e)).join(`, `),dashed:e.data.pattern===`batch`})))}},[r,i]);if(!i)return(0,Q.jsx)(j5,{title:`Not found`,children:(0,Q.jsxs)(`p`,{children:[`There is no solution with the id `,e,`.`]})});let l=i.data,u=t.environments.find(t=>t.solution===e),d=new Set([e,...[`applications`,`integrations`,`information`,`contracts`,`apis`,`aiSystems`,`processingActivities`].flatMap(e=>l[e]??[])]),f=o&&tm(o);return(0,Q.jsxs)(j5,{title:i.name,lead:l.purpose,actions:o&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`button`,{type:`button`,onClick:()=>{let e=document.querySelector(`iframe.doc`);e?.contentWindow?.focus(),e?.contentWindow?.print()},children:`Print`}),(0,Q.jsx)(`button`,{type:`button`,onClick:()=>e7(`${o.filename}.md`,o.markdown),children:`Markdown`}),(0,Q.jsx)(`button`,{type:`button`,onClick:()=>e7(`${o.filename}.html`,f,`text/html`),children:`HTML`})]}),children:[(0,Q.jsx)(R5,{value:a,onChange:t=>A5(`/solutions/${e}?tab=${t}`),tabs:[[`overview`,`Overview`],[`security`,`Security and requirements`],[`checks`,`Checks and decisions`],[`sad`,`Generate SAD`],[`environment`,`Environment build`]]}),a===`overview`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsxs)(`dl`,{className:`facts wide`,children:[(0,Q.jsx)(`dt`,{children:`State`}),(0,Q.jsxs)(`dd`,{children:[l.state,l.evolvesTo&&(0,Q.jsxs)(Q.Fragment,{children:[`, evolves to `,(0,Q.jsx)(`a`,{href:`#/solutions/${l.evolvesTo}`,children:r.name(l.evolvesTo)})]})]}),(0,Q.jsx)(`dt`,{children:`Context`}),(0,Q.jsx)(`dd`,{children:l.businessContext??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`})}),(0,Q.jsx)(`dt`,{children:`Business owner`}),(0,Q.jsx)(`dd`,{children:l.businessOwner??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`})}),(0,Q.jsx)(`dt`,{children:`Architect`}),(0,Q.jsx)(`dd`,{children:l.architect??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`})}),(0,Q.jsx)(`dt`,{children:`Team`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)($,{id:l.owner})}),(0,Q.jsx)(`dt`,{children:`Value streams`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.valueStreams})}),(0,Q.jsx)(`dt`,{children:`Capabilities`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.capabilities})}),(0,Q.jsx)(`dt`,{children:`Information`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.information})}),(0,Q.jsx)(`dt`,{children:`Contracts`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.contracts})}),(0,Q.jsx)(`dt`,{children:`AI systems`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.aiSystems,empty:`None`})})]}),(0,Q.jsx)(M5,{title:`Applications and integrations`,children:(0,Q.jsx)(m5,{nodes:s,edges:c,height:380,onSelect:e=>A5(`/entity/${e}`),label:`Solution view`})})]}),a===`security`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsxs)(`dl`,{className:`facts wide`,children:[(0,Q.jsx)(`dt`,{children:`Highest classification`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)($,{id:u.classification})}),(0,Q.jsx)(`dt`,{children:`Exposure`}),(0,Q.jsx)(`dd`,{children:u.exposure??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`})}),(0,Q.jsx)(`dt`,{children:`Policies`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.policies})}),(0,Q.jsx)(`dt`,{children:`Processing activities`}),(0,Q.jsx)(`dd`,{children:(0,Q.jsx)(F5,{ids:l.processingActivities,empty:`None`})}),(0,Q.jsx)(`dt`,{children:`Derived environment`}),(0,Q.jsxs)(`dd`,{children:[(0,Q.jsx)($,{id:u.profile}),` `,u.exceptions.join(` `)]})]}),(0,Q.jsx)(M5,{title:`Non-functional requirements`,children:(0,Q.jsx)(I5,{head:[`Requirement`,`Category`,`Target`,`Statement`],empty:`No requirements are stated. That is a gap and not a pass.`,rows:(l.nfrs??[]).map(e=>({key:e,cells:[(0,Q.jsx)($,{id:e},`n`),r.get(e)?.data.category,r.get(e)?.data.target??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}),r.get(e)?.data.statement]}))})})]}),a===`checks`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(M5,{title:`Checks that need attention`,children:(0,Q.jsx)(B5,{items:t.fitness.filter(e=>d.has(e.subject)&&[`fail`,`warning`,`unknown`].includes(e.status)),empty:`None.`})}),(0,Q.jsx)(M5,{title:`Decisions`,children:(0,Q.jsx)(F5,{ids:r.all(`ArchitectureDecisionRecord`).filter(e=>(e.data.relatesTo??[]).some(e=>d.has(e))).map(e=>e.id),empty:`None recorded.`})})]}),o&&(0,Q.jsxs)(Q.Fragment,{children:[o.missing.length>0&&(0,Q.jsxs)(`details`,{className:`callout`,children:[(0,Q.jsxs)(`summary`,{children:[o.missing.length,` things are missing from the model`]}),(0,Q.jsx)(`ul`,{children:o.missing.map(e=>(0,Q.jsx)(`li`,{children:e},e))})]}),(0,Q.jsx)(`iframe`,{className:`doc`,title:o.title,sandbox:`allow-same-origin allow-modals`,srcDoc:f})]})]})}var b7={fact:`Fact`,observation:`Observation`,inference:`Inference`,recommendation:`Recommendation`,missing:`Missing`};function x7(){let{query:e}=k5(),t=e.get(`tab`)??`impact`;return(0,Q.jsxs)(j5,{title:`Analysis`,lead:`Ask what follows from a change, without changing anything.`,children:[(0,Q.jsx)(R5,{value:t,onChange:e=>A5(`/analysis?tab=${e}`),tabs:[[`impact`,`Change impact`],[`propose`,`Propose a change`],[`ask`,`Ask`],[`risk`,`Risk`],[`import`,`Import`]]}),t===`impact`&&(0,Q.jsx)(C7,{}),t===`propose`&&(0,Q.jsx)(w7,{}),t===`ask`&&(0,Q.jsx)(T7,{}),t===`risk`&&(0,Q.jsx)(E7,{}),t===`import`&&(0,Q.jsx)(O7,{})]})}function S7({kinds:e,value:t,onChange:n,label:r}){let{ev:i}=E5();return(0,Q.jsxs)(`label`,{className:`field`,children:[r,(0,Q.jsxs)(`select`,{value:t,onChange:e=>n(e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`Choose`}),e.map(e=>(0,Q.jsx)(`optgroup`,{label:gm(e),children:i.model.graph.all(e).map(e=>(0,Q.jsx)(`option`,{value:e.id,children:e.name},e.id))},e))]})]})}function C7(){let{ev:e}=E5(),{query:t}=k5(),n=t.get(`id`)??`app-catalogue`,r=e.model.graph,i=(0,b.useMemo)(()=>cm(r,[n]).filter(e=>e.depth>0),[r,n]);return(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(S7,{label:`If this changes`,kinds:[`Application`,`InformationObject`,`DataContract`,`Integration`,`QualityRule`,`API`,`AISystem`,`AIModel`,`MCPConnector`,`Policy`,`InformationClassification`],value:n,onChange:e=>A5(`/analysis?tab=impact&id=${e}`)}),(0,Q.jsxs)(`p`,{children:[i.length,` elements are reached from `,(0,Q.jsx)($,{id:n}),`. Depth is the number of relationships between them.`]}),(0,Q.jsx)(I5,{head:[`Kind`,`Element`,`Depth`,`Why`],rows:hm.flatMap(e=>i.filter(t=>t.kind===e).map(t=>({key:t.id,cells:[gm(e,1),(0,Q.jsx)($,{id:t.id},`r`),t.depth,(0,Q.jsx)(`small`,{children:dm(r,t.path)},`w`)]})))})]})}function w7(){let{apply:e,ev:t}=E5(),n=t.model.graph,[r,i]=(0,b.useState)(``),[a,o]=(0,b.useState)(``),[s,c]=(0,b.useState)(``),[l,u]=(0,b.useState)(``),[d,f]=(0,b.useState)(``),[p,m]=(0,b.useState)(``),[h,g]=(0,b.useState)(``),[_,v]=(0,b.useState)(),y=(t,n)=>{let r=e(t,n);v(r),r||A5(`/change`)};return(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`p`,{children:`The proposal is kept apart from the model until you reset it. Every page shows the proposed state.`}),_&&(0,Q.jsx)(`p`,{className:`issue`,role:`alert`,children:_}),(0,Q.jsxs)(`div`,{className:`forms`,children:[(0,Q.jsxs)(`fieldset`,{children:[(0,Q.jsx)(`legend`,{children:`Replace an application`}),(0,Q.jsx)(S7,{label:`Replace`,kinds:[`Application`],value:r,onChange:i}),(0,Q.jsx)(S7,{label:`With`,kinds:[`Application`],value:a,onChange:o}),(0,Q.jsx)(`button`,{type:`button`,disabled:!r||!a||r===a,onClick:()=>y(C5(r,a),`Replace ${n.name(r)}`),children:`Assess`})]}),(0,Q.jsxs)(`fieldset`,{children:[(0,Q.jsx)(`legend`,{children:`Remove an integration`}),(0,Q.jsx)(S7,{label:`Remove`,kinds:[`Integration`],value:s,onChange:c}),(0,Q.jsx)(`button`,{type:`button`,disabled:!s,onClick:()=>y([{op:`remove-entity`,entity:s}],`Remove ${n.name(s)}`),children:`Assess`})]}),(0,Q.jsxs)(`fieldset`,{children:[(0,Q.jsx)(`legend`,{children:`Change a classification`}),(0,Q.jsx)(S7,{label:`Information`,kinds:[`InformationObject`],value:l,onChange:u}),(0,Q.jsx)(S7,{label:`New level`,kinds:[`InformationClassification`],value:d,onChange:f}),(0,Q.jsx)(`button`,{type:`button`,disabled:!l||!d,onClick:()=>y([{op:`set`,entity:l,path:`classification`,value:d}],`${n.name(l)} becomes ${n.name(d)}`),children:`Assess`})]}),(0,Q.jsxs)(`fieldset`,{children:[(0,Q.jsx)(`legend`,{children:`Add a consumer to a contract`}),(0,Q.jsx)(S7,{label:`Contract`,kinds:[`DataContract`],value:p,onChange:m}),(0,Q.jsx)(S7,{label:`Consumer`,kinds:[`Application`],value:h,onChange:g}),(0,Q.jsx)(`button`,{type:`button`,disabled:!p||!h,onClick:()=>y([{op:`append`,entity:p,path:`consumers`,value:{application:h}}],`${n.name(h)} consumes ${n.name(p)}`),children:`Assess`})]})]})]})}function T7(){let{ev:e}=E5(),[t,n]=(0,b.useState)(``),[r,i]=(0,b.useState)(),a=t=>{n(t),i(l7(e,t))};return(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsxs)(`form`,{className:`ask`,onSubmit:e=>{e.preventDefault(),t.trim()&&a(t)},children:[(0,Q.jsx)(`input`,{"aria-label":`Your question`,placeholder:`What happens if we replace the policy administration system?`,value:t,onChange:e=>n(e.target.value)}),(0,Q.jsx)(`button`,{type:`submit`,className:`primary`,children:`Ask`})]}),(0,Q.jsx)(`div`,{className:`examples`,children:a7.map(e=>(0,Q.jsx)(`button`,{type:`button`,className:`link`,onClick:()=>a(e),children:e},e))}),r&&(0,Q.jsx)(M5,{title:r.understoodAs,children:(0,Q.jsx)(`ul`,{className:`statements`,children:r.statements.map((e,t)=>(0,Q.jsxs)(`li`,{children:[(0,Q.jsx)(`span`,{className:`stype ${e.type}`,children:b7[e.type]}),(0,Q.jsxs)(`div`,{children:[e.text,` `,e.entities.length>0&&(0,Q.jsx)(`small`,{children:(0,Q.jsx)(F5,{ids:[...new Set(e.entities)].slice(0,6)})}),e.source&&(0,Q.jsxs)(`small`,{children:[` `,(0,Q.jsx)(`code`,{children:e.source})]})]})]},t))})}),(0,Q.jsxs)(`p`,{className:`hint`,children:[`Answers come from fixed graph queries. There is no language model here. `,(0,Q.jsx)(`button`,{type:`button`,className:`link`,onClick:()=>e7(`agent-context.json`,JSON.stringify(i7(e),null,2),`application/json`),children:`Download the context a future model would get`})]})]})}function E7(){let{ev:e}=E5(),t=e.model.graph,n={low:1,medium:2,high:3},r=t.all(`Risk`).map(r=>({r,score:n[r.data.likelihood]*n[r.data.impact],vs:[...new Set((r.data.affects??[]).flatMap(e=>cm(t,[e]).filter(e=>e.kind===`ValueStream`).map(e=>e.id)))],fails:e.fitness.filter(e=>e.status===`fail`&&(r.data.affects??[]).includes(e.subject))})).sort((e,t)=>t.score-e.score||t.fails.length-e.fails.length);return(0,Q.jsx)(I5,{head:[`Risk`,`Likelihood × impact`,`Affects`,`Value streams in reach`,`Failing checks on the same elements`,`Mitigation`,`Owner`],rows:r.map(({r:e,score:t,vs:n,fails:r})=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`r`),`${e.data.likelihood} × ${e.data.impact} (${t})`,(0,Q.jsx)(F5,{ids:e.data.affects},`a`),(0,Q.jsx)(F5,{ids:n,empty:`None`},`v`),r.length?(0,Q.jsx)(P5,{s:`fail`,children:r.length},`f`):`None`,e.data.mitigation??(0,Q.jsx)(`span`,{className:`missing`,children:`Missing`}),(0,Q.jsx)($,{id:e.data.owner},`o`)]}))})}var D7={Application:`Namn,Typ,Ägare,Kritikalitet,Livscykel,Drift
+Granit Policy Admin,policy-administration,Policy administration team,critical,active,on-premises
 Kundtjänst Desk,crm,Customer team,high,active,saas
 Old Reports,bi,,low,active,`,Integration:`Integrationsnamn,Från,Till,Mönster,Information,Team
-Nightly stock report,Lager WMS,Data Platform,batch,Inventory,Supply team
-Mystery feed,Granit ERP,Unknown Box,batch,,`};function O7(){let{ev:e,apply:t}=E5(),[n,r]=(0,b.useState)(`Application`),[i,a]=(0,b.useState)(D7.Application),[o,s]=(0,b.useState)(),[c,l]=(0,b.useState)(),u=o?.ops.length??0;return(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`p`,{children:`Paste or open a CSV export of your application or integration list. Headings can be in Swedish or English. Nothing is overwritten, and values that are not recognised are reported and left out.`}),(0,Q.jsxs)(`div`,{className:`filters`,children:[(0,Q.jsxs)(`label`,{className:`field inline`,children:[`List`,(0,Q.jsxs)(`select`,{value:n,onChange:e=>{let t=e.target.value;r(t),a(D7[t]),s(void 0)},children:[(0,Q.jsx)(`option`,{value:`Application`,children:`Applications`}),(0,Q.jsx)(`option`,{value:`Integration`,children:`Integrations`})]})]}),(0,Q.jsxs)(`label`,{className:`field inline`,children:[`File`,(0,Q.jsx)(`input`,{type:`file`,accept:`.csv,text/csv`,onChange:async e=>{let t=e.target.files?.[0];t&&(a(await t.text()),s(void 0))}})]})]}),(0,Q.jsx)(`textarea`,{className:`csv`,"aria-label":`CSV`,value:i,spellCheck:!1,onChange:e=>{a(e.target.value),s(void 0)}}),(0,Q.jsxs)(`p`,{className:`actions`,children:[(0,Q.jsx)(`button`,{type:`button`,onClick:()=>s(p7(e.model,n,i)),children:`Read the list`}),u>0&&(0,Q.jsxs)(`button`,{type:`button`,className:`primary`,onClick:()=>{let e=t(o.ops,`Import ${u} ${gm(n,u).toLowerCase()}`);l(e),e||A5(`/change`)},children:[`Add `,u,` to a proposal`]})]}),c&&(0,Q.jsx)(`p`,{className:`issue`,role:`alert`,children:c}),o&&(0,Q.jsx)(I5,{head:[`Line`,`Name`,`Result`,`Notes`],rows:o.rows.map(e=>({key:`${e.row}`,cells:[e.row,e.name,(0,Q.jsx)(P5,{s:e.action===`new`?`pass`:e.action===`exists`?`not-applicable`:`warning`,children:{new:`New`,exists:`Already there`,skipped:`Left out`}[e.action]},`s`),e.notes.join(` `)]}))})]})}function k7({id:e}){let{ev:t,base:n}=E5(),r=t.model.graph,i=r.get(e),[a,o]=(0,b.useState)(1),[s,c]=(0,b.useState)(``),l=t.model.metamodel.kinds,{nodes:u,edges:d}=(0,b.useMemo)(()=>{let t=new Set([e]);for(let e=0;e<a;e++)for(let n of[...t])for(let i of[...r.out(n),...r.in(n)]){let a=i.from===n?i.to:i.from;e>0&&[`Team`,`Policy`,`FitnessFunction`,`NonFunctionalRequirement`,`InformationClassification`].includes(r.get(n)?.kind??``)||s&&l[r.get(a)?.kind??``]?.plane!==s||t.add(a)}return{nodes:[...t].slice(0,70).map(t=>({id:t,label:r.name(t),sub:gm(r.get(t)?.kind??``,1),focus:t===e,tone:r.get(t)?.provenance===`observed`?`observed`:``})),edges:r.edges.filter(n=>t.has(n.from)&&t.has(n.to)&&(a!==1||n.from===e||n.to===e)).map(e=>({from:e.from,to:e.to,label:a===1&&t.size<16?um(e.type,`out`):void 0,tone:e.type===`violates`?`fail`:e.provenance===`observed`?`observed`:void 0,dashed:e.provenance!==`declared`}))}},[r,e,a,s,l]),f=(0,b.useMemo)(()=>cm(r,[e]).filter(e=>e.depth>1),[r,e]);if(!i)return(0,Q.jsx)(j5,{title:n.model.graph.get(e)?.name??`Not found`,children:(0,Q.jsx)(`p`,{children:n.model.graph.get(e)?`This element exists in the baseline and is removed in the proposal.`:`Nothing in the model has the id ${e}.`})});let p=new Map,m=(e,t)=>{let n=p.get(e)??p.set(e,[]).get(e);n.some(e=>e.id===t.id)||n.push(t)};r.out(e).forEach(e=>m(`${um(e.type,`out`)}|${r.get(e.to)?.kind}`,{id:e.to,provenance:e.provenance,detail:e.detail})),r.in(e).forEach(e=>m(`${um(e.type,`in`)}|${r.get(e.from)?.kind}`,{id:e.from,provenance:e.provenance,detail:e.detail}));let h=t.fitness.filter(t=>t.entities.includes(e)&&t.status!==`not-applicable`).sort((e,t)=>Number(e.status===`pass`)-Number(t.status===`pass`)),g=i.kind===`InformationObject`?t.quality.filter(t=>r.get(t.rule)?.data.informationObject===e):[],_=i.kind===`InformationObject`?t.lineage.flows.filter(t=>t.information.includes(e)):[];return(0,Q.jsxs)(j5,{title:i.name,lead:(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(V5,{k:i.kind}),` `,i.description??i.data.definition??i.data.purpose??i.data.statement??``]}),actions:(0,Q.jsxs)(Q.Fragment,{children:[i.provenance===`declared`&&(0,Q.jsx)(`a`,{className:`button`,href:`#/analysis?tab=impact&id=${e}`,children:`Change impact`}),i.kind===`Solution`&&(0,Q.jsx)(`a`,{className:`button`,href:`#/solutions/${e}`,children:`Solution view`})]}),children:[(0,Q.jsxs)(M5,{title:`Relationships`,note:(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Steps`,(0,Q.jsxs)(`select`,{value:a,onChange:e=>o(Number(e.target.value)),children:[(0,Q.jsx)(`option`,{value:1,children:`1`}),(0,Q.jsx)(`option`,{value:2,children:`2`})]})]}),(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Layer`,(0,Q.jsxs)(`select`,{value:s,onChange:e=>c(e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`All`}),[...new Set(Object.values(l).map(e=>e.plane))].map(e=>(0,Q.jsx)(`option`,{children:e},e))]})]})]}),children:[(0,Q.jsx)(m5,{nodes:u,edges:d,center:a===1?e:void 0,height:a===1?Math.min(600,170+Math.ceil(u.length/Math.max(2,Math.ceil(u.length/9)))*48):600,onSelect:t=>t!==e&&A5(`/entity/${t}`),label:`Relationships of ${i.name}`}),(0,Q.jsxs)(`p`,{className:`hint`,children:[`Solid is declared, dashed is observed or derived. Select a box to go there.`,u.length>=70?` Only the first 70 are shown. Choose a layer to narrow it down.`:``]}),(0,Q.jsx)(`dl`,{className:`facts wide`,children:[...p].map(([e,t])=>{let[n,r]=e.split(`|`);return(0,Q.jsxs)(`div`,{children:[(0,Q.jsxs)(`dt`,{children:[n,` `,(0,Q.jsx)(`small`,{children:gm(r,t.length).toLowerCase()})]}),(0,Q.jsx)(`dd`,{children:t.map((e,t)=>(0,Q.jsxs)(`span`,{children:[t>0&&`, `,(0,Q.jsx)($,{id:e.id}),e.provenance!==`declared`&&(0,Q.jsxs)(`small`,{children:[` (`,e.provenance,`)`]})]},e.id))})]},e)})})]}),g.length+_.length>0&&(0,Q.jsx)(M5,{title:`Quality and lineage`,children:(0,Q.jsxs)(`dl`,{className:`facts wide`,children:[(0,Q.jsx)(`dt`,{children:`Quality`}),(0,Q.jsx)(`dd`,{children:g.length?g.map(e=>(0,Q.jsxs)(`div`,{children:[(0,Q.jsx)(P5,{s:e.status}),` `,(0,Q.jsx)($,{id:e.rule}),` `,(0,Q.jsx)(`small`,{children:e.explanation})]},e.rule)):(0,Q.jsx)(`span`,{className:`missing`,children:`No rule measures it`})}),(0,Q.jsx)(`dt`,{children:`Flows`}),(0,Q.jsxs)(`dd`,{children:[_.map(e=>(0,Q.jsxs)(`div`,{children:[(0,Q.jsxs)(P5,{s:e.status===`matched`?`pass`:e.status===`undeclared`?`fail`:e.status===`unknown`?`unknown`:`warning`,children:[e.declared?`Declared`:`Undeclared`,`, `,e.observed?`observed`:`not observed`]}),` `,r.name(e.from),` → `,r.name(e.to)]},e.key+(e.declared??``))),` `,(0,Q.jsx)(`a`,{href:`#/lineage?info=${e}`,children:`See the graph`})]})]})}),h.length>0&&(0,Q.jsx)(M5,{title:`Checks`,children:(0,Q.jsx)(B5,{items:h,limit:8})}),f.length>0&&(0,Q.jsx)(M5,{title:`Further away`,note:`What a change here could reach, and how.`,children:(0,Q.jsx)(`dl`,{className:`facts wide`,children:hm.filter(e=>f.some(t=>t.kind===e)).map(e=>(0,Q.jsxs)(`div`,{children:[(0,Q.jsx)(`dt`,{children:gm(e)}),(0,Q.jsx)(`dd`,{children:f.filter(t=>t.kind===e).map((e,t)=>(0,Q.jsxs)(`span`,{title:dm(r,e.path),children:[t>0&&`, `,(0,Q.jsx)($,{id:e.id})]},e.id))})]},e))})}),(0,Q.jsx)(M5,{title:`As code`,note:(0,Q.jsx)(`code`,{children:i.file}),children:(0,Q.jsx)(`pre`,{className:`yaml`,children:$r(i.data,{lineWidth:100})})})]})}function A7(){let{ev:e}=E5(),t=e.model.graph,n=(...e)=>t.all(...e).length,r=[...t.nodes.values()].filter(e=>e.provenance===`declared`).length,i=e.lineage.flows.reduce((e,t)=>e+(t.observed?.count??0),0),a=(t,n)=>e.fitness.filter(e=>e.status===t&&(!n||e.phase===n)).length;return(0,Q.jsxs)(`div`,{className:`fits`,children:[(0,Q.jsxs)(`div`,{className:`fits-row two`,children:[(0,Q.jsxs)(`div`,{className:`fits-box`,children:[(0,Q.jsx)(`strong`,{children:`Git repositories`}),(0,Q.jsx)(`span`,{children:`Declared architecture`}),(0,Q.jsxs)(`em`,{children:[r,` elements in `,new Set([...t.nodes.values()].filter(e=>e.provenance===`declared`).map(e=>e.file)).size,` files`]})]}),(0,Q.jsxs)(`div`,{className:`fits-box`,children:[(0,Q.jsx)(`strong`,{children:`Runtime evidence`}),(0,Q.jsx)(`span`,{children:`Observed architecture`}),(0,Q.jsxs)(`em`,{children:[i,` lineage events, `,[...e.datasets.values()].reduce((e,t)=>e+t.rows.length,0),` data rows`]})]})]}),(0,Q.jsxs)(`div`,{className:`fits-box graphbox`,children:[(0,Q.jsx)(`strong`,{children:`Architecture Knowledge Graph`}),(0,Q.jsx)(`span`,{children:`Business, solutions, information, AI and technology`}),(0,Q.jsxs)(`em`,{children:[t.nodes.size,` nodes, `,t.edges.length,` relationships`]})]}),(0,Q.jsxs)(`div`,{className:`fits-box plane`,children:[(0,Q.jsx)(`strong`,{children:`Architecture Control Plane`}),(0,Q.jsxs)(`div`,{className:`fits-grid`,children:[(0,Q.jsxs)(`a`,{href:`#/quality`,children:[`Data quality `,(0,Q.jsxs)(`em`,{children:[e.quality.length,` rules run`]})]}),(0,Q.jsxs)(`a`,{href:`#/lineage`,children:[`Lineage comparison `,(0,Q.jsxs)(`em`,{children:[e.lineage.flows.length,` flows`]})]}),(0,Q.jsxs)(`a`,{href:`#/assurance`,children:[`Policy validation `,(0,Q.jsxs)(`em`,{children:[a(`fail`,`design-time`),` fail`]})]}),(0,Q.jsxs)(`a`,{href:`#/assurance`,children:[`Fitness functions `,(0,Q.jsxs)(`em`,{children:[n(`FitnessFunction`),` in force`]})]}),(0,Q.jsxs)(`a`,{href:`#/change`,children:[`Impact analysis `,(0,Q.jsx)(`em`,{children:`on every edit`})]}),(0,Q.jsxs)(`a`,{href:`#/assurance?tab=drift`,children:[`Architecture drift `,(0,Q.jsxs)(`em`,{children:[e.drift.length,` found`]})]})]})]}),(0,Q.jsxs)(`div`,{className:`fits-box`,children:[(0,Q.jsx)(`strong`,{children:`Architecture Hub`}),(0,Q.jsxs)(`div`,{className:`fits-grid four`,children:[(0,Q.jsx)(`a`,{href:`#/business`,children:`Value streams`}),(0,Q.jsx)(`a`,{href:`#/applications`,children:`Application landscape`}),(0,Q.jsx)(`a`,{href:`#/information`,children:`Information and lineage`}),(0,Q.jsx)(`a`,{href:`#/solutions`,children:`Solution architecture`}),(0,Q.jsx)(`a`,{href:`#/assurance`,children:`Architecture assurance`}),(0,Q.jsx)(`a`,{href:`#/direction`,children:`Target architecture`}),(0,Q.jsx)(`a`,{href:`#/solutions/sol-product-distribution?tab=sad`,children:`Generated SAD`}),(0,Q.jsx)(`a`,{href:`#/solutions/sol-product-distribution?tab=environment`,children:`Environment build`})]})]}),(0,Q.jsx)(`a`,{className:`fits-end`,href:`#/assurance?tab=teams`,children:`Continuous feedback to autonomous teams`})]})}function j7(){let{ev:e,base:t,proposal:n}=E5(),r=e.model.graph,i=e.metrics,a=n?t.metrics:void 0,o=e.fitness.filter(e=>e.status===`fail`),s=r.all(`Risk`).filter(e=>e.data.status!==`closed`);return(0,Q.jsxs)(j5,{title:`Overview`,lead:(0,Q.jsx)(Q.Fragment,{children:`Define architecture as code, observe it in motion, and keep checking the gap between the two. The example is Fjällviol, a pharmacy that does not exist.`}),actions:(0,Q.jsx)(`a`,{className:`button primary`,href:`#/change`,children:`Change a contract`}),children:[(0,Q.jsxs)(`div`,{className:`meters`,children:[(0,Q.jsx)(L5,{m:i.health,before:a?.health,label:`Architecture health`,href:`/assurance`}),(0,Q.jsx)(L5,{m:i.quality,before:a?.quality,label:`Data quality`,href:`/quality`}),(0,Q.jsx)(L5,{m:i.ownership,before:a?.ownership,label:`Ownership`,href:`/business`}),(0,Q.jsx)(L5,{m:i.contracts,before:a?.contracts,label:`Contract coverage`,href:`/information?tab=contracts`}),(0,Q.jsx)(L5,{m:i.lineage,before:a?.lineage,label:`Lineage coverage`,href:`/lineage`}),(0,Q.jsx)(L5,{m:i.target,before:a?.target,label:`Toward target`,href:`/direction`})]}),(0,Q.jsx)(`p`,{className:`hint`,children:`Unknown counts against the score. Not having looked is not the same as complying.`}),(0,Q.jsxs)(`div`,{className:`split`,children:[(0,Q.jsxs)(`div`,{children:[(0,Q.jsx)(M5,{title:`Where intent and reality differ`,note:(0,Q.jsx)(`a`,{href:`#/assurance?tab=drift`,children:`All drift`}),children:(0,Q.jsx)(I5,{head:[`Finding`,`Status`,`Team`],rows:e.drift.slice(0,7).map((e,t)=>({key:`${t}`,cells:[(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`strong`,{children:e.title}),(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:e.detail})]}),(0,Q.jsx)(P5,{s:e.status},`s`),(0,Q.jsx)($,{id:e.team},`t`)]}))})}),(0,Q.jsx)(M5,{title:`Who has something to do`,note:`${o.length} failing checks, sent to the team that can fix them.`,children:(0,Q.jsx)(I5,{head:[`Team`,`Fail`,`Warning`,`Unknown`],rows:e.feedback.map(e=>({key:e.team??`none`,cells:[e.team?(0,Q.jsx)(`a`,{href:`#/assurance?tab=teams&team=${e.team}`,children:r.name(e.team)},`a`):(0,Q.jsx)(`span`,{className:`missing`,children:`Nobody`},`a`),e.fail.length,e.warning.length,e.unknown.length]}))})}),(0,Q.jsx)(M5,{title:`Risks and exceptions`,children:(0,Q.jsx)(I5,{head:[`Risk or exception`,`Level`,`Owner`],rows:[...s.map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`r`),`Likelihood ${e.data.likelihood}, impact ${e.data.impact}`,(0,Q.jsx)($,{id:e.data.owner},`o`)]})),...r.all(`Exception`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`r`),e.data.expires?`Exception until ${e.data.expires}`:(0,Q.jsx)(`span`,{className:`missing`,children:`Exception with no end date`},`e`),(0,Q.jsx)($,{id:e.data.owner},`o`)]}))]})})]}),(0,Q.jsx)(M5,{title:`How it fits together`,children:(0,Q.jsx)(A7,{})})]})]})}var M7=[[``,[[``,`Overview`],[`change`,`Change`],[`demo`,`Demo scenarios`]]],[`Landscape`,[[`business`,`Business architecture`],[`applications`,`Application landscape`],[`solutions`,`Solutions`],[`information`,`Information architecture`],[`ai`,`AI inventory`]]],[`Evidence`,[[`lineage`,`Data lineage`],[`quality`,`Data quality`],[`assurance`,`Architecture assurance`]]],[`Direction`,[[`direction`,`Architecture direction`],[`decisions`,`Architecture decisions`],[`analysis`,`Analysis`]]]];function N7(){let{scenarios:e,start:t,reset:n,proposal:r}=E5();return(0,Q.jsx)(j5,{title:`Demo scenarios`,lead:`Each one starts from the same model, changes the files behind it and lets the engine work out the rest. Run them in any order and as often as you like.`,actions:r&&(0,Q.jsx)(`button`,{type:`button`,onClick:n,children:`Reset`}),children:(0,Q.jsx)(`ol`,{className:`scenarios`,children:e.map(e=>(0,Q.jsxs)(`li`,{children:[(0,Q.jsx)(`span`,{className:`letter`,"aria-hidden":!0,children:e.letter}),(0,Q.jsxs)(`div`,{children:[(0,Q.jsx)(`h2`,{children:e.name}),(0,Q.jsx)(`p`,{children:e.summary}),(0,Q.jsx)(`ul`,{children:(e.look??[]).map(e=>(0,Q.jsx)(`li`,{children:e},e))})]}),(0,Q.jsxs)(`button`,{type:`button`,className:`primary`,onClick:()=>{t(e),A5(e.view??`/change`)},children:[r?.scenario?.id===e.id?`Run again`:`Run`,(0,Q.jsxs)(`span`,{className:`sr`,children:[` `,e.name]})]})]},e.id))})})}function P7(){let{ev:e}=E5(),[t,n]=(0,b.useState)(``),r=(0,b.useMemo)(()=>t.trim().length<2?[]:[...e.model.graph.nodes.values()].filter(e=>`${e.name} ${e.id}`.toLowerCase().includes(t.trim().toLowerCase())).slice(0,12),[t,e]);return(0,Q.jsxs)(`div`,{className:`finder`,children:[(0,Q.jsx)(H5,{value:t,onChange:n,label:`Find any element`}),t.trim().length>1&&(0,Q.jsxs)(`ul`,{children:[r.map(e=>(0,Q.jsx)(`li`,{children:(0,Q.jsxs)(`a`,{href:`#/entity/${encodeURIComponent(e.id)}`,onClick:()=>n(``),children:[e.name,(0,Q.jsx)(`small`,{children:gm(e.kind,1)})]})},e.id)),!r.length&&(0,Q.jsx)(`li`,{className:`empty`,children:`No match.`})]})]})}function F7(){let{path:e}=k5(),{proposal:t,reset:n,assessment:r,repo:i,ev:a}=E5(),[o,s]=(0,b.useState)(!1),c=e[0]??``,l=!t&&r.verdict!==`no-change`,u={"":(0,Q.jsx)(j7,{}),change:(0,Q.jsx)(r7,{}),demo:(0,Q.jsx)(N7,{}),business:(0,Q.jsx)(U5,{}),applications:(0,Q.jsx)(W5,{}),solutions:(0,Q.jsx)(v7,{}),information:(0,Q.jsx)(G5,{}),ai:(0,Q.jsx)(K5,{}),lineage:(0,Q.jsx)(Y5,{}),quality:(0,Q.jsx)(X5,{}),assurance:(0,Q.jsx)(Z5,{}),direction:(0,Q.jsx)(m7,{}),decisions:(0,Q.jsx)(_7,{}),analysis:(0,Q.jsx)(x7,{})}[c]??(c===`entity`&&e[1]?(0,Q.jsx)(k7,{id:e[1]},e[1]):(0,Q.jsx)(j5,{title:`Not found`,children:(0,Q.jsx)(`p`,{children:(0,Q.jsx)(`a`,{href:`#/`,children:`Back to the overview`})})}));return(0,Q.jsxs)(`div`,{className:`app`,children:[(0,Q.jsx)(`a`,{className:`skip`,href:`#main`,onClick:e=>{e.preventDefault(),document.getElementById(`main`)?.scrollIntoView()},children:`Skip to content`}),(0,Q.jsxs)(`aside`,{className:o?`open`:``,children:[(0,Q.jsxs)(`div`,{className:`brand`,children:[(0,Q.jsxs)(`a`,{href:`#/`,children:[(0,Q.jsx)(`strong`,{children:`Troi`}),` Architecture Hub`]}),(0,Q.jsx)(`button`,{type:`button`,className:`menu`,"aria-expanded":o,onClick:()=>s(!o),children:`Menu`})]}),(0,Q.jsxs)(`div`,{className:`side`,children:[(0,Q.jsx)(P7,{}),(0,Q.jsx)(`nav`,{"aria-label":`Main`,onClick:()=>s(!1),children:M7.map(([e,t])=>(0,Q.jsxs)(`div`,{children:[e&&(0,Q.jsx)(`h2`,{children:e}),t.map(([e,t])=>(0,Q.jsx)(`a`,{href:`#/${e}`,"aria-current":c===e?`page`:void 0,children:t},e))]},e))}),(0,Q.jsxs)(`p`,{className:`foot`,children:[`Fictional company, synthetic evidence as of `,a.asOf.slice(0,10),`.`,(0,Q.jsx)(`br`,{}),`Model `,a.version]})]})]}),(0,Q.jsxs)(`div`,{className:`content`,children:[(t||l)&&(0,Q.jsxs)(`div`,{className:`banner ${r.verdict}`,children:[(0,Q.jsxs)(`span`,{children:[(0,Q.jsx)(`strong`,{children:t?`Proposal: ${t.label}`:`The files on disk have changed`}),` Every page shows the proposed state, compared with `,i.baselineLabel,`.`]}),c!==`change`&&(0,Q.jsx)(`a`,{href:`#/change`,children:`See consequences`}),t&&(0,Q.jsx)(`button`,{type:`button`,onClick:n,children:`Reset`})]}),u]})]})}(0,x.createRoot)(document.getElementById(`root`)).render((0,Q.jsx)(b.StrictMode,{children:(0,Q.jsx)(D5,{children:(0,Q.jsx)(F7,{})})}));
+Nightly claims report,Skada Claims,Data Platform,batch,Claim,Claims team
+Mystery feed,Granit Policy Admin,Unknown Box,batch,,`};function O7(){let{ev:e,apply:t}=E5(),[n,r]=(0,b.useState)(`Application`),[i,a]=(0,b.useState)(D7.Application),[o,s]=(0,b.useState)(),[c,l]=(0,b.useState)(),u=o?.ops.length??0;return(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`p`,{children:`Paste or open a CSV export of your application or integration list. Headings can be in Swedish or English. Nothing is overwritten, and values that are not recognised are reported and left out.`}),(0,Q.jsxs)(`div`,{className:`filters`,children:[(0,Q.jsxs)(`label`,{className:`field inline`,children:[`List`,(0,Q.jsxs)(`select`,{value:n,onChange:e=>{let t=e.target.value;r(t),a(D7[t]),s(void 0)},children:[(0,Q.jsx)(`option`,{value:`Application`,children:`Applications`}),(0,Q.jsx)(`option`,{value:`Integration`,children:`Integrations`})]})]}),(0,Q.jsxs)(`label`,{className:`field inline`,children:[`File`,(0,Q.jsx)(`input`,{type:`file`,accept:`.csv,text/csv`,onChange:async e=>{let t=e.target.files?.[0];t&&(a(await t.text()),s(void 0))}})]})]}),(0,Q.jsx)(`textarea`,{className:`csv`,"aria-label":`CSV`,value:i,spellCheck:!1,onChange:e=>{a(e.target.value),s(void 0)}}),(0,Q.jsxs)(`p`,{className:`actions`,children:[(0,Q.jsx)(`button`,{type:`button`,onClick:()=>s(p7(e.model,n,i)),children:`Read the list`}),u>0&&(0,Q.jsxs)(`button`,{type:`button`,className:`primary`,onClick:()=>{let e=t(o.ops,`Import ${u} ${gm(n,u).toLowerCase()}`);l(e),e||A5(`/change`)},children:[`Add `,u,` to a proposal`]})]}),c&&(0,Q.jsx)(`p`,{className:`issue`,role:`alert`,children:c}),o&&(0,Q.jsx)(I5,{head:[`Line`,`Name`,`Result`,`Notes`],rows:o.rows.map(e=>({key:`${e.row}`,cells:[e.row,e.name,(0,Q.jsx)(P5,{s:e.action===`new`?`pass`:e.action===`exists`?`not-applicable`:`warning`,children:{new:`New`,exists:`Already there`,skipped:`Left out`}[e.action]},`s`),e.notes.join(` `)]}))})]})}function k7({id:e}){let{ev:t,base:n}=E5(),r=t.model.graph,i=r.get(e),[a,o]=(0,b.useState)(1),[s,c]=(0,b.useState)(``),l=t.model.metamodel.kinds,{nodes:u,edges:d}=(0,b.useMemo)(()=>{let t=new Set([e]);for(let e=0;e<a;e++)for(let n of[...t])for(let i of[...r.out(n),...r.in(n)]){let a=i.from===n?i.to:i.from;e>0&&[`Team`,`Policy`,`FitnessFunction`,`NonFunctionalRequirement`,`InformationClassification`].includes(r.get(n)?.kind??``)||s&&l[r.get(a)?.kind??``]?.plane!==s||t.add(a)}return{nodes:[...t].slice(0,70).map(t=>({id:t,label:r.name(t),sub:gm(r.get(t)?.kind??``,1),focus:t===e,tone:r.get(t)?.provenance===`observed`?`observed`:``})),edges:r.edges.filter(n=>t.has(n.from)&&t.has(n.to)&&(a!==1||n.from===e||n.to===e)).map(e=>({from:e.from,to:e.to,label:a===1&&t.size<16?um(e.type,`out`):void 0,tone:e.type===`violates`?`fail`:e.provenance===`observed`?`observed`:void 0,dashed:e.provenance!==`declared`}))}},[r,e,a,s,l]),f=(0,b.useMemo)(()=>cm(r,[e]).filter(e=>e.depth>1),[r,e]);if(!i)return(0,Q.jsx)(j5,{title:n.model.graph.get(e)?.name??`Not found`,children:(0,Q.jsx)(`p`,{children:n.model.graph.get(e)?`This element exists in the baseline and is removed in the proposal.`:`Nothing in the model has the id ${e}.`})});let p=new Map,m=(e,t)=>{let n=p.get(e)??p.set(e,[]).get(e);n.some(e=>e.id===t.id)||n.push(t)};r.out(e).forEach(e=>m(`${um(e.type,`out`)}|${r.get(e.to)?.kind}`,{id:e.to,provenance:e.provenance,detail:e.detail})),r.in(e).forEach(e=>m(`${um(e.type,`in`)}|${r.get(e.from)?.kind}`,{id:e.from,provenance:e.provenance,detail:e.detail}));let h=t.fitness.filter(t=>t.entities.includes(e)&&t.status!==`not-applicable`).sort((e,t)=>Number(e.status===`pass`)-Number(t.status===`pass`)),g=i.kind===`InformationObject`?t.quality.filter(t=>r.get(t.rule)?.data.informationObject===e):[],_=i.kind===`InformationObject`?t.lineage.flows.filter(t=>t.information.includes(e)):[];return(0,Q.jsxs)(j5,{title:i.name,lead:(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(V5,{k:i.kind}),` `,i.description??i.data.definition??i.data.purpose??i.data.statement??``]}),actions:(0,Q.jsxs)(Q.Fragment,{children:[i.provenance===`declared`&&(0,Q.jsx)(`a`,{className:`button`,href:`#/analysis?tab=impact&id=${e}`,children:`Change impact`}),i.kind===`Solution`&&(0,Q.jsx)(`a`,{className:`button`,href:`#/solutions/${e}`,children:`Solution view`})]}),children:[(0,Q.jsxs)(M5,{title:`Relationships`,note:(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Steps`,(0,Q.jsxs)(`select`,{value:a,onChange:e=>o(Number(e.target.value)),children:[(0,Q.jsx)(`option`,{value:1,children:`1`}),(0,Q.jsx)(`option`,{value:2,children:`2`})]})]}),(0,Q.jsxs)(`label`,{className:`field inline`,children:[`Layer`,(0,Q.jsxs)(`select`,{value:s,onChange:e=>c(e.target.value),children:[(0,Q.jsx)(`option`,{value:``,children:`All`}),[...new Set(Object.values(l).map(e=>e.plane))].map(e=>(0,Q.jsx)(`option`,{children:e},e))]})]})]}),children:[(0,Q.jsx)(m5,{nodes:u,edges:d,center:a===1?e:void 0,height:a===1?Math.min(600,170+Math.ceil(u.length/Math.max(2,Math.ceil(u.length/9)))*48):600,onSelect:t=>t!==e&&A5(`/entity/${t}`),label:`Relationships of ${i.name}`}),(0,Q.jsxs)(`p`,{className:`hint`,children:[`Solid is declared, dashed is observed or derived. Select a box to go there.`,u.length>=70?` Only the first 70 are shown. Choose a layer to narrow it down.`:``]}),(0,Q.jsx)(`dl`,{className:`facts wide`,children:[...p].map(([e,t])=>{let[n,r]=e.split(`|`);return(0,Q.jsxs)(`div`,{children:[(0,Q.jsxs)(`dt`,{children:[n,` `,(0,Q.jsx)(`small`,{children:gm(r,t.length).toLowerCase()})]}),(0,Q.jsx)(`dd`,{children:t.map((e,t)=>(0,Q.jsxs)(`span`,{children:[t>0&&`, `,(0,Q.jsx)($,{id:e.id}),e.provenance!==`declared`&&(0,Q.jsxs)(`small`,{children:[` (`,e.provenance,`)`]})]},e.id))})]},e)})})]}),g.length+_.length>0&&(0,Q.jsx)(M5,{title:`Quality and lineage`,children:(0,Q.jsxs)(`dl`,{className:`facts wide`,children:[(0,Q.jsx)(`dt`,{children:`Quality`}),(0,Q.jsx)(`dd`,{children:g.length?g.map(e=>(0,Q.jsxs)(`div`,{children:[(0,Q.jsx)(P5,{s:e.status}),` `,(0,Q.jsx)($,{id:e.rule}),` `,(0,Q.jsx)(`small`,{children:e.explanation})]},e.rule)):(0,Q.jsx)(`span`,{className:`missing`,children:`No rule measures it`})}),(0,Q.jsx)(`dt`,{children:`Flows`}),(0,Q.jsxs)(`dd`,{children:[_.map(e=>(0,Q.jsxs)(`div`,{children:[(0,Q.jsxs)(P5,{s:e.status===`matched`?`pass`:e.status===`undeclared`?`fail`:e.status===`unknown`?`unknown`:`warning`,children:[e.declared?`Declared`:`Undeclared`,`, `,e.observed?`observed`:`not observed`]}),` `,r.name(e.from),` → `,r.name(e.to)]},e.key+(e.declared??``))),` `,(0,Q.jsx)(`a`,{href:`#/lineage?info=${e}`,children:`See the graph`})]})]})}),h.length>0&&(0,Q.jsx)(M5,{title:`Checks`,children:(0,Q.jsx)(B5,{items:h,limit:8})}),f.length>0&&(0,Q.jsx)(M5,{title:`Further away`,note:`What a change here could reach, and how.`,children:(0,Q.jsx)(`dl`,{className:`facts wide`,children:hm.filter(e=>f.some(t=>t.kind===e)).map(e=>(0,Q.jsxs)(`div`,{children:[(0,Q.jsx)(`dt`,{children:gm(e)}),(0,Q.jsx)(`dd`,{children:f.filter(t=>t.kind===e).map((e,t)=>(0,Q.jsxs)(`span`,{title:dm(r,e.path),children:[t>0&&`, `,(0,Q.jsx)($,{id:e.id})]},e.id))})]},e))})}),(0,Q.jsx)(M5,{title:`As code`,note:(0,Q.jsx)(`code`,{children:i.file}),children:(0,Q.jsx)(`pre`,{className:`yaml`,children:$r(i.data,{lineWidth:100})})})]})}function A7(){let{ev:e}=E5(),t=e.model.graph,n=(...e)=>t.all(...e).length,r=[...t.nodes.values()].filter(e=>e.provenance===`declared`).length,i=e.lineage.flows.reduce((e,t)=>e+(t.observed?.count??0),0),a=(t,n)=>e.fitness.filter(e=>e.status===t&&(!n||e.phase===n)).length;return(0,Q.jsxs)(`div`,{className:`fits`,children:[(0,Q.jsxs)(`div`,{className:`fits-row two`,children:[(0,Q.jsxs)(`div`,{className:`fits-box`,children:[(0,Q.jsx)(`strong`,{children:`Git repositories`}),(0,Q.jsx)(`span`,{children:`Declared architecture`}),(0,Q.jsxs)(`em`,{children:[r,` elements in `,new Set([...t.nodes.values()].filter(e=>e.provenance===`declared`).map(e=>e.file)).size,` files`]})]}),(0,Q.jsxs)(`div`,{className:`fits-box`,children:[(0,Q.jsx)(`strong`,{children:`Runtime evidence`}),(0,Q.jsx)(`span`,{children:`Observed architecture`}),(0,Q.jsxs)(`em`,{children:[i,` lineage events, `,[...e.datasets.values()].reduce((e,t)=>e+t.rows.length,0),` data rows`]})]})]}),(0,Q.jsxs)(`div`,{className:`fits-box graphbox`,children:[(0,Q.jsx)(`strong`,{children:`Architecture Knowledge Graph`}),(0,Q.jsx)(`span`,{children:`Business, solutions, information, AI and technology`}),(0,Q.jsxs)(`em`,{children:[t.nodes.size,` nodes, `,t.edges.length,` relationships`]})]}),(0,Q.jsxs)(`div`,{className:`fits-box plane`,children:[(0,Q.jsx)(`strong`,{children:`Architecture Control Plane`}),(0,Q.jsxs)(`div`,{className:`fits-grid`,children:[(0,Q.jsxs)(`a`,{href:`#/quality`,children:[`Data quality `,(0,Q.jsxs)(`em`,{children:[e.quality.length,` rules run`]})]}),(0,Q.jsxs)(`a`,{href:`#/lineage`,children:[`Lineage comparison `,(0,Q.jsxs)(`em`,{children:[e.lineage.flows.length,` flows`]})]}),(0,Q.jsxs)(`a`,{href:`#/assurance`,children:[`Policy validation `,(0,Q.jsxs)(`em`,{children:[a(`fail`,`design-time`),` fail`]})]}),(0,Q.jsxs)(`a`,{href:`#/assurance`,children:[`Fitness functions `,(0,Q.jsxs)(`em`,{children:[n(`FitnessFunction`),` in force`]})]}),(0,Q.jsxs)(`a`,{href:`#/change`,children:[`Impact analysis `,(0,Q.jsx)(`em`,{children:`on every edit`})]}),(0,Q.jsxs)(`a`,{href:`#/assurance?tab=drift`,children:[`Architecture drift `,(0,Q.jsxs)(`em`,{children:[e.drift.length,` found`]})]})]})]}),(0,Q.jsxs)(`div`,{className:`fits-box`,children:[(0,Q.jsx)(`strong`,{children:`Architecture Hub`}),(0,Q.jsxs)(`div`,{className:`fits-grid four`,children:[(0,Q.jsx)(`a`,{href:`#/business`,children:`Value streams`}),(0,Q.jsx)(`a`,{href:`#/applications`,children:`Application landscape`}),(0,Q.jsx)(`a`,{href:`#/information`,children:`Information and lineage`}),(0,Q.jsx)(`a`,{href:`#/solutions`,children:`Solution architecture`}),(0,Q.jsx)(`a`,{href:`#/assurance`,children:`Architecture assurance`}),(0,Q.jsx)(`a`,{href:`#/direction`,children:`Target architecture`}),(0,Q.jsx)(`a`,{href:`#/solutions/sol-product-distribution?tab=sad`,children:`Generated SAD`}),(0,Q.jsx)(`a`,{href:`#/solutions/sol-product-distribution?tab=environment`,children:`Environment build`})]})]}),(0,Q.jsx)(`a`,{className:`fits-end`,href:`#/assurance?tab=teams`,children:`Continuous feedback to autonomous teams`})]})}function j7(){let{ev:e,base:t,proposal:n}=E5(),r=e.model.graph,i=e.metrics,a=n?t.metrics:void 0,o=e.fitness.filter(e=>e.status===`fail`),s=r.all(`Risk`).filter(e=>e.data.status!==`closed`);return(0,Q.jsxs)(j5,{title:`Overview`,lead:(0,Q.jsx)(Q.Fragment,{children:`Define architecture as code, observe it in motion, and keep checking the gap between the two. The example is Nordvik, an insurance company that does not exist.`}),actions:(0,Q.jsx)(`a`,{className:`button primary`,href:`#/change`,children:`Change a contract`}),children:[(0,Q.jsxs)(`div`,{className:`meters`,children:[(0,Q.jsx)(L5,{m:i.health,before:a?.health,label:`Architecture health`,href:`/assurance`}),(0,Q.jsx)(L5,{m:i.quality,before:a?.quality,label:`Data quality`,href:`/quality`}),(0,Q.jsx)(L5,{m:i.ownership,before:a?.ownership,label:`Ownership`,href:`/business`}),(0,Q.jsx)(L5,{m:i.contracts,before:a?.contracts,label:`Contract coverage`,href:`/information?tab=contracts`}),(0,Q.jsx)(L5,{m:i.lineage,before:a?.lineage,label:`Lineage coverage`,href:`/lineage`}),(0,Q.jsx)(L5,{m:i.target,before:a?.target,label:`Toward target`,href:`/direction`})]}),(0,Q.jsx)(`p`,{className:`hint`,children:`Unknown counts against the score. Not having looked is not the same as complying.`}),(0,Q.jsxs)(`div`,{className:`split`,children:[(0,Q.jsxs)(`div`,{children:[(0,Q.jsx)(M5,{title:`Where intent and reality differ`,note:(0,Q.jsx)(`a`,{href:`#/assurance?tab=drift`,children:`All drift`}),children:(0,Q.jsx)(I5,{head:[`Finding`,`Status`,`Team`],rows:e.drift.slice(0,7).map((e,t)=>({key:`${t}`,cells:[(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`strong`,{children:e.title}),(0,Q.jsx)(`br`,{}),(0,Q.jsx)(`small`,{children:e.detail})]}),(0,Q.jsx)(P5,{s:e.status},`s`),(0,Q.jsx)($,{id:e.team},`t`)]}))})}),(0,Q.jsx)(M5,{title:`Who has something to do`,note:`${o.length} failing checks, sent to the team that can fix them.`,children:(0,Q.jsx)(I5,{head:[`Team`,`Fail`,`Warning`,`Unknown`],rows:e.feedback.map(e=>({key:e.team??`none`,cells:[e.team?(0,Q.jsx)(`a`,{href:`#/assurance?tab=teams&team=${e.team}`,children:r.name(e.team)},`a`):(0,Q.jsx)(`span`,{className:`missing`,children:`Nobody`},`a`),e.fail.length,e.warning.length,e.unknown.length]}))})}),(0,Q.jsx)(M5,{title:`Risks and exceptions`,children:(0,Q.jsx)(I5,{head:[`Risk or exception`,`Level`,`Owner`],rows:[...s.map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`r`),`Likelihood ${e.data.likelihood}, impact ${e.data.impact}`,(0,Q.jsx)($,{id:e.data.owner},`o`)]})),...r.all(`Exception`).map(e=>({key:e.id,cells:[(0,Q.jsx)($,{id:e.id},`r`),e.data.expires?`Exception until ${e.data.expires}`:(0,Q.jsx)(`span`,{className:`missing`,children:`Exception with no end date`},`e`),(0,Q.jsx)($,{id:e.data.owner},`o`)]}))]})})]}),(0,Q.jsx)(M5,{title:`How it fits together`,children:(0,Q.jsx)(A7,{})})]})]})}var M7=[[``,[[``,`Overview`],[`change`,`Change`],[`demo`,`Demo scenarios`]]],[`Landscape`,[[`business`,`Business architecture`],[`applications`,`Application landscape`],[`solutions`,`Solutions`],[`information`,`Information architecture`],[`ai`,`AI inventory`]]],[`Evidence`,[[`lineage`,`Data lineage`],[`quality`,`Data quality`],[`assurance`,`Architecture assurance`]]],[`Direction`,[[`direction`,`Architecture direction`],[`decisions`,`Architecture decisions`],[`analysis`,`Analysis`]]]];function N7(){let{scenarios:e,start:t,reset:n,proposal:r}=E5();return(0,Q.jsx)(j5,{title:`Demo scenarios`,lead:`Each one starts from the same model, changes the files behind it and lets the engine work out the rest. Run them in any order and as often as you like.`,actions:r&&(0,Q.jsx)(`button`,{type:`button`,onClick:n,children:`Reset`}),children:(0,Q.jsx)(`ol`,{className:`scenarios`,children:e.map(e=>(0,Q.jsxs)(`li`,{children:[(0,Q.jsx)(`span`,{className:`letter`,"aria-hidden":!0,children:e.letter}),(0,Q.jsxs)(`div`,{children:[(0,Q.jsx)(`h2`,{children:e.name}),(0,Q.jsx)(`p`,{children:e.summary}),(0,Q.jsx)(`ul`,{children:(e.look??[]).map(e=>(0,Q.jsx)(`li`,{children:e},e))})]}),(0,Q.jsxs)(`button`,{type:`button`,className:`primary`,onClick:()=>{t(e),A5(e.view??`/change`)},children:[r?.scenario?.id===e.id?`Run again`:`Run`,(0,Q.jsxs)(`span`,{className:`sr`,children:[` `,e.name]})]})]},e.id))})})}function P7(){let{ev:e}=E5(),[t,n]=(0,b.useState)(``),r=(0,b.useMemo)(()=>t.trim().length<2?[]:[...e.model.graph.nodes.values()].filter(e=>`${e.name} ${e.id}`.toLowerCase().includes(t.trim().toLowerCase())).slice(0,12),[t,e]);return(0,Q.jsxs)(`div`,{className:`finder`,children:[(0,Q.jsx)(H5,{value:t,onChange:n,label:`Find any element`}),t.trim().length>1&&(0,Q.jsxs)(`ul`,{children:[r.map(e=>(0,Q.jsx)(`li`,{children:(0,Q.jsxs)(`a`,{href:`#/entity/${encodeURIComponent(e.id)}`,onClick:()=>n(``),children:[e.name,(0,Q.jsx)(`small`,{children:gm(e.kind,1)})]})},e.id)),!r.length&&(0,Q.jsx)(`li`,{className:`empty`,children:`No match.`})]})]})}function F7(){let{path:e}=k5(),{proposal:t,reset:n,assessment:r,repo:i,ev:a}=E5(),[o,s]=(0,b.useState)(!1),c=e[0]??``,l=!t&&r.verdict!==`no-change`,u={"":(0,Q.jsx)(j7,{}),change:(0,Q.jsx)(r7,{}),demo:(0,Q.jsx)(N7,{}),business:(0,Q.jsx)(U5,{}),applications:(0,Q.jsx)(W5,{}),solutions:(0,Q.jsx)(v7,{}),information:(0,Q.jsx)(G5,{}),ai:(0,Q.jsx)(K5,{}),lineage:(0,Q.jsx)(Y5,{}),quality:(0,Q.jsx)(X5,{}),assurance:(0,Q.jsx)(Z5,{}),direction:(0,Q.jsx)(m7,{}),decisions:(0,Q.jsx)(_7,{}),analysis:(0,Q.jsx)(x7,{})}[c]??(c===`entity`&&e[1]?(0,Q.jsx)(k7,{id:e[1]},e[1]):(0,Q.jsx)(j5,{title:`Not found`,children:(0,Q.jsx)(`p`,{children:(0,Q.jsx)(`a`,{href:`#/`,children:`Back to the overview`})})}));return(0,Q.jsxs)(`div`,{className:`app`,children:[(0,Q.jsx)(`a`,{className:`skip`,href:`#main`,onClick:e=>{e.preventDefault(),document.getElementById(`main`)?.scrollIntoView()},children:`Skip to content`}),(0,Q.jsxs)(`aside`,{className:o?`open`:``,children:[(0,Q.jsxs)(`div`,{className:`brand`,children:[(0,Q.jsxs)(`a`,{href:`#/`,children:[(0,Q.jsx)(`strong`,{children:`Troi`}),` Architecture Hub`]}),(0,Q.jsx)(`button`,{type:`button`,className:`menu`,"aria-expanded":o,onClick:()=>s(!o),children:`Menu`})]}),(0,Q.jsxs)(`div`,{className:`side`,children:[(0,Q.jsx)(P7,{}),(0,Q.jsx)(`nav`,{"aria-label":`Main`,onClick:()=>s(!1),children:M7.map(([e,t])=>(0,Q.jsxs)(`div`,{children:[e&&(0,Q.jsx)(`h2`,{children:e}),t.map(([e,t])=>(0,Q.jsx)(`a`,{href:`#/${e}`,"aria-current":c===e?`page`:void 0,children:t},e))]},e))}),(0,Q.jsxs)(`p`,{className:`foot`,children:[`Fictional company, synthetic evidence as of `,a.asOf.slice(0,10),`.`,(0,Q.jsx)(`br`,{}),`Model `,a.version]})]})]}),(0,Q.jsxs)(`div`,{className:`content`,children:[(t||l)&&(0,Q.jsxs)(`div`,{className:`banner ${r.verdict}`,children:[(0,Q.jsxs)(`span`,{children:[(0,Q.jsx)(`strong`,{children:t?`Proposal: ${t.label}`:`The files on disk have changed`}),` Every page shows the proposed state, compared with `,i.baselineLabel,`.`]}),c!==`change`&&(0,Q.jsx)(`a`,{href:`#/change`,children:`See consequences`}),t&&(0,Q.jsx)(`button`,{type:`button`,onClick:n,children:`Reset`})]}),u]})]})}(0,x.createRoot)(document.getElementById(`root`)).render((0,Q.jsx)(b.StrictMode,{children:(0,Q.jsx)(D5,{children:(0,Q.jsx)(F7,{})})}));
