@@ -1,0 +1,226 @@
+---
+// One guide in one language. The sheets keep the look of the printed original,
+// on light paper in both themes, because the illustrations are drawn for it.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Footer from '../Footer.astro';
+import ShareLinks from '../ShareLinks.astro';
+import TryIt from './TryIt.astro';
+import { parseGuide } from '../../lib/guide';
+import { guides } from '../../data/guides';
+import { SITE_URL, personRef, orgRef, breadcrumbs } from '../../data/site';
+
+interface Props { id: string; lang: 'en' | 'sv'; raw: string }
+const { id, lang, raw } = Astro.props;
+const guide = guides.find((g) => g.id === id)!;
+const me = guide[lang];
+const other = guide[lang === 'en' ? 'sv' : 'en'];
+const pages = parseGuide(raw);
+const images = Object.keys(import.meta.glob('/public/guides/**/*.webp')).map((p) => p.replace('/public', ''));
+const picture = (n: string) => images.find((p) => p === `/guides/${id}/${n}.webp`);
+const t = lang === 'sv'
+  ? { contents: 'Innehåll', prev: 'Föregående sida', next: 'Nästa sida', cover: 'Omslag', tree: 'Ett träd under en sol, med krona, stam och synliga rötter.', hint: 'Välj en del för att se den i trädet.', all: 'Alla guider', share: 'Dela', bar: 'Läs guiden' }
+  : { contents: 'Contents', prev: 'Previous page', next: 'Next page', cover: 'Cover', tree: 'A tree under a sun, with crown, trunk and visible roots.', hint: 'Choose a part to see it in the tree.', all: 'All guides', share: 'Share', bar: 'Read the guide' };
+const spots = ['50% 13% 24% 22%', '50% 38% 74% 40%', '51% 50% 42% 17%', '50% 65% 13% 22%', '50% 76.5% 72% 9%', '50% 86% 40% 18%'];
+const anchor = (n: string | number) => `#p${String(n).padStart(2, '0')}`;
+const jsonLd = [
+  { '@type': 'Article', '@id': `${SITE_URL}${me.path}#article`, headline: me.title, description: me.description, url: `${SITE_URL}${me.path}`, inLanguage: lang, datePublished: guide.date, author: personRef, publisher: orgRef, image: `${SITE_URL}/guides/${id}/01.webp` },
+  breadcrumbs([{ name: 'TROi', path: '/' }, { name: 'Guides', path: '/guides/' }, { name: me.title, path: me.path }]),
+];
+---
+
+<BaseLayout title={me.title} description={me.description} lang={lang} ogType="article" ogImage={`/guides/${id}/01.webp`} published={guide.date} jsonLd={jsonLd}
+  alternates={{ en: guide.en.path, sv: guide.sv.path, 'x-default': guide.en.path }}>
+  <main id="main" class="guide">
+    <nav class="g-bar" aria-label={t.bar}>
+      <details class="g-contents">
+        <summary>{t.contents}</summary>
+        <ol>
+          {pages.map((p, i) => (
+            <li class:list={{ 'g-part': i > 0 && p.head.split(' / ')[0] !== pages[i - 1].head.split(' / ')[0] }}>
+              <a href={anchor(p.n)}><span>{p.n}</span>{i === 0 ? t.cover : p.title.join(' ')}</a>
+            </li>
+          ))}
+        </ol>
+      </details>
+      <div class="g-step">
+        <button type="button" data-step="-1" aria-label={t.prev}>←</button>
+        <span data-now>01 / {pages.length}</span>
+        <button type="button" data-step="1" aria-label={t.next}>→</button>
+      </div>
+      <div class="g-lang">
+        {(['sv', 'en'] as const).map((l) => l === lang
+          ? <span aria-current="true">{l === 'sv' ? 'Svenska' : 'English'}</span>
+          : <a href={other.path} hreflang={l} lang={l} data-other>{l === 'sv' ? 'Svenska' : 'English'}</a>)}
+      </div>
+      <i class="g-progress" aria-hidden="true"></i>
+    </nav>
+
+    {pages.map((p, i) => {
+      const pic = picture(p.n);
+      const own = p.blocks.some((b) => b.type === 'image' || b.type === 'tree');
+      const dek = p.blocks[0]?.type === 'i' ? p.blocks[0] : undefined;
+      const Title = i === 0 ? 'h1' : 'h2';
+      return (
+        <section class:list={['sheet', { cover: i === 0 }]} id={`p${p.n}`} data-page={p.n}>
+          <header><span>TROi / Organizational Flow</span><span>{p.head}</span></header>
+          {p.label && <p class="g-label">{p.label}</p>}
+          <Title>{p.title.map((l, k) => <>{k > 0 && <>{' '}<br /></>}{l}</>)}</Title>
+          {dek && 'html' in dek && <p class="g-dek" set:html={dek.html} />}
+          {i > 0 && pic && !own && <img src={pic} alt="" width="1448" height="483" loading="lazy" decoding="async" />}
+          {p.blocks.slice(dek ? 1 : 0).map((b) => {
+            if (b.type === 'h') return <h3 set:html={b.html} />;
+            if (b.type === 'p') return <p set:html={b.html} />;
+            if (b.type === 'i') return <p class="g-note" set:html={b.html} />;
+            if (b.type === 'quote') return <p class="g-quote" set:html={b.html} />;
+            if (!('rows' in b)) return null;
+            if (b.type === 'idea') return <p class="g-idea"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 18C1 8 8 2 19 2c0 10-5 16-14 14z" /></svg><span set:html={b.rows[0][0].replace(/==(.+?)==/g, '<mark>$1</mark>')} /></p>;
+            if (b.type === 'cards') return <ul class="g-cards">{b.rows.map(([h, x]) => <li><strong>{h}</strong><span>{x}</span></li>)}</ul>;
+            if (b.type === 'steps') return <ol class:list={['g-steps', { boxed: b.boxed }]}>{b.rows.map(([h, x]) => <li><strong>{h}</strong><span>{x}</span></li>)}</ol>;
+            if (b.type === 'callout') return <div class="g-callout"><strong>{b.rows[0][0]}</strong><p>{b.rows[0][1]}</p></div>;
+            if (b.type === 'toc') return <ol class="g-toc">{b.rows.map(([range, h, x]) => <li><a href={anchor(range.split('–')[0])}><strong>{h}</strong><em>{range}</em><span>{x}</span></a></li>)}</ol>;
+            if (b.type === 'table') return <table class="g-table"><thead><tr>{b.rows[0].map((c) => <th scope="col">{c}</th>)}</tr></thead><tbody>{b.rows.slice(1).map(([h, x]) => <tr><th scope="row">{h}</th><td>{x}</td></tr>)}</tbody></table>;
+            if (b.type === 'refs') return <ul class="g-refs">{b.rows.map(([h, u]) => <li><a href={u}><strong>{h}</strong><span>{u.startsWith('/') ? `troi.se${u}` : u.replace('https://', '')}</span></a></li>)}</ul>;
+            if (b.type === 'image') return <figure class="g-balance"><img src={pic} alt="" width="1448" height="483" loading="lazy" decoding="async" /><figcaption>{b.rows[0].map((x) => <strong>{x}</strong>)}</figcaption></figure>;
+            if (b.type === 'tree') {
+              const parts = b.rows.filter(([k]) => k !== 'loop' && k !== 'base');
+              const get = (k: string) => b.rows.find(([x]) => x === k)?.[1];
+              return (
+                <figure class="g-tree">
+                  <div class="g-tree-pic">
+                    <img src={`/guides/${id}/01.webp`} alt={t.tree} width="1254" height="1254" loading="lazy" decoding="async" />
+                    {spots.map((s, k) => { const [x, y, w, h] = s.split(' '); return <i data-spot={k} style={`left:${x};top:${y};width:${w};height:${h}`} />; })}
+                    <small>{get('base')}</small>
+                  </div>
+                  <div class="g-loop"><svg viewBox="0 0 70 150" aria-hidden="true"><path d="M4 4C80 30 80 110 8 144" /><path class="tip" d="M18 134 7 145l15 2" /></svg><span>{get('loop')}</span></div>
+                  <ul>{parts.map(([k, v], n) => <li><button type="button" aria-pressed="false" data-part={n}><b>{k}</b><span>{v}</span></button></li>)}</ul>
+                  <figcaption>{t.hint}</figcaption>
+                </figure>
+              );
+            }
+          })}
+          {i === 0 && <><img class="g-cover" src={pic} alt={t.tree} width="1254" height="1254" /><p class="g-date">TROi Arkitektur / {me.date}</p></>}
+          {p.n === '19' && <TryIt kind="risk" lang={lang} />}
+          {p.n === '29' && <TryIt kind="record" lang={lang} />}
+          {p.n === '33' && <TryIt kind="test" lang={lang} />}
+          {i > 0 && <footer><a href="/organizational-flow/">troi.se/organizational-flow</a><span>{p.n}</span></footer>}
+        </section>
+      );
+    })}
+    <div class="g-end"><ShareLinks title={me.title} label={t.share} /><a href="/guides/">{t.all}</a></div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  const sheets = [...document.querySelectorAll<HTMLElement>('.sheet')];
+  const now = document.querySelector<HTMLElement>('[data-now]');
+  const bar = document.querySelector<HTMLElement>('.g-progress');
+  const contents = document.querySelector<HTMLDetailsElement>('.g-contents');
+  const other = document.querySelector<HTMLAnchorElement>('[data-other]');
+  const base = other?.getAttribute('href') ?? '';
+  let at = -1;
+
+  // The sheet that crosses a line a third of the way down is the one being read.
+  const locate = () => {
+    let i = sheets.findIndex((s) => s.getBoundingClientRect().bottom > innerHeight / 3);
+    if (i < 0) i = sheets.length - 1;
+    if (i === at) return;
+    at = i;
+    const n = sheets[i].dataset.page;
+    if (now) now.textContent = `${n} / ${sheets.length}`;
+    if (bar) bar.style.transform = `scaleX(${(i + 1) / sheets.length})`;
+    if (other) other.href = `${base}#p${n}`;
+    document.querySelectorAll('.g-contents a').forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => { b.disabled = b.dataset.step === '1' ? i === sheets.length - 1 : i === 0; });
+  };
+  addEventListener('scroll', locate, { passive: true });
+  // A shared #pNN link or a restored position can move the page without a scroll event we hear.
+  ['resize', 'load', 'pageshow', 'hashchange'].forEach((e) => addEventListener(e, () => { locate(); setTimeout(locate, 100); }));
+  locate();
+
+  const go = (d: number) => { locate(); sheets[Math.max(0, Math.min(sheets.length - 1, at + d))].scrollIntoView(); locate(); };
+  document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.step))));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && contents) contents.open = false;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.target as HTMLElement).closest('input, textarea, select')) return;
+    if (e.key === 'ArrowRight') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
+  document.addEventListener('click', (e) => {
+    const el = e.target as HTMLElement;
+    if (contents?.open && (el.closest('.g-contents a') || !el.closest('.g-contents'))) contents.open = false;
+  });
+
+  document.querySelectorAll<HTMLElement>('.g-tree').forEach((tree) => {
+    const buttons = tree.querySelectorAll<HTMLButtonElement>('[data-part]');
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b && on)));
+      tree.querySelectorAll<HTMLElement>('[data-spot]').forEach((s) => s.classList.toggle('on', on && s.dataset.spot === b.dataset.part));
+    }));
+  });
+</script>
+
+<style is:global>
+  /* Thirty-four sheets is too far to glide: jumps and shared #pNN links land at once. */
+  html:has(.guide) { scroll-behavior: auto; }
+  .guide { --g-paper: #FCFDF8; --g-ink: #22271f; --g-soft: #5d6957; --g-green: #3d5f35; --g-line: #b9c9ab; --g-gold: #94692a; padding: 0 1rem 3rem; }
+  .guide :is(.g-bar, .g-label, .g-date, .sheet > header, .sheet > footer) { font-family: 'Courier New', Courier, monospace; }
+  .g-bar { position: sticky; top: 0; z-index: 5; max-width: 54rem; margin: 0 auto 1.2rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 0.2rem; background: var(--paper); font-size: 0.82rem; }
+  .g-bar .g-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--moss); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+  .g-bar button, .g-contents summary { font: inherit; color: var(--ink); background: none; border: 1px solid var(--mist); border-radius: 5px; padding: 0.3rem 0.7rem; cursor: pointer; list-style: none; }
+  .g-contents summary::-webkit-details-marker { display: none; }
+  .g-contents summary:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
+  .g-bar button:disabled { opacity: 0.35; cursor: default; }
+  .g-step, .g-lang { display: flex; align-items: center; gap: 0.6rem; white-space: nowrap; }
+  .g-lang span { border-bottom: 2px solid var(--moss); }
+  .g-contents ol { position: absolute; left: 0; top: 100%; width: min(30rem, 100%); max-height: 70vh; overflow: auto; margin: 0; padding: 0.6rem 0; list-style: none; background: var(--card); border: 1px solid var(--mist); border-radius: 0 0 7px 7px; box-shadow: 0 12px 30px rgb(0 0 0 / 0.16); font-family: Georgia, serif; font-size: 0.92rem; line-height: 1.4; }
+  .g-contents li.g-part { border-top: 1px solid var(--mist); margin-top: 0.4rem; padding-top: 0.4rem; }
+  .g-contents a { display: grid; grid-template-columns: 2.2rem 1fr; padding: 0.32rem 1rem; text-decoration: none; }
+  .g-contents a span { color: var(--bark); }
+  .g-contents a:hover, .g-contents a[aria-current] { background: var(--reading); }
+
+  .sheet { box-sizing: border-box; max-width: 54rem; margin: 0 auto 1.6rem; padding: 2rem clamp(1.2rem, 8.5%, 4.6rem) 1.6rem; background: var(--g-paper); color: var(--g-ink); color-scheme: light; border: 1px solid #dfe3d6; scroll-margin-top: 3.6rem; font-family: Georgia, 'Times New Roman', serif; font-size: 1rem; line-height: 1.6; }
+  .sheet > header, .sheet > footer { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.7rem; color: var(--g-soft); }
+  .sheet > header { margin-bottom: 2.6rem; } .sheet > header span:first-child { text-transform: uppercase; }
+  .sheet > footer { margin-top: 3rem; padding-top: 0.8rem; border-top: 1px solid #c5cbbd; } .sheet > footer a { text-decoration: none; }
+  .sheet .g-label { margin: 0 0 1rem; font-size: 0.7rem; color: var(--g-soft); }
+  .sheet h2 { margin: 0 0 1.1rem; font: 700 clamp(1.6rem, 4.6vw, 2.35rem)/1.18 Georgia, serif; letter-spacing: 0; }
+  .sheet h3 { margin: 1.7rem 0 0.4rem; font: 700 1.12rem/1.35 Georgia, serif; }
+  .sheet p { margin: 0 0 0.9rem; }
+  .sheet .g-dek, .sheet .g-note { font-style: italic; color: var(--g-soft); } .sheet .g-dek { font-size: 1.08rem; margin-bottom: 1.2rem; } .sheet .g-note { margin-top: 1.6rem; }
+  .sheet > img, .g-balance img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+  .sheet mark { background: linear-gradient(transparent 12%, #f9c955 12%, #f9c955 88%, transparent 88%); color: inherit; padding: 0 0.1em; border-radius: 3px; }
+  .sheet .g-quote { border-left: 1px solid var(--g-ink); padding: 0.2rem 0 0.2rem 1.1rem; font-size: 1.12rem; margin: 0 0 1.5rem; }
+  .sheet .g-idea { display: grid; grid-template-columns: 1.4rem 1fr; gap: 0.8rem; margin: 1rem 1rem 2rem; } .g-idea svg { width: 1.3rem; margin-top: 0.2rem; fill: #69865e; }
+  .sheet :is(ul, ol) { list-style: none; padding: 0; margin: 1.4rem 0; }
+  .g-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+  .g-cards li { border: 1px solid var(--g-line); border-radius: 9px; padding: 1rem 1rem 1.2rem; }
+  .g-cards strong, .g-steps strong { display: block; line-height: 1.35; margin-bottom: 0.4rem; } .g-cards span { display: block; font: 0.88rem/1.45 Arial, Helvetica, sans-serif; }
+  .g-steps { counter-reset: s; } .g-steps li { counter-increment: s; position: relative; margin: 0 0 1.3rem 2.8rem; } .g-steps li::before { content: '0' counter(s); position: absolute; left: -2.8rem; top: 0.15rem; font: 0.85rem 'Courier New', monospace; color: var(--g-gold); }
+  .g-steps span { display: block; } .g-steps.boxed li { border: 1px solid var(--g-line); border-radius: 9px; padding: 0.8rem 1.1rem; margin-bottom: 0.8rem; } .g-steps.boxed li::before { top: 0.9rem; }
+  .g-callout { background: #f0efdc; padding: 1.3rem 1.5rem 0.6rem; margin: 1.6rem 0; } .g-callout strong { display: block; font-weight: 400; font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .g-toc a { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; padding: 1.3rem 0 1.8rem; border-top: 1px solid #c5cbbd; text-decoration: none; } .g-toc strong { font-size: 1.3rem; } .g-toc em { font: 0.8rem 'Courier New', monospace; color: var(--g-gold); } .g-toc span { grid-column: 1; } .g-toc a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+  .g-table { width: 100%; border-collapse: collapse; margin: 1.2rem 0 2rem; font: 0.88rem/1.5 Arial, Helvetica, sans-serif; } .g-table :is(th, td) { text-align: left; vertical-align: top; padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--g-line); } .g-table thead th { background: #eff0ea; } .g-table tbody th { width: 31%; }
+  .g-refs a { display: block; padding: 0.35rem 0; text-decoration: none; } .g-refs :is(strong, span) { display: block; } .g-refs span { font: 0.78rem 'Courier New', monospace; color: var(--g-soft); overflow-wrap: anywhere; } .g-refs a:hover strong { text-decoration: underline; }
+  .g-balance { margin: 1.6rem 0 0; } .g-balance figcaption { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: center; margin-top: 0.5rem; } .g-balance + .g-note { text-align: center; }
+  .g-tree { display: grid; grid-template-columns: minmax(0, 1fr) 5rem 9rem; align-items: center; margin: 1rem 0 2rem; } .g-tree-pic { position: relative; } .g-tree-pic img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+  .g-tree-pic small, .g-loop span { font: 0.7rem 'Courier New', monospace; color: var(--g-gold); } .g-tree-pic small { position: absolute; top: 100%; left: 0; color: var(--g-soft); }
+  .g-tree-pic i { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid #c98f2b; background: rgb(249 201 85 / 0.28); opacity: 0; transition: opacity .2s; } .g-tree-pic i.on { opacity: 1; }
+  .g-loop { position: relative; } .g-loop svg { width: 100%; fill: none; stroke: #b88b45; stroke-width: 1.5; stroke-dasharray: 4 4; } .g-loop .tip { stroke-dasharray: none; } .g-loop span { position: absolute; left: 0; top: 46%; }
+  .sheet .g-tree ul { margin: 0; } .g-tree button { display: block; width: 100%; text-align: left; font: 0.82rem/1.5 'Courier New', monospace; color: var(--g-ink); background: none; border: 1px solid transparent; border-radius: 6px; padding: 0.45rem 0.7rem; cursor: pointer; } .g-tree button :is(b, span) { display: block; font-weight: 400; } .g-tree button span { color: var(--g-soft); } .g-tree button:hover { border-color: var(--g-line); } .g-tree button[aria-pressed=true] { border-color: #c98f2b; background: #fdf3d6; }
+  .g-tree figcaption { grid-column: 1 / -1; margin-top: 2rem; font-style: italic; font-size: 0.9rem; color: var(--g-soft); }
+  .sheet :is(a, button, input, textarea):focus-visible { outline-color: var(--g-green); }
+
+  .sheet.cover { padding-bottom: 2.5rem; } .cover h1 { font: 400 clamp(2.2rem, 7.5vw, 3.5rem)/1.16 Georgia, serif; margin: 3rem 0 2.2rem; letter-spacing: 0; } .cover .g-dek { font-size: 1.3rem; max-width: 32rem; margin-bottom: 2rem; } .cover p:not([class]) { font: 0.85rem 'Courier New', monospace; color: #7a6746; margin: 0 0 0.3rem; } .sheet > .g-cover { width: min(30rem, 100%); margin: 2rem auto; } .cover .g-date { margin: 0; font-size: 0.8rem; text-transform: uppercase; color: var(--g-soft); }
+  .g-end { max-width: 54rem; margin: 2rem auto 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+  @media (max-width: 40rem) {
+    .guide { padding: 0 0 2rem; } .g-bar { padding: 0.6rem 0.8rem; gap: 0.5rem; font-size: 0.76rem; } .g-step { gap: 0.35rem; } .g-bar button, .g-contents summary { padding: 0.3rem 0.5rem; } .g-lang { gap: 0.4rem; } .g-contents ol { width: 100%; }
+    .sheet { border-inline: 0; } .sheet > header span:first-child { display: none; } .g-cards { grid-template-columns: 1fr; } .g-end { padding: 0 1.2rem; }
+    .g-tree { grid-template-columns: 1fr; } .g-loop { display: none; } .sheet .g-tree ul { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 2rem; } .g-tree button { padding: 0.4rem; font-size: 0.75rem; } .g-tree figcaption { margin-top: 0.8rem; }
+    .g-table :is(tbody, tr, th, td) { display: block; width: auto; } .g-table thead { display: none; } .g-table tbody th { width: auto; border: 0; padding-bottom: 0; }
+  }
+  @media print { .site-header, .g-bar, .g-end, .site-footer, .tryit, .g-tree figcaption { display: none !important; } .guide { padding: 0; } .sheet { border: 0; margin: 0; max-width: none; break-after: page; font-size: 10pt; } }
+  @media (prefers-reduced-motion: reduce) { .guide * { transition: none !important; } }
+</style>

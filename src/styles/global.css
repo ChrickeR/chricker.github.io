@@ -192,7 +192,8 @@ a:focus-visible, button:focus-visible {
     grid-column: 1 / -1;
     grid-row: 2;
     justify-content: center;
-    gap: 1.4rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.2rem;
   }
 }
 

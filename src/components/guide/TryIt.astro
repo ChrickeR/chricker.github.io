@@ -1,0 +1,111 @@
+---
+// Three small exercises. They use what the page they sit on already says.
+// Nothing is stored or sent.
+interface Props { kind: 'risk' | 'record' | 'test'; lang: 'en' | 'sv' }
+const { kind, lang } = Astro.props;
+const copy = {
+  sv: {
+    tag: 'Prova själv',
+    risk: {
+      title: 'Tänk på ett konkret beslut', groups: [['Risken är', ['Lägre', 'Högre']], ['Förmågan i just den här frågan är', ['Inte visad än', 'Visad']]],
+      answers: { '00': 'Börja med ett litet, reversibelt steg, coachning och tät återkoppling.', '01': 'Ge bredare lokalt handlingsutrymme inom gemensamma ramar.', '10': 'Ge kompetensstöd och ett avgränsat mandat. Nödvändig prövning gäller.', '11': 'Teamet kan äga beslut inom riskramen. Nödvändig specialistbedömning eller oberoende granskning gäller fortfarande.' },
+    },
+    record: {
+      title: 'Skriv en egen beslutsanteckning', button: 'Kopiera texten', done: 'Kopierad', fail: 'Det gick inte att kopiera', privacy: 'Det du skriver stannar i din webbläsare.',
+      fields: [['Beslut', 'pröva gemensamma dubblettkriterier i ett kundsegment'], ['Ägare', 'behörig informationsägare'], ['Genomförande', 'kunddataansvarig och berörda team'], ['Motiv', 'kunden ska kunna lägga en korrekt första order'], ['Ompröva', 'vid fler felaktiga kopplingar']],
+    },
+    test: {
+      title: 'Är ni redo att börja?', items: ['Vi kan säga vem som ska få det bättre.', 'Vi vet vilket beslut arbetet ska hjälpa.', 'Vi vet vem som får fatta det.', 'Människor med verklig erfarenhet deltar.', 'Det finns en väg att pröva en förändring och följa effekten.'],
+      left: 'Klargör först det som inte är ikryssat.', ready: 'Börja där. Valet av verktyg kommer därefter.',
+    },
+  },
+  en: {
+    tag: 'Try it',
+    risk: {
+      title: 'Think of a concrete decision', groups: [['The risk is', ['Lower', 'Higher']], ['Ability in this particular question is', ['Not shown yet', 'Shown']]],
+      answers: { '00': 'Start with a small, reversible step, coaching and frequent feedback.', '01': 'Give wider local room to act within shared guardrails.', '10': 'Give competence support and a limited mandate. Necessary review applies.', '11': 'The team can own decisions within the risk limits. Necessary specialist assessment or independent review still applies.' },
+    },
+    record: {
+      title: 'Write a decision record of your own', button: 'Copy the text', done: 'Copied', fail: 'Could not copy', privacy: 'What you write stays in your browser.',
+      fields: [['Decision', 'try shared duplicate criteria in one customer segment'], ['Owner', 'authorized information owner'], ['Implementation', 'customer data steward and affected teams'], ['Reason', 'the customer should be able to place a correct first order'], ['Reconsider', 'if incorrect matches increase']],
+    },
+    test: {
+      title: 'Are you ready to start?', items: ['We can say who should be better off.', 'We know which decision the work should help.', 'We know who may make it.', 'People with real experience are taking part.', 'There is a way to try a change and follow the effect.'],
+      left: 'First clarify what is not ticked.', ready: 'Start there. The choice of tools comes after that.',
+    },
+  },
+}[lang];
+---
+
+<div class="tryit" data-kind={kind}>
+  <p class="tryit-tag">{copy.tag}</p>
+  <h3>{copy[kind].title}</h3>
+  {kind === 'risk' && (
+    <>
+      {copy.risk.groups.map(([label, options], g) => (
+        <fieldset><legend>{label}</legend>{(options as string[]).map((o, i) => <label><input type="radio" name={`g${g}`} value={i} checked={i === 0} /><span>{o}</span></label>)}</fieldset>
+      ))}
+      <div aria-live="polite">{Object.entries(copy.risk.answers).map(([k, a]) => <p class="tryit-answer" data-answer={k} hidden={k !== '00'}>{a}</p>)}</div>
+    </>
+  )}
+  {kind === 'record' && (
+    <>
+      {copy.record.fields.map(([l, ph]) => <label class="tryit-field"><span>{l}</span><input type="text" data-label={l} placeholder={ph} autocomplete="off" /></label>)}
+      <p class="tryit-row"><button type="button" data-done={copy.record.done} data-fail={copy.record.fail}>{copy.record.button}</button><small>{copy.record.privacy}</small></p>
+    </>
+  )}
+  {kind === 'test' && (
+    <>
+      {copy.test.items.map((x) => <label class="tryit-check"><input type="checkbox" autocomplete="off" /><span>{x}</span></label>)}
+      <p class="tryit-answer" aria-live="polite" data-left={copy.test.left} data-ready={copy.test.ready}>{copy.test.left}</p>
+    </>
+  )}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.tryit').forEach((box) => {
+    const inputs = [...box.querySelectorAll<HTMLInputElement>('input')];
+    const update = () => {
+      if (box.dataset.kind === 'risk') {
+        const key = inputs.filter((i) => i.checked).map((i) => i.value).join('');
+        box.querySelectorAll<HTMLElement>('[data-answer]').forEach((p) => { p.hidden = p.dataset.answer !== key; });
+      }
+      if (box.dataset.kind === 'test') {
+        const out = box.querySelector<HTMLElement>('.tryit-answer')!;
+        out.textContent = (inputs.every((i) => i.checked) ? out.dataset.ready : out.dataset.left) ?? '';
+      }
+    };
+    box.addEventListener('change', update);
+    update();
+    const button = box.querySelector('button');
+    button?.addEventListener('click', async () => {
+      const label = button.textContent;
+      const text = inputs.map((i) => `${i.dataset.label}: ${i.value}`).join('\n');
+      try { await navigator.clipboard.writeText(text); button.textContent = button.dataset.done ?? ''; } catch { button.textContent = button.dataset.fail ?? ''; }
+      setTimeout(() => { button.textContent = label; }, 1800);
+    });
+  });
+</script>
+
+<style>
+  .tryit { margin-top: 2.2rem; padding: 1.3rem 1.5rem 1.4rem; border: 1px solid #b9c9ab; border-radius: 9px; background: #f4f7ee; }
+  :global(.sheet) .tryit-tag { margin: 0; font: 0.75rem 'Courier New', monospace; color: #7d5a22; }
+  :global(.sheet) .tryit h3 { margin: 0.2rem 0 1rem; }
+  fieldset { border: 0; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  legend { padding: 0; margin-bottom: 0.4rem; }
+  fieldset label { cursor: pointer; }
+  fieldset input { position: absolute; opacity: 0; }
+  fieldset span { display: block; padding: 0.35rem 1rem; border: 1px solid #93a885; border-radius: 6px; background: #fff; }
+  fieldset input:checked + span { background: #3d5f35; border-color: #3d5f35; color: #fff; }
+  fieldset input:focus-visible + span { outline: 2px solid #3d5f35; outline-offset: 2px; }
+  :global(.sheet) .tryit-answer { margin: 1rem 0 0; font-size: 1.1rem; font-weight: 700; }
+  .tryit-check { display: grid; grid-template-columns: 1.4rem 1fr; gap: 0.5rem; padding: 0.3rem 0; cursor: pointer; }
+  .tryit-check input { width: 1.05rem; height: 1.05rem; margin: 0.3rem 0 0; accent-color: #3d5f35; }
+  .tryit-field { display: grid; grid-template-columns: 8.5rem 1fr; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+  .tryit-field input { font: inherit; width: 100%; min-width: 0; padding: 0.4rem 0.6rem; border: 1px solid #93a885; border-radius: 5px; background: #fff; color: inherit; }
+  .tryit-field input::placeholder { color: #6f7a69; font-style: italic; }
+  :global(.sheet) .tryit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 1rem 0 0; }
+  button { font: inherit; padding: 0.4rem 1rem; border: 0; border-radius: 6px; background: #3d5f35; color: #fff; cursor: pointer; }
+  small { color: #5d6957; }
+  @media (max-width: 40rem) { .tryit-field { grid-template-columns: 1fr; gap: 0.15rem; } }
+</style>
