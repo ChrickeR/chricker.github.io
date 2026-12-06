@@ -24,10 +24,11 @@ const intro: Record<string, string> = {
         <article class="guide-entry">
           <a class="guide-cover" href={g.en.path} tabindex="-1" aria-hidden="true"><img src={`/guides/${g.id}/01.webp`} alt="" width="1254" height="1254" /></a>
           <div>
-            <p class="marginalia-label">{g.en.date} · {g.pages} pages</p>
+            <p class="marginalia-label">{g.en.date} · {g.pages} pages · Work in progress</p>
             <h2><a href={g.en.path}>{g.en.title}</a></h2>
             <p>{intro[g.id]}</p>
-            <p class="guide-read">Read in <a href={g.en.path} hreflang="en">English</a> or <a href={g.sv.path} hreflang="sv" lang="sv">Svenska</a></p>
+            <p>This is still a work in progress, so the text will change.</p>
+            <p><a href={g.en.path}>Read the guide</a></p>
           </div>
         </article>
       ))}
