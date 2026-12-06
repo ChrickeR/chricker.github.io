@@ -1,0 +1,186 @@
+---
+import ShareLinks from '../../../components/ShareLinks.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Footer from '../../../components/Footer.astro';
+import ToolVote from '../../../components/ToolVote.astro';
+---
+
+<BaseLayout
+  title="Troi Architecture Hub"
+  description="A working prototype of architecture as code: change one line in a data contract and see which systems, teams and rules it reaches."
+>
+  <main class="reading" id="main">
+    <section class="block insight-page">
+      <p class="kicker"><a href="/tools/">Labs</a> · Troi Architecture Hub</p>
+      <h1>A drawing can't tell you it is wrong</h1>
+
+      <p class="lede">
+        Someone removes a field from a product file. One line. The tills scan by that field. So does the
+        warehouse. Nobody in the room knows, and the diagram on the wall looks the same as yesterday.
+      </p>
+
+      <p>
+        Troi Architecture Hub keeps the architecture as text files in Git. Then it compares them with what
+        the systems were seen doing. Where the two disagree, it says so, and names the team that can do
+        something about it.
+      </p>
+
+      <p class="demo-open">
+        <a class="demo-button" href="/tools/architecture-hub-app/#/change">Change a contract →</a>
+        <a class="demo-button" href="/tools/architecture-hub-app/">Open the hub →</a>
+        <span class="demo-hint">It runs in your browser. A big screen suits it.</span>
+      </p>
+    </section>
+
+    <figure class="hub-shot">
+      <a href="/tools/architecture-hub-app/#/change">
+        <img
+          src="/tools/architecture-hub-change.webp"
+          width="2040"
+          height="1290"
+          loading="lazy"
+          alt="The Change page. A data contract is open on the left, and the hub says Stop and lists the affected systems and teams on the right."
+        />
+      </a>
+      <figcaption>One line removed from the product contract. The company is made up.</figcaption>
+    </figure>
+
+    <section class="block insight-page">
+      <h2>One line, five answers</h2>
+
+      <p>Edit the contract and the page answers before anything is deployed.</p>
+
+      <ul class="feature-list">
+        <li><strong>Who is affected.</strong> Systems and teams, each with the path that leads there.</li>
+        <li><strong>What the business stands to lose.</strong> The value streams that depend on it.</li>
+        <li><strong>Which promises no longer hold.</strong> The quality rules run on rows of data. They are not a colour somebody picked.</li>
+        <li><strong>Which architecture rules break.</strong> Old debt is reported. New debt stops the change.</li>
+        <li><strong>What the solution document now says.</strong> It is generated from the model, so it changes too.</li>
+      </ul>
+
+      <h2>Not having looked is not a pass</h2>
+
+      <p>
+        Most dashboards are green where nobody has measured. Here, missing evidence is called Unknown, and it
+        counts against the score. A flow that was declared but never seen gets a question. A flow that was
+        seen but never declared gets an owner.
+      </p>
+
+      <h2>AI goes in the same model</h2>
+
+      <p>
+        An assistant that can cancel an order is part of the architecture. So the hub records AI systems, the
+        models they use, and the MCP connectors that let them act. Processing of personal data is there too,
+        with its legal basis and how long the data is kept.
+      </p>
+
+      <p>
+        Applications and their environments sit beside them. Ask what an agent can change, and the answer
+        comes from the same files as everything else.
+      </p>
+
+      <h2>Where it is</h2>
+
+      <p>
+        A prototype. The pharmacy in it does not exist, and the evidence is written by hand. The rules, the
+        comparisons and the documents are worked out for real, each time you change something. Nothing you
+        type leaves your browser.
+      </p>
+
+      <p>
+        It is not connected to live systems yet. There is no language model in it either. The questions you
+        can ask are answered by looking in the model.
+      </p>
+
+      <p>
+        If you have a landscape this would have to survive, <a href="/contact/">write to me</a>.
+      </p>
+
+      <p>An architecture nobody can test is an opinion.</p>
+
+      <p class="tool-foot">
+        Troi Architecture Hub replaces Cambium, an earlier prototype. The thinking about ownership and
+        decisions behind both is in <a href="/organizational-flow/">Organizational Flow</a>.
+      </p>
+
+      <ShareLinks title="Troi Architecture Hub — a TROi tool" />
+
+      <ToolVote tool="architecture-hub" />
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .insight-page h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 1.3rem;
+    margin: 2.6rem 0 0.7rem;
+  }
+  .feature-list {
+    margin: 1.4rem 0 0;
+    padding-left: 1.1rem;
+  }
+  .feature-list li {
+    margin-bottom: 0.9rem;
+  }
+  .feature-list strong {
+    font-weight: 600;
+  }
+  /* The hub is wider than the reading measure, so its picture steps out of
+     the column to the shell width the rest of the site uses. */
+  .hub-shot {
+    width: min(65rem, calc(100vw - 3rem));
+    margin: 2.4rem 0 2.4rem 50%;
+    transform: translateX(-50%);
+  }
+  .hub-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--mist);
+  }
+  .hub-shot figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.88rem;
+    color: var(--bark);
+  }
+  .demo-open {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1.6rem 0 0;
+  }
+  .demo-hint {
+    font-size: 0.88rem;
+    color: var(--bark);
+  }
+  .demo-button {
+    display: inline-block;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--moss);
+    border-radius: 2px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--moss);
+    background: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .demo-button:hover {
+    background: var(--moss);
+    color: var(--paper);
+  }
+  .tool-foot {
+    margin-top: 2.8rem;
+    padding-top: 1.3rem;
+    border-top: 1px solid var(--mist);
+    font-size: 0.95rem;
+    color: var(--bark);
+  }
+</style>

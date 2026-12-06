@@ -33,11 +33,11 @@ Christoffer Råsten has more than twenty years of experience where business, tec
 - [People and AI agents in the organization](https://troi.se/organizational-flow/people-and-agents/): ownership, agent decision rights and the work harness
 - [The Meter Was Always Running](https://troi.se/organizational-flow/the-meter-was-always-running/): why AI makes the cost of navigating an organization visible
 - [What AI Lands In](https://troi.se/organizational-flow/artificial-intelligence/)
-- [Cambium](https://troi.se/tools/cambium/): a working prototype that models an organization of people and agents and finds where work will get stuck
+- [Troi Architecture Hub](https://troi.se/tools/architecture-hub/): a working prototype of architecture as code that shows which systems, teams and rules a change reaches, with AI systems, models and MCP connectors in the same model
 
 ## Optional
 
-- [Labs](https://troi.se/tools/): where things get tried out — Garmin watch apps in public beta (FlowLens, FlowMission), watch faces, and working prototypes such as Cambium
+- [Labs](https://troi.se/tools/): where things get tried out — Garmin watch apps in public beta (FlowLens, FlowMission), watch faces, and working prototypes such as Troi Architecture Hub
 - [Blog](https://troi.se/blog/): observations from consulting work since 2021
 - [IT-avdelningen finns för att någon måste översätta](https://troi.se/blog/2026/09/17/it-avdelningen-finns-for-att-nagon-maste-oversatta/): Swedish version of the post on the IT department and AI
 - [Insights](https://troi.se/organizational-flow/insights/)

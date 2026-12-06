@@ -24,6 +24,9 @@ export default defineConfig({
     // The section is called Labs; the pages keep their /tools/ addresses so
     // every link ever shared still works.
     '/labs': '/tools/',
+    // Cambium was replaced. Its standalone .html pages in public/tools/ are
+    // small redirect files, since they are not routes.
+    '/tools/cambium': '/tools/architecture-hub/',
     '/adr': '/',
     '/organizational-flow/references': '/organizational-flow/acknowledgments/',
     '/docs/product-framework/architecture-as-code': '/',
@@ -110,8 +113,6 @@ export default defineConfig({
       },
       // Hidden pages: reachable only if you already have the URL, never
       // listed anywhere on the site and never surfaced to search engines.
-      // A standalone page in public/, so the integration cannot see it.
-      customPages: ['https://troi.se/tools/cambium-metamodel.html'],
       filter: (page) =>
         !page.includes('/organizational-flow/two-voices/') &&
         // The print edition duplicates every chapter — useful to reach, not to index.
