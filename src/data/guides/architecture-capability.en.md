@@ -17,7 +17,7 @@ Architecture as a capability means that the whole organization can make good arc
 ### What you can use right away
 
 :: cards
-Sort out the terms | Capability, competence and function, and why you need all three. Page 6.
+See why EA is needed | A town square instead of a control tower, and the difference between capability, competence and function. Pages 6 and 15.
 Give the function an assignment | An example on one page: what it does, does not do and may decide. Page 15.
 Get going in 90 days | What the function does in the first, second and third month. Page 15.
 Place the decisions | Who owns what, and a filled-in mandate to turn into your own. Pages 17 and 20.
@@ -27,7 +27,7 @@ Practise on a real problem | Four conversations that the function leads first an
 ### How the guide is organized
 
 :: toc
-3–15 | I · Value and accountability | What architecture is good for, why more control often means more waiting, and what an architecture function can look like.
+3–15 | I · Value and accountability | What architecture is good for, why more control often means more waiting, and why EA is needed.
 16–21 | II · Shared guardrails and support | Who owns what, what a mandate can look like, and what can be built into the work.
 22–33 | III · Understand together, then change | A working guide for the function and the teams: four conversations, one example from start to finish, and a test before you begin.
 34 | References | The link to Organizational Flow, and further reading.
@@ -363,9 +363,26 @@ Legal, risk, security, quality and procurement have their own assignments. A sha
 
 ARCHITECTURE AS AN ORGANIZATIONAL CAPABILITY
 
-## What the architecture function | can look like.
+## Why EA? | A town square, not a control tower.
 
-*The function exists so that others can manage more by themselves. Start small and let the needs decide how it grows.*
+*Architecture is not a role but something the organization can do together. The EA function exists so that this capability can grow.*
+
+### Why the function is needed
+
+Teams that may decide for themselves get ahead faster. But without a shared direction they build the same thing twice, mean different things by the same word and find out late. The EA function gives them freedom within clear limits: as much in common as it takes for the parts to fit together, and no more. This is often called guided autonomy.
+
+### Three things in the square
+
+A control tower gives you permission. A town square is where you meet. What matters most is out in the open there, so that everyone can see it and use it.
+
+:: cards
+The map | Where we are going, what we have learned and what we should avoid. Here you find the target architecture, the principles and who owns what.
+The toolbox | Templates for decisions, proven patterns and a tech radar that shows what we try, use and leave. Take what you need without asking.
+The conversations | An open channel and a voluntary forum. Whoever brings a question gets advice and keeps the decision. The reasoning can be found afterwards.
+
+### What you get out of it
+
+When everything can be seen, teams find each other without anybody forcing them. There is less duplicated work, and the knowledge does not hang on a few heroes. Anyone may suggest changes to the map and the toolbox, and whoever owns the content decides. The goal is conscious decisions that can be followed, not that everyone agrees.
 
 ### The assignment on one page
 
@@ -383,20 +400,12 @@ How do we know it works? | Teams wait less, make fewer errors and solve more by 
 
 :: steps
 Month 1: listen | Visit five teams. Ask what they are waiting for, which decisions get stuck and what support they lack. Write the assignment and get a yes from management.
-Month 2: help for real | Choose a flow that gets stuck and lead the four conversations in part III. At the same time, open a voluntary forum, one hour a week.
+Month 2: help for real | Choose a flow that gets stuck and lead the four conversations in part III. Open the square at the same time: put out the map you have, a template for decisions and an hour a week for questions.
 Month 3: turn answers into support | Turn what you learned into a template, a rule or a service with an owner. Show management what got better and decide the next step.
-
-### A forum that gives advice
-
-The forum is open to anyone facing a choice. Whoever comes says what they are trying to achieve, and gets help to find those affected, see the alternatives and take the next step. The decision stays with them. Requirements for formal review apply just as before. The forum is often called an advisory board.
-
-### From question to support
-
-When the third team asks how to connect to the customer register, it is time to write a template. When the tenth team uses the template, it can become a ready-made service. The forum should get fewer simple questions over time, and must never become a gate that everyone has to pass.
 
 ### Grow with the need
 
-A company with three teams may manage with one person part-time. One with three hundred needs architects in every area. Change staffing and ways of working according to what the teams can do themselves. A good architecture function makes the organization less dependent on a few experts.
+When the third team asks the same question, it is time to write a template. When the tenth team uses the template, it can become a ready-made service. A company with three teams may manage with one architect part-time, while one with three hundred needs architects in every area. The square must never become a gate that everyone has to pass. Where formal review is required, it applies just as before.
 
 @@ 16 | II / SHARED GUARDRAILS AND SUPPORT
 
@@ -578,6 +587,10 @@ Decide who is accountable when a new version goes out, and who answers on Friday
 
 The teams own their decision records. What is shared is the template and the search. Anyone who wonders why the registration form has six fields should find the answer in a minute.
 
+### The architecture as text
+
+Keep the map, the principles and the decisions as text files with version history. Then everyone can see what applies, what has changed and why. Anyone can suggest an improvement, and both people and AI tools can read the content. This is often called Architecture as Code. Small changes often keep it alive better than one big rewrite a year.
+
 ### A few tests on the architecture
 
 Some properties are so important that they should be tested all the time, such as that the customer search answers within a second, or that the website never reads straight from the finance system's database. Such tests are called fitness functions. Choose a few, give each one an owner and decide what happens when it raises the alarm. Remove support that no longer helps.
@@ -670,7 +683,7 @@ The invoice needs to arrive correctly | The same customer in the customer system
 
 ### Build, buy or share?
 
-Looking up a company by its registration number is something you can buy. What counts as the same customer is for you to decide. How the salesperson looks after the customer can differ between store and website. Weigh in cost, risk and who should own it.
+Build what makes you special or changes often. Buy what is the same for everyone. Looking up a company by its registration number is something you can buy. What counts as the same customer is for you to decide. How the salesperson looks after the customer can differ between store and website. Weigh in cost, risk and who should own it.
 
 ### What you should have when you are done
 

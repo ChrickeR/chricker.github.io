@@ -17,7 +17,7 @@ Arkitektur som förmåga betyder att hela organisationen kan fatta bra arkitektu
 ### Det du kan använda direkt
 
 :: cards
-Reda ut begreppen | Förmåga, kompetens och funktion, och varför ni behöver alla tre. Sidan 6.
+Förstå varför EA behövs | Ett torg i stället för ett kontrolltorn, och skillnaden mellan förmåga, kompetens och funktion. Sidorna 6 och 15.
 Ge funktionen ett uppdrag | Ett exempel på en sida: vad den gör, inte gör och får besluta. Sidan 15.
 Kom igång på 90 dagar | Vad funktionen gör den första, andra och tredje månaden. Sidan 15.
 Fördela besluten | Vem som äger vad, och ett ifyllt mandat att göra om till ert eget. Sidorna 17 och 20.
@@ -27,7 +27,7 @@ Ersätt grindar med stöd | Mallar, mönster och tester som teamen använder sj�
 ### Så är guiden upplagd
 
 :: toc
-3–15 | I · Värde och ansvar | Vad arkitektur är bra för, varför mer kontroll ofta ger mer väntan och hur en arkitekturfunktion kan se ut.
+3–15 | I · Värde och ansvar | Vad arkitektur är bra för, varför mer kontroll ofta ger mer väntan och varför EA behövs.
 16–21 | II · Gemensamma ramar och stöd | Vem som äger vad, hur ett mandat kan se ut och vad som går att bygga in i arbetet.
 22–33 | III · Förstå tillsammans och förändra | En arbetsguide för funktionen och teamen: fyra samtal, ett exempel från början till slut och ett test innan ni sätter igång.
 34 | Referenser | Kopplingen till Organizational Flow och vidare läsning.
@@ -363,9 +363,26 @@ Juridik, risk, säkerhet, kvalitet och inköp har egna uppdrag. Ett gemensamt fo
 
 ARKITEKTUR SOM ORGANISATORISK FÖRMÅGA
 
-## Så kan arkitekturfunktionen | se ut.
+## Varför EA? | Ett torg, inte ett kontrolltorn.
 
-*Funktionen finns för att andra ska klara mer själva. Börja litet och låt behoven avgöra hur den växer.*
+*Arkitektur är inte en roll utan något organisationen kan tillsammans. EA-funktionen finns för att den förmågan ska växa.*
+
+### Därför behövs funktionen
+
+Team som får besluta själva kommer fortare fram. Men utan gemensam riktning bygger de samma sak två gånger, menar olika saker med samma ord och upptäcker det sent. EA-funktionen ger dem frihet inom tydliga ramar: så mycket gemensamt som krävs för att delarna ska hänga ihop, och inte mer. Det brukar kallas guided autonomy.
+
+### Tre saker på torget
+
+Från ett kontrolltorn får man tillstånd. På ett torg möts man. Där ligger det viktigaste framme, så att alla kan se det och använda det.
+
+:: cards
+Kartan | Vart vi är på väg, vad vi har lärt oss och vad vi bör undvika. Här finns målarkitekturen, principerna och vem som äger vad.
+Verktygslådan | Mallar för beslut, beprövade mönster och en teknikradar som visar vad vi provar, använder och lämnar. Ta det du behöver utan att fråga.
+Samtalen | En öppen kanal och ett frivilligt forum. Den som kommer med en fråga får råd och behåller beslutet. Resonemanget går att hitta efteråt.
+
+### Vad ni får ut av det
+
+När allt syns hittar teamen varandra utan att någon tvingar dem. Det blir mindre dubbelarbete, och kunskapen hänger inte på några få hjältar. Alla får föreslå ändringar i kartan och verktygslådan, och den som äger innehållet tar ställning. Målet är medvetna beslut som går att följa, inte att alla ska tycka lika.
 
 ### Uppdraget på en sida
 
@@ -383,20 +400,12 @@ Hur vet vi att det fungerar? | Teamen väntar mindre, gör färre fel och löser
 
 :: steps
 Månad 1: lyssna | Besök fem team. Fråga vad de väntar på, vilka beslut som fastnar och vilket stöd de saknar. Skriv uppdraget och få ledningens ja.
-Månad 2: hjälp till på riktigt | Välj ett flöde som fastnar och led de fyra samtalen i del III. Öppna samtidigt ett frivilligt forum, en timme i veckan.
+Månad 2: hjälp till på riktigt | Välj ett flöde som fastnar och led de fyra samtalen i del III. Öppna torget samtidigt: lägg ut den karta ni har, en mall för beslut och en timme i veckan för frågor.
 Månad 3: gör svaren till stöd | Gör det ni lärde er till en mall, en regel eller en tjänst med en ägare. Visa ledningen vad som blev bättre och bestäm nästa steg.
-
-### Ett forum som ger råd
-
-Forumet är öppet för alla som står inför ett val. Den som kommer berättar vad hen försöker uppnå och får hjälp att hitta dem som berörs, se alternativen och ta nästa steg. Beslutet behåller hen själv. Krav på formell granskning gäller precis som förut. Forumet brukar kallas advisory board.
-
-### Från fråga till stöd
-
-När tredje teamet frågar hur man kopplar sig till kundregistret är det dags att skriva en mall. När tionde teamet använder mallen kan den bli en färdig tjänst. Forumet ska få färre enkla frågor med tiden, och får aldrig bli en grind som alla måste igenom.
 
 ### Väx efter behovet
 
-Ett bolag med tre team klarar sig kanske med en person på deltid. Ett med trehundra behöver arkitekter i varje område. Ändra bemanning och arbetssätt efter vad teamen klarar själva. En bra arkitekturfunktion gör organisationen mindre beroende av några få experter.
+När tredje teamet ställer samma fråga är det dags att skriva en mall. När tionde teamet använder mallen kan den bli en färdig tjänst. Ett bolag med tre team klarar sig kanske med en arkitekt på deltid, medan ett med trehundra behöver arkitekter i varje område. Torget får aldrig bli en grind som alla måste igenom. Där formell granskning krävs gäller den precis som förut.
 
 @@ 16 | II / GEMENSAMMA RAMAR OCH STÖD
 
@@ -578,6 +587,10 @@ Bestäm vem som ansvarar när en ny version går ut, och vem som svarar på fred
 
 Teamen äger sina beslutsanteckningar. Det gemensamma är mallen och sökningen. Den som undrar varför registreringen har sex fält ska hitta svaret på en minut.
 
+### Arkitekturen som text
+
+Spara kartan, principerna och besluten som textfiler med versionshistorik. Då ser alla vad som gäller, vad som har ändrats och varför. Vem som helst kan föreslå en förbättring, och både människor och AI-verktyg kan läsa innehållet. Det brukar kallas Architecture as Code. Små ändringar ofta håller det levande bättre än en stor omskrivning om året.
+
 ### Några få tester på arkitekturen
 
 Vissa egenskaper är så viktiga att de bör testas hela tiden, till exempel att kundsökningen svarar inom en sekund eller att webben aldrig läser direkt ur ekonomisystemets databas. Sådana tester kallas fitness functions. Välj några få, ge varje test en ägare och bestäm vad som händer när det slår larm. Ta bort stöd som inte längre hjälper.
@@ -670,7 +683,7 @@ Fakturan behöver komma rätt | Samma kund i kundsystemet som i affärssystemet.
 
 ### Bygga, köpa eller dela?
 
-Att slå upp ett företag på organisationsnumret går att köpa. Att avgöra vad som är samma kund hos er behöver ni bestämma själva. Hur säljaren tar hand om kunden kan få skilja sig mellan butik och webb. Väg in kostnad, risk och vem som ska äga det.
+Bygg det som gör er speciella eller som ändras ofta. Köp det som är likadant hos alla. Att slå upp ett företag på organisationsnumret går att köpa. Att avgöra vad som är samma kund hos er behöver ni bestämma själva. Hur säljaren tar hand om kunden kan få skilja sig mellan butik och webb. Väg in kostnad, risk och vem som ska äga det.
 
 ### Det här ska ni ha när ni är klara
 
