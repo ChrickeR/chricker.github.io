@@ -14,10 +14,14 @@ Shared guardrails and support · Organizational Flow Mapping
 
 Architecture as a capability means that the whole organization can make good architecture decisions, not only the architects. This guide shows how to build an architecture function, often called EA for Enterprise Architecture, that supports it. It is for you who lead, inside IT or outside it. When you have read it, you will know what the function should do, what it should leave alone and how to get started.
 
+### One way, not a recipe
+
+This is one way of doing it. You know your organization better than I do. What has grown in one place cannot simply be copied to another, because the conditions do not come with it. Use the guide as support on your own journey: take what helps, change what does not fit and leave the rest.
+
 ### What you can use right away
 
 :: cards
-See why EA is needed | A town square instead of a control tower, and the difference between capability, competence and function. Pages 6 and 15.
+See why EA is needed | What the function tends, and the difference between capability, competence and function. Pages 6 and 15.
 Give the function an assignment | An example on one page: what it does, does not do and may decide. Page 15.
 Get going in 90 days | What the function does in the first, second and third month. Page 15.
 Place the decisions | Who owns what, and a filled-in mandate to turn into your own. Pages 17 and 20.
@@ -363,28 +367,30 @@ Legal, risk, security, quality and procurement have their own assignments. A sha
 
 ARCHITECTURE AS AN ORGANIZATIONAL CAPABILITY
 
-## Why EA? | A town square, not a control tower.
+## Why EA? | To cultivate the conditions.
 
 *Architecture is not a role but something the organization can do together. The EA function exists so that this capability can grow.*
 
 ### Why the function is needed
 
-Teams that may decide for themselves get ahead faster. But without a shared direction they build the same thing twice, mean different things by the same word and find out late. The EA function gives them freedom within clear limits: as much in common as it takes for the parts to fit together, and no more. This is often called guided autonomy.
+Good solutions grow in the teams, close to the work. But without a shared direction, teams build the same thing twice, mean different things by the same word and find out late. The EA function does not do the work for them. It tends the conditions, so that teams can decide for themselves and the parts still fit together. Freedom within clear limits is often called guided autonomy.
 
-### Three things in the square
+### Three things to tend
 
-A control tower gives you permission. A town square is where you meet. What matters most is out in the open there, so that everyone can see it and use it.
+A capability cannot be installed. It needs tending, just like the tree on page 4.
 
 :: cards
-The map | Where we are going, what we have learned and what we should avoid. Here you find the target architecture, the principles and who owns what.
-The toolbox | Templates for decisions, proven patterns and a tech radar that shows what we try, use and leave. Take what you need without asking.
-The conversations | An open channel and a voluntary forum. Whoever brings a question gets advice and keeps the decision. The reasoning can be found afterwards.
+Direction · the light | Where we are going, what we have learned and what we should avoid. The target architecture, the principles and who owns what are visible to everyone.
+Support · the trunk | Templates for decisions, proven patterns and a tech radar that shows what we try, use and leave. Take what you need without asking.
+Conversation · the branches | An open channel and a voluntary forum. Whoever brings a question gets advice and keeps the decision. The reasoning can be found afterwards.
 
-### What you get out of it
+### What it can give you
 
-When everything can be seen, teams find each other without anybody forcing them. There is less duplicated work, and the knowledge does not hang on a few heroes. Anyone may suggest changes to the map and the toolbox, and whoever owns the content decides. The goal is conscious decisions that can be followed, not that everyone agrees.
+When direction and support can be seen, teams find each other more easily, without anybody forcing them. It can mean less duplicated work, and the knowledge does not hang on a few heroes. Anyone may suggest improvements, and whoever owns the content decides. The goal is conscious decisions that can be followed, not that everyone agrees.
 
 ### The assignment on one page
+
+See the answers as an example to talk about, not as the right ones. What matters is that you answer the questions together.
 
 :: table
 Question | Example of an answer
@@ -400,12 +406,12 @@ How do we know it works? | Teams wait less, make fewer errors and solve more by 
 
 :: steps
 Month 1: listen | Visit five teams. Ask what they are waiting for, which decisions get stuck and what support they lack. Write the assignment and get a yes from management.
-Month 2: help for real | Choose a flow that gets stuck and lead the four conversations in part III. Open the square at the same time: put out the map you have, a template for decisions and an hour a week for questions.
+Month 2: help for real | Choose a flow that gets stuck and lead the four conversations in part III. At the same time, show the direction you have, put out a template for decisions and set aside an hour a week for questions.
 Month 3: turn answers into support | Turn what you learned into a template, a rule or a service with an owner. Show management what got better and decide the next step.
 
-### Grow with the need
+### Let it grow with the need
 
-When the third team asks the same question, it is time to write a template. When the tenth team uses the template, it can become a ready-made service. A company with three teams may manage with one architect part-time, while one with three hundred needs architects in every area. The square must never become a gate that everyone has to pass. Where formal review is required, it applies just as before.
+When the third team asks the same question, it is time to write a template. When the tenth team uses the template, it can become a ready-made service. A company with three teams may manage with one architect part-time, while one with three hundred needs architects in every area. The function must never become a gate that everyone has to pass. Where formal review is required, it applies just as before.
 
 @@ 16 | II / SHARED GUARDRAILS AND SUPPORT
 
@@ -496,7 +502,7 @@ The same question is investigated again and again | A proven pattern that says w
 
 ### Proven patterns
 
-A reference architecture is a recipe. It says what is included, what must be followed and what the team may change. For an internal web app, that might be sign-in, APIs, operations and logging. Finance may need better traceability and the warehouse faster updates. Both can start from the same recipe. The easiest way to use it is often called a golden path.
+A reference architecture is a starting point that has worked before. It says what is included, what must be followed and what the team may change. For an internal web app, that might be sign-in, APIs, operations and logging. Finance may need better traceability and the warehouse faster updates. Both can start in the same place and adapt the rest. The easiest way to use it is often called a golden path.
 
 ### The check does not take over the accountability
 
@@ -589,7 +595,7 @@ The teams own their decision records. What is shared is the template and the sea
 
 ### The architecture as text
 
-Keep the map, the principles and the decisions as text files with version history. Then everyone can see what applies, what has changed and why. Anyone can suggest an improvement, and both people and AI tools can read the content. This is often called Architecture as Code. Small changes often keep it alive better than one big rewrite a year.
+Keep the target architecture, the principles and the decisions as text files with version history. Then everyone can see what applies, what has changed and why. Anyone can suggest an improvement, and both people and AI tools can read the content. This is often called Architecture as Code. Small changes often keep it alive better than one big rewrite a year.
 
 ### A few tests on the architecture
 
@@ -992,6 +998,7 @@ Organizational Flow Mapping is a suggested way of working. The reasoning about r
 Organizational Flow | /organizational-flow/
 Key concepts | /organizational-flow/concepts/
 The Picture I Keep Coming Back To | /organizational-flow/the-picture-i-keep-coming-back-to/
+The Conditions Don't Come in the Box | /organizational-flow/the-conditions-dont-come-in-the-box/
 Equipping, Not Reviewing | /organizational-flow/equipping-not-reviewing/
 Settling the Few Things | /organizational-flow/settling-the-few-things/
 Different Capabilities, Different Conditions | /organizational-flow/different-capabilities-different-conditions/

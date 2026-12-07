@@ -14,10 +14,14 @@ Gemensamma ramar och stöd · Organizational Flow Mapping
 
 Arkitektur som förmåga betyder att hela organisationen kan fatta bra arkitekturbeslut, inte bara arkitekterna. Guiden visar hur du bygger en arkitekturfunktion, ofta kallad EA efter Enterprise Architecture, som stödjer det. Den är för dig som leder, inom IT eller utanför. När du har läst den vet du vad funktionen ska göra, vad den ska låta bli och hur ni kommer igång.
 
+### Ett sätt, inte ett recept
+
+Det här är ett sätt att göra det på. Du känner din organisation bättre än jag. Det som har vuxit fram på ett ställe går inte att kopiera rakt av till ett annat, eftersom förutsättningarna inte följer med. Använd guiden som stöd på er egen resa: ta det som hjälper, gör om det som inte passar och lämna resten.
+
 ### Det du kan använda direkt
 
 :: cards
-Förstå varför EA behövs | Ett torg i stället för ett kontrolltorn, och skillnaden mellan förmåga, kompetens och funktion. Sidorna 6 och 15.
+Förstå varför EA behövs | Vad funktionen sköter om, och skillnaden mellan förmåga, kompetens och funktion. Sidorna 6 och 15.
 Ge funktionen ett uppdrag | Ett exempel på en sida: vad den gör, inte gör och får besluta. Sidan 15.
 Kom igång på 90 dagar | Vad funktionen gör den första, andra och tredje månaden. Sidan 15.
 Fördela besluten | Vem som äger vad, och ett ifyllt mandat att göra om till ert eget. Sidorna 17 och 20.
@@ -363,28 +367,30 @@ Juridik, risk, säkerhet, kvalitet och inköp har egna uppdrag. Ett gemensamt fo
 
 ARKITEKTUR SOM ORGANISATORISK FÖRMÅGA
 
-## Varför EA? | Ett torg, inte ett kontrolltorn.
+## Varför EA? | För att odla förutsättningarna.
 
 *Arkitektur är inte en roll utan något organisationen kan tillsammans. EA-funktionen finns för att den förmågan ska växa.*
 
 ### Därför behövs funktionen
 
-Team som får besluta själva kommer fortare fram. Men utan gemensam riktning bygger de samma sak två gånger, menar olika saker med samma ord och upptäcker det sent. EA-funktionen ger dem frihet inom tydliga ramar: så mycket gemensamt som krävs för att delarna ska hänga ihop, och inte mer. Det brukar kallas guided autonomy.
+Bra lösningar växer fram hos teamen, nära arbetet. Men utan gemensam riktning bygger teamen samma sak två gånger, menar olika saker med samma ord och upptäcker det sent. EA-funktionen gör inte arbetet åt dem. Den sköter förutsättningarna, så att teamen kan besluta själva och delarna ändå hänger ihop. Frihet inom tydliga ramar brukar kallas guided autonomy.
 
-### Tre saker på torget
+### Tre saker att sköta om
 
-Från ett kontrolltorn får man tillstånd. På ett torg möts man. Där ligger det viktigaste framme, så att alla kan se det och använda det.
+En förmåga går inte att installera. Den behöver skötas, precis som trädet på sidan 4.
 
 :: cards
-Kartan | Vart vi är på väg, vad vi har lärt oss och vad vi bör undvika. Här finns målarkitekturen, principerna och vem som äger vad.
-Verktygslådan | Mallar för beslut, beprövade mönster och en teknikradar som visar vad vi provar, använder och lämnar. Ta det du behöver utan att fråga.
-Samtalen | En öppen kanal och ett frivilligt forum. Den som kommer med en fråga får råd och behåller beslutet. Resonemanget går att hitta efteråt.
+Riktning · ljuset | Vart vi är på väg, vad vi har lärt oss och vad vi bör undvika. Målarkitekturen, principerna och vem som äger vad är synliga för alla.
+Stöd · stammen | Mallar för beslut, beprövade mönster och en teknikradar som visar vad vi provar, använder och lämnar. Ta det du behöver utan att fråga.
+Samtal · grenarna | En öppen kanal och ett frivilligt forum. Den som kommer med en fråga får råd och behåller beslutet. Resonemanget går att hitta efteråt.
 
-### Vad ni får ut av det
+### Vad det kan ge
 
-När allt syns hittar teamen varandra utan att någon tvingar dem. Det blir mindre dubbelarbete, och kunskapen hänger inte på några få hjältar. Alla får föreslå ändringar i kartan och verktygslådan, och den som äger innehållet tar ställning. Målet är medvetna beslut som går att följa, inte att alla ska tycka lika.
+När riktningen och stödet syns hittar teamen lättare varandra, utan att någon tvingar dem. Det kan ge mindre dubbelarbete, och kunskapen hänger inte på några få hjältar. Alla får föreslå förbättringar, och den som äger innehållet tar ställning. Målet är medvetna beslut som går att följa, inte att alla ska tycka lika.
 
 ### Uppdraget på en sida
+
+Se svaren som ett exempel att prata om, inte som ett facit. Det viktiga är att ni svarar på frågorna tillsammans.
 
 :: table
 Fråga | Exempel på svar
@@ -400,12 +406,12 @@ Hur vet vi att det fungerar? | Teamen väntar mindre, gör färre fel och löser
 
 :: steps
 Månad 1: lyssna | Besök fem team. Fråga vad de väntar på, vilka beslut som fastnar och vilket stöd de saknar. Skriv uppdraget och få ledningens ja.
-Månad 2: hjälp till på riktigt | Välj ett flöde som fastnar och led de fyra samtalen i del III. Öppna torget samtidigt: lägg ut den karta ni har, en mall för beslut och en timme i veckan för frågor.
+Månad 2: hjälp till på riktigt | Välj ett flöde som fastnar och led de fyra samtalen i del III. Visa samtidigt den riktning ni har, lägg ut en mall för beslut och avsätt en timme i veckan för frågor.
 Månad 3: gör svaren till stöd | Gör det ni lärde er till en mall, en regel eller en tjänst med en ägare. Visa ledningen vad som blev bättre och bestäm nästa steg.
 
-### Väx efter behovet
+### Låt den växa efter behovet
 
-När tredje teamet ställer samma fråga är det dags att skriva en mall. När tionde teamet använder mallen kan den bli en färdig tjänst. Ett bolag med tre team klarar sig kanske med en arkitekt på deltid, medan ett med trehundra behöver arkitekter i varje område. Torget får aldrig bli en grind som alla måste igenom. Där formell granskning krävs gäller den precis som förut.
+När tredje teamet ställer samma fråga är det dags att skriva en mall. När tionde teamet använder mallen kan den bli en färdig tjänst. Ett bolag med tre team klarar sig kanske med en arkitekt på deltid, medan ett med trehundra behöver arkitekter i varje område. Funktionen får aldrig bli en grind som alla måste igenom. Där formell granskning krävs gäller den precis som förut.
 
 @@ 16 | II / GEMENSAMMA RAMAR OCH STÖD
 
@@ -496,7 +502,7 @@ Samma fråga utreds om och om igen | Ett beprövat mönster som berättar när d
 
 ### Beprövade mönster
 
-En referensarkitektur är ett recept. Den säger vad som ingår, vad som måste följas och vad teamet får ändra. För en intern webbapp kan det vara inloggning, API:er, drift och loggning. Ekonomi behöver kanske bättre spårbarhet och lagret snabbare uppdatering. Båda kan utgå från samma recept. Den enklaste vägen att använda det brukar kallas golden path.
+En referensarkitektur är en utgångspunkt som har fungerat förut. Den säger vad som ingår, vad som måste följas och vad teamet får ändra. För en intern webbapp kan det vara inloggning, API:er, drift och loggning. Ekonomi behöver kanske bättre spårbarhet och lagret snabbare uppdatering. Båda kan börja på samma ställe och anpassa resten. Den enklaste vägen att använda det brukar kallas golden path.
 
 ### Kontrollen tar inte över ansvaret
 
@@ -589,7 +595,7 @@ Teamen äger sina beslutsanteckningar. Det gemensamma är mallen och sökningen.
 
 ### Arkitekturen som text
 
-Spara kartan, principerna och besluten som textfiler med versionshistorik. Då ser alla vad som gäller, vad som har ändrats och varför. Vem som helst kan föreslå en förbättring, och både människor och AI-verktyg kan läsa innehållet. Det brukar kallas Architecture as Code. Små ändringar ofta håller det levande bättre än en stor omskrivning om året.
+Spara målarkitekturen, principerna och besluten som textfiler med versionshistorik. Då ser alla vad som gäller, vad som har ändrats och varför. Vem som helst kan föreslå en förbättring, och både människor och AI-verktyg kan läsa innehållet. Det brukar kallas Architecture as Code. Små ändringar ofta håller det levande bättre än en stor omskrivning om året.
 
 ### Några få tester på arkitekturen
 
@@ -992,6 +998,7 @@ Organizational Flow Mapping är ett förslag på arbetssätt. Resonemanget om ri
 Organizational Flow | /organizational-flow/
 Key concepts | /organizational-flow/concepts/
 The Picture I Keep Coming Back To | /organizational-flow/the-picture-i-keep-coming-back-to/
+The Conditions Don't Come in the Box | /organizational-flow/the-conditions-dont-come-in-the-box/
 Equipping, Not Reviewing | /organizational-flow/equipping-not-reviewing/
 Settling the Few Things | /organizational-flow/settling-the-few-things/
 Different Capabilities, Different Conditions | /organizational-flow/different-capabilities-different-conditions/
