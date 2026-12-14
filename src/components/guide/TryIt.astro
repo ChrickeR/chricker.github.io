@@ -7,8 +7,14 @@ const copy = {
   sv: {
     tag: 'Prova själv',
     risk: {
-      title: 'Tänk på ett beslut ni står inför', groups: [['Risken är', ['Lägre', 'Högre']], ['Har teamet visat att det klarar just det här?', ['Inte än', 'Ja']]],
-      answers: { '00': 'Ta ett litet steg som går att backa, med någon erfaren bredvid.', '01': 'Låt teamet bestämma.', '10': 'Ge stöd och ett snävare mandat. Den granskning som krävs gäller.', '11': 'Teamet kan fatta fler beslut själv. Den granskning som krävs gäller fortfarande.' },
+      title: 'Vem bör få bestämma?', intro: 'Tänk på något ni behöver bestämma den här veckan.', wait: 'Svara på båda frågorna, så får du ett förslag att börja med.',
+      groups: [['Om det blir fel, vad händer då?', ['Vi rättar till det och går vidare', 'Det drabbar kunder, pengar eller säkerhet']], ['Har teamet gjort något liknande förut?', ['Nej, det här är nytt', 'Ja, och det gick bra']]],
+      answers: {
+        '00': ['Ett bra tillfälle att öva', 'Låt teamet prova i liten skala, på ett sätt som går att backa. Be någon som har gjort det förut att sitta med.'],
+        '01': ['Låt teamet bestämma', 'De kan det här, och blir det fel går det att rätta. Ingen behöver godkänna. Fråga hellre efteråt vad de lärde sig.'],
+        '10': ['Gör det tillsammans', 'Börja med några få kunder och ha någon erfaren med hela vägen. Bestäm i förväg vad teamet avgör självt och vem som säger ja till resten. Krävs en granskning ska den göras.'],
+        '11': ['Lita på teamet, och behåll granskningen', 'Teamet kan avgöra det mesta självt. Krävs en granskning gäller den ändå. Ta in granskaren tidigt, så slipper ni vänta på slutet.'],
+      },
     },
     record: {
       title: 'Skriv en egen beslutsanteckning', button: 'Kopiera texten', done: 'Kopierad', fail: 'Det gick inte att kopiera', privacy: 'Det du skriver stannar i din webbläsare.',
@@ -22,8 +28,14 @@ const copy = {
   en: {
     tag: 'Try it',
     risk: {
-      title: 'Think of a decision you are facing', groups: [['The risk is', ['Lower', 'Higher']], ['Has the team shown that it can manage this?', ['Not yet', 'Yes']]],
-      answers: { '00': 'Take a small step that can be undone, with somebody experienced beside you.', '01': 'Let the team decide.', '10': 'Give support and a narrower mandate. The required review applies.', '11': 'The team can make more decisions by itself. The required review still applies.' },
+      title: 'Who should get to decide?', intro: 'Think of something you need to decide this week.', wait: 'Answer both questions and you get a suggestion to start from.',
+      groups: [['If it goes wrong, what happens?', ['We fix it and move on', 'It hurts customers, money or security']], ['Has the team done something like it before?', ['No, this is new', 'Yes, and it went well']]],
+      answers: {
+        '00': ['A good chance to practise', 'Let the team try it on a small scale, in a way that can be undone. Ask somebody who has done it before to sit with them.'],
+        '01': ['Let the team decide', 'They know this, and a mistake can be fixed. Nobody needs to approve it. Ask them afterwards what they learned instead.'],
+        '10': ['Do it together', 'Start with a few customers and have somebody experienced along all the way. Agree beforehand what the team settles itself and who says yes to the rest. If a review is required, it has to be done.'],
+        '11': ['Trust the team, and keep the review', 'The team can settle most of it by itself. If a review is required, it still applies. Bring the reviewer in early, and you avoid waiting at the end.'],
+      },
     },
     record: {
       title: 'Write a decision record of your own', button: 'Copy the text', done: 'Copied', fail: 'Could not copy', privacy: 'What you write stays in your browser.',
@@ -42,10 +54,14 @@ const copy = {
   <h3>{copy[kind].title}</h3>
   {kind === 'risk' && (
     <>
+      <p>{copy.risk.intro}</p>
       {copy.risk.groups.map(([label, options], g) => (
-        <fieldset><legend>{label}</legend>{(options as string[]).map((o, i) => <label><input type="radio" name={`g${g}`} value={i} checked={i === 0} /><span>{o}</span></label>)}</fieldset>
+        <fieldset><legend>{label}</legend>{(options as string[]).map((o, i) => <label><input type="radio" name={`g${g}`} value={i} autocomplete="off" /><span>{o}</span></label>)}</fieldset>
       ))}
-      <div aria-live="polite">{Object.entries(copy.risk.answers).map(([k, a]) => <p class="tryit-answer" data-answer={k} hidden={k !== '00'}>{a}</p>)}</div>
+      <div class="tryit-reply" aria-live="polite">
+        <p data-answer="">{copy.risk.wait}</p>
+        {Object.entries(copy.risk.answers).map(([k, [h, a]]) => <div data-answer={k} hidden><strong>{h}</strong><p>{a}</p></div>)}
+      </div>
     </>
   )}
   {kind === 'record' && (
@@ -67,7 +83,8 @@ const copy = {
   const update = (box: HTMLElement) => {
     const inputs = [...box.querySelectorAll<HTMLInputElement>('input')];
     if (box.dataset.kind === 'risk') {
-      const key = inputs.filter((i) => i.checked).map((i) => i.value).join('');
+      const picked = inputs.filter((i) => i.checked).map((i) => i.value);
+      const key = picked.length === 2 ? picked.join('') : '';
       box.querySelectorAll<HTMLElement>('[data-answer]').forEach((p) => { p.hidden = p.dataset.answer !== key; });
     }
     if (box.dataset.kind === 'test') {
@@ -94,13 +111,21 @@ const copy = {
   .tryit { margin-top: 2.2rem; padding: 1.3rem 1.5rem 1.4rem; border: 1px solid #b9c9ab; border-radius: 9px; background: #f4f7ee; }
   :global(.sheet) .tryit-tag { margin: 0; font: 0.75rem 'Courier New', monospace; color: #7d5a22; }
   :global(.sheet) .tryit h3 { margin: 0.2rem 0 1rem; }
-  fieldset { border: 0; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  legend { padding: 0; margin-bottom: 0.4rem; }
-  fieldset label { cursor: pointer; }
+  fieldset { border: 0; padding: 0; margin: 0 0 1.3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; min-width: 0; }
+  legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
+  fieldset label { position: relative; cursor: pointer; }
   fieldset input { position: absolute; opacity: 0; }
-  fieldset span { display: block; padding: 0.35rem 1rem; border: 1px solid #93a885; border-radius: 6px; background: #fff; }
-  fieldset input:checked + span { background: #3d5f35; border-color: #3d5f35; color: #fff; }
+  fieldset span { display: flex; align-items: center; box-sizing: border-box; height: 100%; padding: 0.7rem 1rem; border: 1px solid #b9c9ab; border-radius: 14px; background: #fff; line-height: 1.4; transition: background .2s, border-color .2s; }
+  fieldset label:hover span { border-color: #3d5f35; }
+  fieldset input:checked + span { background: #dfe9d3; border-color: #3d5f35; box-shadow: inset 0 0 0 1px #3d5f35; }
   fieldset input:focus-visible + span { outline: 2px solid #3d5f35; outline-offset: 2px; }
+  .tryit-reply { padding-top: 1.1rem; border-top: 1px solid #cfdac4; }
+  .tryit-reply strong { display: block; margin-bottom: 0.3rem; font-size: 1.25rem; line-height: 1.35; color: #3d5f35; }
+  :global(.sheet) .tryit-reply p { margin: 0; }
+  :global(.sheet) .tryit-reply > p { font-style: italic; color: #5d6957; }
+  .tryit-reply > div:not([hidden]) { animation: reply .35s ease-out; }
+  @keyframes reply { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .tryit-reply > div:not([hidden]) { animation: none; } }
   :global(.sheet) .tryit-answer { margin: 1rem 0 0; font-size: 1.1rem; font-weight: 700; }
   .tryit-check { display: grid; grid-template-columns: 1.4rem 1fr; gap: 0.5rem; padding: 0.3rem 0; cursor: pointer; }
   .tryit-check input { width: 1.05rem; height: 1.05rem; margin: 0.3rem 0 0; accent-color: #3d5f35; }
@@ -110,5 +135,5 @@ const copy = {
   :global(.sheet) .tryit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 1rem 0 0; }
   button { font: inherit; padding: 0.4rem 1rem; border: 0; border-radius: 6px; background: #3d5f35; color: #fff; cursor: pointer; }
   small { color: #5d6957; }
-  @media (max-width: 40rem) { .tryit-field { grid-template-columns: 1fr; gap: 0.15rem; } }
+  @media (max-width: 40rem) { fieldset { grid-template-columns: 1fr; } .tryit-field { grid-template-columns: 1fr; gap: 0.15rem; } }
 </style>

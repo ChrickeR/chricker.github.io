@@ -56,7 +56,7 @@ const jsonLd = [
     </nav>
 
     {pages.map((p, i) => {
-      const pic = picture(p.n);
+      const pic = picture(p.picture);
       const own = p.blocks.some((b) => b.type === 'image' || b.type === 'tree');
       const dek = p.blocks[0]?.type === 'i' ? p.blocks[0] : undefined;
       const Title = i === 0 ? 'h1' : 'h2';
@@ -72,6 +72,7 @@ const jsonLd = [
             if (b.type === 'p') return <p set:html={b.html} />;
             if (b.type === 'i') return <p class="g-note" set:html={b.html} />;
             if (b.type === 'quote') return <p class="g-quote" set:html={b.html} />;
+            if (b.type === 'try') return <TryIt kind={b.kind} lang={lang} />;
             if (!('rows' in b)) return null;
             if (b.type === 'idea') return <p class="g-idea"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 18C1 8 8 2 19 2c0 10-5 16-14 14z" /></svg><span>{b.rows[0][0]}</span></p>;
             if (b.type === 'cards') return <ul class="g-cards">{b.rows.map(([h, x]) => <li><strong>{h}</strong><span>{x}</span></li>)}</ul>;
@@ -99,9 +100,6 @@ const jsonLd = [
             }
           })}
           {i === 0 && <><img class="g-cover" src={pic} alt={t.tree} width="1254" height="1254" /><p class="g-date">TROi Arkitektur / {me.date}</p></>}
-          {p.n === '19' && <TryIt kind="risk" lang={lang} />}
-          {p.n === '29' && <TryIt kind="record" lang={lang} />}
-          {p.n === '33' && <TryIt kind="test" lang={lang} />}
           {i > 0 && <footer><a href="/organizational-flow/">troi.se/organizational-flow</a><span>{p.n}</span></footer>}
         </section>
       );

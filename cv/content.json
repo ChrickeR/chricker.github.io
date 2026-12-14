@@ -55,9 +55,15 @@
         "engagements_label": "Engagements via TROi:",
         "roles": [
           {
+            "role": "Interim Chief Architect",
+            "org": "Apoteket",
+            "when": "2026–Present",
+            "text": "Interim chief architect and member of the tech management team. Leads the architecture work and sets architectural direction together with tech management and the EA team."
+          },
+          {
             "role": "IT Architect",
             "org": "TVM (TV4 / MTV, Nordics)",
-            "when": "2023–Present",
+            "when": "2023–2026",
             "text": "Cross-functional architecture work between the business, development teams and technical domains in a Nordic media landscape. Modernisation across advertising, marketing, customer service, customer/CRM, order, ERP and finance, together with integration strategy, architectural direction and support to development teams."
           },
           {
@@ -105,8 +111,7 @@
             "when": "2001–2008",
             "text": "System architecture and development focused on claims handling, information flows and the digitalisation of customer dialogue."
           }
-        ],
-        "break_before": true
+        ]
       },
       {
         "role": "Operations & Support Technician",
@@ -225,9 +230,15 @@
         "engagements_label": "Uppdrag via TROi:",
         "roles": [
           {
+            "role": "Interim chefsarkitekt",
+            "org": "Apoteket",
+            "when": "2026–Nu",
+            "text": "Interim chefsarkitekt och del av techledningen. Leder arkitekturarbetet och sätter den arkitektoniska riktningen tillsammans med tech management och EA-teamet."
+          },
+          {
             "role": "IT Architect",
             "org": "TVM (TV4 / MTV, Norden)",
-            "when": "2023–Nu",
+            "when": "2023–2026",
             "text": "Tvärfunktionellt arkitekturarbete mellan verksamhet, utvecklingsteam och tekniska domäner i ett nordiskt medielandskap. Modernisering inom annonsering, marknadsföring, kundtjänst, kund/CRM, order, ERP och finans samt integrationsstrategi, arkitekturella vägval och stöd till utvecklingsteam."
           },
           {

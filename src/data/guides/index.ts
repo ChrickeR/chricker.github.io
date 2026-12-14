@@ -4,7 +4,7 @@ export const guides = [
   {
     id: 'architecture-capability',
     date: '2026-09',
-    pages: 34,
+    pages: 17,
     en: {
       title: 'Architecture as an organizational capability',
       path: '/guides/architecture-as-an-organizational-capability/',
