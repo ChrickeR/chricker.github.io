@@ -22,7 +22,7 @@ Det här är ett sätt att göra det på. Du känner din organisation bättre ä
 
 :: toc
 3–9 | I · Varför arkitektur, och varför EA | Vad arkitektur är bra för, varför mer kontroll ofta ger mer väntan och vad funktionen ska göra.
-10–12 | II · Gemensamma ramar och stöd | Vem som får besluta vad, och hur stödet byggs in i arbetet.
+10–12 | II · Gemensamma ramar och stöd | De tre pelarna i praktiken: vem som får besluta vad, gemensamma processer och ett register som alla kan se.
 13–16 | III · Förstå tillsammans och förändra | Fyra samtal, ett exempel från början till slut och ett test innan ni börjar.
 17 | Referenser | Kopplingen till Organizational Flow och vidare läsning.
 
@@ -184,10 +184,18 @@ ARKITEKTUR SOM ORGANISATORISK FÖRMÅGA
 
 Bra lösningar växer fram hos teamen, nära arbetet. Men utan gemensam riktning bygger teamen samma sak två gånger och menar olika saker med samma ord. EA-funktionen gör inte arbetet åt dem. Den sköter förutsättningarna, så att teamen kan besluta själva och delarna ändå hänger ihop.
 
+### Ett första steg: tre pelare
+
+Ett sätt att börja är att bygga stödet på tre pelare. Vi kallar det Federated Autonomy Operating Model (FAOM): självständighet genom gemensamma processer, beslut nära kompetensen och information som alla kan se. Det är ett sätt att ordna stödet, inte en modell att köpa.
+
 :: cards
-Riktning · ljuset | Vart vi är på väg och vad vi har lärt oss. Målarkitektur, principer och ägarskap är synliga för alla.
-Stöd · stammen | Mallar, beprövade mönster och en teknikradar. Ta det du behöver utan att fråga.
-Samtal · grenarna | En öppen kanal och ett frivilligt forum. Den som frågar får råd och behåller beslutet.
+Shared Processes · stammen | Gemensamma processer, kriterier och guardrails som teamen använder själva. Ger samstämmighet.
+Federated Approval · grenarna | Besluten fattas nära kompetensen och ansvaret, av den som har mandatet. Ger självständighet.
+Central Registry · ljuset | Målarkitektur, principer, viktiga beslut och ägarskap på ett ställe, öppet för alla. Ger insyn.
+
+### Inga nya grindar
+
+Federated Approval betyder inte att granskningen sprids ut på fler grindar. Den som har kompetens och mandat för frågan beslutar, efter råd från dem som berörs. Arkitekturfunktionen godkänner inte allt. Där formell granskning krävs gäller den som förut.
 
 ### Uppdraget på en sida
 
@@ -213,7 +221,7 @@ När tredje teamet ställer samma fråga är det dags för en mall. Ett bolag me
 
 @@ 10 | II / GEMENSAMMA RAMAR OCH STÖD | 20
 
-GEMENSAMT STÖD OCH BESLUT NÄRA ARBETET
+FEDERATED APPROVAL · BESLUT NÄRA ANSVARET
 
 ## Vem äger vad, | och vem får besluta?
 
@@ -246,7 +254,7 @@ Skriv hur länge man väntar och vem man går till sedan. Titta efter en månad:
 
 @@ 11 | II / GEMENSAMMA RAMAR OCH STÖD | 19
 
-GEMENSAMT STÖD OCH BESLUT NÄRA ARBETET
+FEDERATED APPROVAL · BESLUT NÄRA ANSVARET
 
 ## Anpassa stöd och mandat | efter förmåga och risk.
 
@@ -264,7 +272,7 @@ Ett ovant team behöver stöd och ett snävare mandat. Ett erfaret team kan ta f
 
 @@ 12 | II / GEMENSAMMA RAMAR OCH STÖD | 16
 
-GEMENSAMT STÖD OCH BESLUT NÄRA ARBETET
+SHARED PROCESSES OCH CENTRAL REGISTRY
 
 ## Gör det lätt | att göra rätt.
 
@@ -279,9 +287,9 @@ Underlag till revisionen samlas in för hand | Kontrollerna sparar sina resultat
 
 ”Vi ska ha god datakvalitet” hjälper ingen. ”Ett företag kan inte sparas utan giltigt organisationsnummer” går att bygga in i formuläret.
 
-### Arkitekturen som text
+### Central Registry: arkitekturen som text
 
-Spara målarkitekturen, principerna och de viktiga besluten som textfiler med versionshistorik. Då ser alla vad som gäller och varför, och vem som helst kan föreslå en ändring. Det kallas Architecture as Code. Vill du se hur det kan se ut? [Troi Architecture Hub](/tools/architecture-hub/) är en prototyp med ett påhittat försäkringsbolag.
+Samla målarkitekturen, principerna och de viktiga besluten på ett ställe, som textfiler med versionshistorik. Då ser alla vad som gäller och varför, och vem som helst kan föreslå en ändring. Det kallas Architecture as Code. Vill du se hur det kan se ut? [Troi Architecture Hub](/tools/architecture-hub/) är en prototyp med ett påhittat försäkringsbolag.
 
 ### Låt ramarna kontrollera sig själva
 

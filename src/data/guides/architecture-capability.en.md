@@ -22,7 +22,7 @@ This is one way of doing it. You know your organization better than I do. What h
 
 :: toc
 3–9 | I · Why architecture, and why EA | What architecture is good for, why more control often means more waiting, and what the function should do.
-10–12 | II · Shared guardrails and support | Who may decide what, and how the support is built into the work.
+10–12 | II · Shared guardrails and support | The three pillars in practice: who may decide what, shared processes, and a registry everyone can see.
 13–16 | III · Understand together and change | Four conversations, one example from start to finish, and a test before you begin.
 17 | References | The link to Organizational Flow, and further reading.
 
@@ -184,10 +184,18 @@ ARCHITECTURE AS AN ORGANIZATIONAL CAPABILITY
 
 Good solutions grow in the teams, close to the work. But without a shared direction, teams build the same thing twice and mean different things by the same word. The EA function does not do the work for them. It tends the conditions, so that the teams can decide for themselves and the parts still fit together.
 
+### A first step: three pillars
+
+One way to begin is to build the support on three pillars. We call it the Federated Autonomy Operating Model (FAOM): autonomy through shared processes, decisions close to the competence, and information everyone can see. It is one way of organizing the support, not a model to buy.
+
 :: cards
-Direction · the light | Where we are going and what we have learned. Target architecture, principles and ownership are visible to all.
-Support · the trunk | Templates, proven patterns and a tech radar. Take what you need without asking.
-Conversation · the branches | An open channel and a voluntary forum. Whoever asks gets advice and keeps the decision.
+Shared Processes · the trunk | Shared processes, criteria and guardrails that the teams use by themselves. Gives consistency.
+Federated Approval · the branches | Decisions are made close to the competence and the accountability, by whoever holds the mandate. Gives autonomy.
+Central Registry · the light | Target architecture, principles, important decisions and ownership in one place, open to all. Gives transparency.
+
+### No new gates
+
+Federated Approval does not mean spreading the review across more gates. Whoever has the competence and the mandate for the question decides, after advice from those affected. The architecture function does not approve everything. Where formal review is required, it applies as before.
 
 ### The assignment on one page
 
@@ -213,7 +221,7 @@ When the third team asks the same question, it is time for a template. A company
 
 @@ 10 | II / SHARED GUARDRAILS AND SUPPORT | 20
 
-SHARED SUPPORT AND DECISIONS CLOSE TO THE WORK
+FEDERATED APPROVAL · DECISIONS CLOSE TO ACCOUNTABILITY
 
 ## Who owns what, | and who may decide?
 
@@ -246,7 +254,7 @@ Write how long to wait and who to go to next. Look again after a month: if many 
 
 @@ 11 | II / SHARED GUARDRAILS AND SUPPORT | 19
 
-SHARED SUPPORT AND DECISIONS CLOSE TO THE WORK
+FEDERATED APPROVAL · DECISIONS CLOSE TO ACCOUNTABILITY
 
 ## Adapt support and mandate | to ability and risk.
 
@@ -264,7 +272,7 @@ An inexperienced team needs support and a narrower mandate. An experienced team 
 
 @@ 12 | II / SHARED GUARDRAILS AND SUPPORT | 16
 
-SHARED SUPPORT AND DECISIONS CLOSE TO THE WORK
+SHARED PROCESSES AND CENTRAL REGISTRY
 
 ## Make it easy | to do it right.
 
@@ -279,9 +287,9 @@ Evidence for the audit is collected by hand | The checks save their results them
 
 “We shall have good data quality” helps nobody. “A company cannot be saved without a valid registration number” can be built into the form.
 
-### The architecture as text
+### Central Registry: the architecture as text
 
-Keep the target architecture, the principles and the important decisions as text files with version history. Then everyone can see what applies and why, and anyone can suggest a change. This is called Architecture as Code. Want to see what it can look like? [Troi Architecture Hub](/tools/architecture-hub/) is a prototype with a made-up insurance company.
+Gather the target architecture, the principles and the important decisions in one place, as text files with version history. Then everyone can see what applies and why, and anyone can suggest a change. This is called Architecture as Code. Want to see what it can look like? [Troi Architecture Hub](/tools/architecture-hub/) is a prototype with a made-up insurance company.
 
 ### Let the guardrails check themselves
 
