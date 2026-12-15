@@ -225,20 +225,24 @@ FEDERATED APPROVAL · DECISIONS CLOSE TO ACCOUNTABILITY
 
 ## Who owns what, | and who may decide?
 
-*A team can only decide for itself if it knows where the limits are. Swap the role names for your own and write in which people it means.*
+*Federated Approval in practice: whoever owns the question decides, after advice from those affected. Management decides who owns what. Swap the role names for your own and write in which people it means.*
 
 :: table
-Role | Accountable for
-Business and IT management | Direction, priorities and money. Decides who may decide what.
-Architecture function | Shared principles and patterns, and that the areas fit together. Does not approve everything.
-Domain team | Its service, its target architecture and its decisions. Talks directly to other domains.
-Information owner | What a term means and who may use the data.
+Role | Owns and decides on
+Business and IT management | Direction, priorities and money. Decides who owns what.
+Domain team | Its service and its target architecture. Decides by itself on what only concerns the team.
+Information owner | What a term means and who may use the data. Can leave everyday cases to a customer data steward.
+Architecture function | Shared principles and patterns, after advice from the teams. Gives advice on other questions, but is no gate.
 Platform team | Shared technical services that teams use without asking.
-Security and risk | Requirements and mandatory controls.
+Security and risk | Requirements and mandatory controls. This is where a formal approval may be needed.
+
+### Write it where everyone can see it
+
+Ownership and mandates belong in the shared registry, the Central Registry. Then nobody has to ask around to find out who decides, and it shows when somebody changes role.
 
 ### What a mandate can look like
 
-The business system warns that a new customer may already exist. Who settles it? A good mandate can be read in a minute.
+The mandate makes ownership concrete for everyday cases. The business system warns that a new customer may already exist. Who settles it?
 
 :: table
 Situation | Who settles it, and how
@@ -258,7 +262,7 @@ FEDERATED APPROVAL · DECISIONS CLOSE TO ACCOUNTABILITY
 
 ## Adapt support and mandate | to ability and risk.
 
-*Look at one decision at a time. The same team can be sure of one thing and new to another.*
+*Federated Approval does not mean that everyone may decide everything at once. How large the mandate is depends on the risk and on what the team has shown. Look at one decision at a time.*
 
 ### Lower risk: practise, or go ahead
 
@@ -276,7 +280,7 @@ SHARED PROCESSES AND CENTRAL REGISTRY
 
 ## Make it easy | to do it right.
 
-*Choose something that gets in the way often. Remove the waiting and build the help in where the work is done.*
+*Shared Processes make it easy to do it right without asking. The Central Registry makes it visible what applies. Start with something that gets in the way often.*
 
 :: table
 How it is today | What the support can look like

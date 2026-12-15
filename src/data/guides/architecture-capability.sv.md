@@ -225,20 +225,24 @@ FEDERATED APPROVAL · BESLUT NÄRA ANSVARET
 
 ## Vem äger vad, | och vem får besluta?
 
-*Ett team kan bara besluta själv om det vet var gränserna går. Byt ut rollnamnen mot era egna och skriv dit vilka personer det gäller.*
+*Federated Approval i praktiken: den som äger frågan beslutar, efter råd från dem som berörs. Ledningen bestämmer vem som äger vad. Byt ut rollnamnen mot era egna och skriv dit vilka personer det gäller.*
 
 :: table
-Roll | Ansvarar för
-Verksamhets- och IT-ledning | Riktning, prioriteringar och pengar. Bestämmer vem som får besluta vad.
-Arkitekturfunktion | Gemensamma principer och mönster, och att områdena hänger ihop. Godkänner inte allt.
-Domänteam | Sin tjänst, sin målarkitektur och sina beslut. Pratar direkt med andra domäner.
-Informationsägare | Vad ett begrepp betyder och vem som får använda uppgifterna.
+Roll | Äger och beslutar om
+Verksamhets- och IT-ledning | Riktning, prioriteringar och pengar. Bestämmer vem som äger vad.
+Domänteam | Sin tjänst och sin målarkitektur. Beslutar själv om det som bara rör teamet.
+Informationsägare | Vad ett begrepp betyder och vem som får använda uppgifterna. Kan lämna vardagsfallen till en kunddataansvarig.
+Arkitekturfunktion | Gemensamma principer och mönster, efter råd från teamen. Ger råd i andra frågor, men är ingen grind.
 Plattformsteam | Gemensamma tekniska tjänster som teamen använder utan att fråga.
-Säkerhet och risk | Krav och obligatoriska kontroller.
+Säkerhet och risk | Krav och obligatoriska kontroller. Här kan ett formellt godkännande behövas.
+
+### Skriv det där alla ser det
+
+Ägarskap och mandat hör hemma i det gemensamma registret, Central Registry. Då behöver ingen fråga runt för att få veta vem som bestämmer, och det syns när någon byter roll.
 
 ### Så kan ett mandat se ut
 
-Affärssystemet varnar för att en ny kund kanske redan finns. Vem avgör? Ett bra mandat går att läsa på en minut.
+Mandatet gör ägarskapet konkret för vardagsfallen. Affärssystemet varnar för att en ny kund kanske redan finns. Vem avgör?
 
 :: table
 Situation | Vem avgör, och hur
@@ -258,7 +262,7 @@ FEDERATED APPROVAL · BESLUT NÄRA ANSVARET
 
 ## Anpassa stöd och mandat | efter förmåga och risk.
 
-*Titta på ett beslut i taget. Samma team kan vara säkert på en sak och nytt på en annan.*
+*Federated Approval betyder inte att alla får besluta allt direkt. Hur stort mandatet är beror på risken och på vad teamet har visat. Titta på ett beslut i taget.*
 
 ### Lägre risk: öva eller kör själva
 
@@ -276,7 +280,7 @@ SHARED PROCESSES OCH CENTRAL REGISTRY
 
 ## Gör det lätt | att göra rätt.
 
-*Välj något som stör ofta. Ta bort väntan och bygg in hjälpen där arbetet görs.*
+*Shared Processes gör det lätt att göra rätt utan att fråga. Central Registry gör det synligt vad som gäller. Börja med något som stör ofta.*
 
 :: table
 Så är det i dag | Så kan stödet se ut
